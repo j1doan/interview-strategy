@@ -1,0 +1,178 @@
+% !TeX root = thurs.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\title{pandas and Notebooks}
+\meeting{Week 8, Thursday}
+\begin{document}\maketitle
+\sloppy
+Names \hrulefill\ \hrulefill\ \hrulefill\ \hrulefill
+
+\begin{notebox}[Group work]
+Work in pairs for Parts 1 and 2, and in groups of 3 or 4 from Part 3. The files \texttt{ratings.csv} and \texttt{movies.csv} hold invented data; the instructor shares them in class. Nothing here is required outside class.
+\end{notebox}
+
+\begin{tabular}{llr}
+\toprule
+Part & Activity & Minutes\\
+\midrule
+1 & Warm-up & 8\\
+2A & Dictionary averages & 12\\
+2B & pandas notebook & 20\\
+3 & Group mock interview & 10\\
+4 & Stretch & 5\\
+5 & Exit questions & 5\\
+\bottomrule
+\end{tabular}
+
+\section*{Part 1. Warm-up}
+\textit{Time, 8 minutes.}
+
+Minutes studied, as (day, minutes) pairs.
+\begin{lstlisting}
+[("Mon", 30), ("Tue", 50), ("Mon", 60), ("Wed", 20), ("Tue", 40), ("Mon", 30)]
+\end{lstlisting}
+By hand, fill in the table.
+
+\medskip
+\renewcommand{\arraystretch}{1.8}
+\begin{tabularx}{\textwidth}{|l|X|X|X|}
+\hline
+Day & Total & Count & Mean\\\hline
+Mon & & &\\\hline
+Tue & & &\\\hline
+Wed & & &\\\hline
+\end{tabularx}
+\renewcommand{\arraystretch}{1}
+
+\medskip
+Mean of all six values \hrulefill
+
+\medskip
+Mean of the three daily means \hrulefill
+
+\medskip
+Why do the two differ?
+
+\vspace{1.1cm}
+
+\newpage
+\section*{Part 2A. Dictionary averages}
+\textit{Time, 12 minutes.}
+
+\begin{example}{Mean by key}
+Put both CSV files in one folder and open it in VS Code. In \texttt{averages.py}, write \texttt{mean\_by\_key(pairs)}, which returns a dictionary from each key to the mean of its values. Use no packages for this function. Check these cases.
+\begin{lstlisting}[language=Python,numbers=left]
+assert mean_by_key([]) == {}
+assert mean_by_key([("A", 2.0)]) == {"A": 2.0}
+assert mean_by_key([("A", 4.0), ("B", 3.0), ("A", 5.0)]) == {"A": 4.5, "B": 3.0}
+\end{lstlisting}
+\end{example}
+Then read the ratings and find the user with the highest mean rating.
+\begin{lstlisting}[language=Python,numbers=left]
+import csv
+
+with open("ratings.csv") as f:
+    pairs = [(int(r["userId"]), float(r["rating"]))
+             for r in csv.DictReader(f)]
+\end{lstlisting}
+User \hrulefill\ Mean \hrulefill
+
+\medskip
+Expected running time for $n$ pairs, with a reason
+
+\vspace{1.5cm}
+
+\section*{Part 2B. pandas notebook}
+\textit{Time, 20 minutes.}
+
+Create and activate a virtual environment, install the packages, then create \texttt{ratings.ipynb} and select \texttt{.venv} as its kernel.
+\begin{lstlisting}
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install pandas ipykernel
+\end{lstlisting}
+\begin{lstlisting}[language=Python,numbers=left]
+import pandas as pd
+
+ratings = pd.read_csv("ratings.csv")
+movies = pd.read_csv("movies.csv")
+\end{lstlisting}
+Say a prediction aloud before each run. Swap the typist after item 3.
+\begin{enumerate}
+\item Find the shape and column types of \texttt{ratings}.
+
+\vspace{0.9cm}
+\item Count the ratings of at least 4, and compute the mean of all ratings.
+
+\vspace{0.9cm}
+\item Compute each user's mean rating with \texttt{groupby}. Does the top user agree with Part 2A? (\texttt{idxmax} gives the label of the largest value.)
+
+\vspace{1.1cm}
+\item Build \texttt{stats} with the count and mean for each \texttt{movieId}. How many rows does it have? How many movies have at least 10 ratings?
+
+\vspace{1.1cm}
+\item Among movies with at least 10 ratings, list the three highest means with their counts.
+
+\vspace{1.7cm}
+\item Left merge \texttt{movies} with \texttt{stats} on \texttt{movieId}. How many rows result? Which movie ids have no ratings? How many rows would the default merge give?
+
+\vspace{1.5cm}
+\item Compare the mean of the merged \texttt{mean} column before and after \texttt{fillna(0)}. Which would you report, and why?
+
+\vspace{1.5cm}
+\end{enumerate}
+
+\section*{Part 3. Group mock interview}
+\textit{Time, 10 minutes.}
+
+\begin{example}{Genre ratings}
+Question. Which genre has the highest mean rating, and how many ratings support it? A movie with several genres counts once in each. The \texttt{genres} column separates them with \texttt{|}.
+\end{example}
+
+Groups of 3 or 4 take these roles. The candidate says the plan and expected row counts aloud. The typist writes what the candidate says. The interviewer asks about missing values and one hand check. A fourth member watches the time and records. Spend 2 minutes on the plan, 6 on code, 2 on feedback. These calls help.
+\begin{lstlisting}[language=Python,numbers=left]
+full = ratings.merge(movies, on="movieId", how="left")
+full["genre"] = full["genres"].str.split("|")
+exploded = full.explode("genre")      # one row per list entry
+\end{lstlisting}
+Rows before and after \texttt{explode} \hrulefill
+
+\medskip
+Highest genre, mean and count \hrulefill
+
+\medskip
+One limit of the answer \hrulefill
+
+\medskip
+One thing the candidate did well, and one to change
+
+\vspace{1.5cm}
+
+\section*{Part 4. Stretch}
+\textit{Time, 5 minutes.}
+
+\begin{taskbox}{Notebook run order}
+Make three notebook cells containing \texttt{x = 10}, then \texttt{x = x * 2}, then \texttt{print(x)}. Run the first once, the second twice, then the third. Next, use Restart and Run All. Record both outputs and explain them.
+\end{taskbox}
+
+\vspace{1.5cm}
+
+Delete the first cell, then Restart and Run All. What happens?
+
+\vspace{1.1cm}
+
+\section*{Part 5. Exit questions}
+\textit{Time, 5 minutes.}
+
+\begin{enumerate}
+\item What does \texttt{how="left"} change in a merge?
+
+\vspace{1.1cm}
+\item Why can a notebook show results that a fresh run does not reproduce?
+
+\vspace{1.1cm}
+\item Name one check you would say aloud after a \texttt{groupby}.
+
+\vspace{1.1cm}
+\end{enumerate}
+\end{document}

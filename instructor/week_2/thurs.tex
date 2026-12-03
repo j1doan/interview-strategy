@@ -1,0 +1,170 @@
+% !TeX root = thurs.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\title{Debugging and Asking for Help}
+\meeting{Week 2, Thursday}
+\begin{document}
+\maketitle
+\sloppy
+
+\begin{objectives}
+By the end of the meeting each student can
+\begin{enumerate}[nosep]
+  \item name the error type, failing line and likely cause from a traceback,
+  \item pause a program at a breakpoint and use variable values to locate a bug,
+  \item write a help request with a minimal example, the expected result and what was tried.
+\end{enumerate}
+\end{objectives}
+The student worksheet is \texttt{handouts/week\_2/thurs.tex}.
+
+\tableofcontents
+
+\section{Room preparation}
+\begin{itemize}[nosep]
+  \item Laptops with Python 3, VS Code and the Python extension, as set up on Tuesday. No package installs are needed.
+  \item Print one worksheet per student.
+  \item Create \texttt{t1.py}, \texttt{t2.py}, \texttt{t3.py}, \texttt{second.py}, \texttt{report.py} and \texttt{average.py} from the worksheet, without blank lines so that line numbers match, and share them.
+  \item For the projector, save the file below as \texttt{mean.py}.
+\end{itemize}
+\begin{lstlisting}[language=Python,numbers=left]
+def mean(values):
+    return sum(values) / len(values)
+def report(ratings):
+    print(mean(ratings))
+report([])
+\end{lstlisting}
+
+\section{Timing}
+\begin{tabularx}{\linewidth}{@{}llXl@{}}
+\toprule
+Minutes & Block & Content & Slides\\
+\midrule
+0--7 & Slides & Tracebacks and common exceptions & 1--5\\
+7--13 & Slides & Debugger, with a live demo & 6--9\\
+13--22 & Slides & Second largest value & 10--14\\
+22--30 & Slides & Minimal examples and help requests & 15--20\\
+30--35 & Exercise & Warm-up & 1--4\\
+35--45 & Exercise & Part A, three tracebacks & 2--5\\
+45--60 & Exercise & Part B, debugger & 6--14\\
+60--70 & Exercise & Part C, minimal example & 15--17\\
+70--85 & Exercise & Group exercise, help request & 18--20\\
+85--90 & Exercise & Exit questions & none\\
+\bottomrule
+\end{tabularx}
+The optional stretch runs inside minutes 60--85 for groups that finish early.
+
+\section{Teaching notes}
+For tracebacks (slides 1--5), run \texttt{python3 mean.py} and read the output from the bottom. The projected paths and marker lines differ from the slide. Students may stop at the first \texttt{File} line, or edit the failing line when the bad value came from a caller.
+
+For the debugger (slides 6--9), set a breakpoint on line 2 of \texttt{mean.py}, start debugging, and show \texttt{values} in the Variables panel. Point out that the highlighted line has not executed yet.
+
+On the second largest value, hide the debugger table until pairs have made a guess. Ask for a prediction of \texttt{first} and \texttt{second} before each step. The input \texttt{[1, 2, 3]} makes the buggy code return \texttt{-inf}, while \texttt{[4, 1, 3]} returns the correct 3.
+
+For minimal examples, delete code from a copy of a file live and rerun after each deletion. For help requests, answer the weak message literally and let the room list the follow-up questions.
+
+During the exercises, form pairs at minute 30 and groups at minute 70. In Part B, check that the table is filled from the debugger. In the group exercise, announce minute 74 as the earliest time to start fixing, and trade requests at about minute 78.
+
+\section{Answer key}
+\subsection*{Warm-up}
+The error type is \texttt{ZeroDivisionError}. Line 2 failed. Line 5 supplied the empty list. The module calls \texttt{report}, which calls \texttt{mean}.
+
+\subsection*{Part A}
+\begin{itemize}[nosep]
+  \item Line 2 of \texttt{t1.py} raises \texttt{TypeError: unsupported operand type(s) for +: 'int' and 'str'}. The ratings are strings. Use \texttt{sum(float(r) for r in ratings)}. The output is \texttt{4.166666666666667}.
+  \item Line 3 of \texttt{t2.py} raises \texttt{KeyError: 'Drama'}. The key does not exist yet. Use \texttt{counts[genre] = counts.get(genre, 0) + 1}. The output is \texttt{\{'Drama': 2, 'Comedy': 1\}}.
+  \item Line 2 of \texttt{t3.py}, called from line 3, raises \texttt{IndexError: list index out of range}. Use \texttt{items[-1]} for a nonempty list. The output is \texttt{30}.
+\end{itemize}
+
+\subsection*{Part B}
+The expected output is 3 and the buggy program prints 1.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Pause on line 4 & \texttt{x} & \texttt{first} & \texttt{second}\\
+\midrule
+1 & 3 & \texttt{-inf} & \texttt{-inf}\\
+2 & 1 & 3 & \texttt{-inf}\\
+3 & 4 & 3 & 1\\
+after two steps & 4 & 4 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+When a new maximum arrives, the old maximum is discarded. Add \texttt{second = first} before \texttt{first = x}.
+\begin{lstlisting}[language=Python,numbers=left]
+def second_largest(nums):
+    first = second = float("-inf")
+    for x in nums:
+        if x > first:
+            second = first
+            first = x
+        elif first > x > second:
+            second = x
+    return second
+print(second_largest([3, 1, 4]))
+\end{lstlisting}
+The four test inputs return 1, 1, 3 and $-9$, and the program prints \texttt{3}.
+
+\subsection*{Part C}
+The last line is \texttt{KeyError: 'Rating'}, raised on line 11.
+\begin{lstlisting}[language=Python,numbers=left]
+row = {"movieId": "5", "rating": "4.0"}
+print(row["Rating"])
+\end{lstlisting}
+Change line 11 to use \texttt{r["rating"]}. The original then prints \texttt{3.5}.
+
+\subsection*{Group exercise}
+The expected result is \texttt{\{'A': 3.0, 'B': 3.0\}} and the actual result is \texttt{\{'A': 2.0, 'B': 1.5\}}. At the breakpoint on line 7, \texttt{totals} is \texttt{\{'A': 6.0, 'B': 3.0\}} and \texttt{counts} is \texttt{\{'A': 3, 'B': 2\}}. Each count is one too large. Change line 6 to \texttt{counts[movie] = counts.get(movie, 0) + 1}.
+
+A sample request follows.
+\begin{quote}
+I am computing the mean rating per movie. Running \texttt{python3 average.py} prints \texttt{\{'A': 2.0, 'B': 1.5\}}, and I expected 3.0 for both. The call in the last line of the file is the whole input. I checked the ratings by hand. How can I check the intermediate values?
+\end{quote}
+A useful reply asks for \texttt{totals} and \texttt{counts} just before the return.
+
+\subsection*{Optional stretch}
+\begin{lstlisting}[language=Python,numbers=left]
+def second_largest(nums):
+    first = second = float("-inf")
+    for x in nums:
+        if x > first:
+            second = first
+            first = x
+        elif first > x > second:
+            second = x
+    return None if second == float("-inf") else second
+assert second_largest([]) is None
+assert second_largest([5, 5]) is None
+assert second_largest([3, 1, 4]) == 3
+print("ok")
+\end{lstlisting}
+The file prints \texttt{ok}.
+
+\subsection*{Exit questions}
+\begin{enumerate}[nosep]
+  \item The last one, with the error type and message.
+  \item Step Over runs a called function as one step; Step Into pauses inside it.
+  \item The goal, a minimal example with its command, the expected and actual results with any traceback, and attempts so far.
+\end{enumerate}
+
+\section{Common errors}
+\begin{pitfall}
+\begin{itemize}[nosep]
+  \item If the debugger never pauses, check that it was started with Debug and that the breakpoint is in the running file.
+  \item Writing \texttt{second = x} in the first branch makes \texttt{second} equal the maximum.
+  \item Writing \texttt{second = first} after \texttt{first = x} leaves both names holding the new maximum.
+  \item Without the condition \texttt{first > x}, the input \texttt{[5, 5, 3]} returns 5.
+  \item A different error from the minimal example means a cut changed the problem.
+  \item Changing only the final division in \texttt{average.py} leaves the wrong counts in place.
+\end{itemize}
+\end{pitfall}
+
+\section{Tooling fallback}
+\begin{notebox}
+\begin{itemize}[nosep]
+  \item If the VS Code debugger fails, use the terminal debugger. For Part B the commands are \texttt{python3 -m pdb second.py}, \texttt{b 4}, \texttt{c}, \texttt{p x, first, second}, then \texttt{c} or \texttt{n} between prints.
+  \item For the group exercise, use \texttt{python3 -m pdb average.py}, \texttt{b 7}, \texttt{c} and \texttt{p totals, counts}.
+  \item If neither debugger works, add a \texttt{print} of the variables inside the loop.
+  \item If a laptop cannot run Python, the group shares one laptop and fills the tables on paper.
+\end{itemize}
+\end{notebox}
+\end{document}

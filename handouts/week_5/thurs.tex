@@ -1,0 +1,171 @@
+% !TeX root = thurs.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\setlist{nosep}
+\lstset{basicstyle=\ttfamily\scriptsize,aboveskip=3pt,belowskip=2pt}
+\setlength{\parskip}{3pt}
+\title{AI Coding Assistants}
+\meeting{Week 5, Thursday}
+\begin{document}
+\maketitle
+
+Group members \hrulefill\ \hrulefill\ \hrulefill\ \hrulefill
+
+\begin{notebox}[Group work]
+Work in pairs or in groups of three or four. All parts are done in class, and the sheet is yours to keep.
+\end{notebox}
+
+The functions marked as attempts were written for this course as example assistant answers and may hold defects. Paste only course code and the synthetic rows into any assistant.
+
+The instructor gives each group a folder with the invented files \texttt{ratings.csv} and \texttt{movies.csv}. Work in that folder, with the testing environment from week 4 active (\texttt{source \textasciitilde/week4/.venv/bin/activate}).
+
+\section*{Warm-up}
+\emph{6 minutes.} The request is \emph{Write a function that counts ratings.} Circle the parts it lacks.
+
+goal \qquad files \qquad interface \qquad test
+
+For each situation write \emph{use within limits}, \emph{do not use}, or \emph{ask first}.
+
+\begin{tabularx}{\textwidth}{|X|p{4cm}|}
+\hline
+A timed assessment whose instructions say nothing about assistants & \\[5mm] \hline
+A class whose syllabus forbids assistants on this exercise & \\[5mm] \hline
+A live interview where the interviewer says an assistant may explain errors, and a traceback appears & \\[5mm] \hline
+\end{tabularx}
+
+\section*{A. Ratings per movie}
+\emph{10 minutes.} \begin{example}{Ratings per movie}
+The function returns a dictionary from movie to number of ratings. Rows are \texttt{(user, movie, rating)}. This is an attempt.
+\begin{lstlisting}[language=Python,numbers=left]
+def ratings_per_movie(rows):
+    counts = {}
+    for user, movie, rating in rows:
+        if movie not in counts:
+            counts[movie] = 0
+        else:
+            counts[movie] += 1
+    return counts
+\end{lstlisting}
+\end{example}
+
+Expected result for \texttt{[(1,7,4.0), (2,7,3.5), (1,9,5.0)]} \hrulefill
+
+Result found by hand trace \hrulefill
+
+Defect in one sentence \hrulefill
+
+Save the function in \texttt{movies.py}, write a test in \texttt{test\_movies.py}, run \texttt{python -m pytest -q}, fix the function, and run the test again.
+
+\newpage
+\section*{B. Most rated movies}
+\emph{14 minutes.} \begin{example}{Most rated movies}
+The function returns the \texttt{k} movies with the most ratings, as a list of \texttt{(movie, count)}, ties by smaller movie id. This is an attempt.
+\begin{lstlisting}[language=Python,numbers=left]
+def top_movies(rows, k):
+    counts = ratings_per_movie(rows)    # your fixed version
+    return sorted(counts, key=counts.get)[:k]
+\end{lstlisting}
+\end{example}
+
+Test input
+\begin{lstlisting}[language=Python,numbers=left]
+TINY = [(1, 5, 1.0), (2, 5, 1.0), (3, 8, 1.0),
+        (1, 2, 1.0), (2, 2, 1.0), (3, 2, 1.0)]
+\end{lstlisting}
+
+Expected result for \texttt{k = 2} \hrulefill
+
+Defects found
+
+\vspace{5mm}\hrulefill
+
+\vspace{5mm}\hrulefill
+
+\vspace{5mm}\hrulefill
+
+
+Write a test, fix the function, then run it on the synthetic file with \texttt{k = 3}.
+\begin{lstlisting}[language=Python,numbers=left]
+import csv
+def load_rows(path):
+    with open(path, newline="") as f:
+        return [(int(r["userId"]), int(r["movieId"]), float(r["rating"]))
+                for r in csv.DictReader(f)]
+rows = load_rows("ratings.csv")
+\end{lstlisting}
+
+Result on the file \hrulefill
+
+\newpage
+\section*{C. Group round}
+\emph{12 minutes.}
+\begin{itemize}
+  \item Reader \hrulefill\ says what each line does.
+  \item Tester \hrulefill\ picks a small input and works the expected result by hand.
+  \item Narrator \hrulefill\ states the plan, the reason, and one ruled-out option.
+  \item Rules checker \hrulefill\ confirms what may be pasted into an assistant. In groups of three, the narrator also does this.
+\end{itemize}
+
+\begin{example}{Mean rating per movie}
+The function returns a dictionary from movie to mean rating. Ratings can be half points. This is an attempt.
+\begin{lstlisting}[language=Python,numbers=left]
+def average_rating(rows):
+    total, counts = {}, {}
+    for user, movie, rating in rows:
+        total[movie] = total.get(movie, 0) + int(rating)
+        counts[movie] = counts.get(movie, 0) + 1
+    return {m: total[m] / counts[m] for m in total}
+\end{lstlisting}
+\end{example}
+
+Small input and expected result \hrulefill
+
+Returned result \hrulefill
+
+Defect \hrulefill
+
+Fix the function and print the mean for movie 3 in the file \underline{\hspace{3cm}}
+
+If an assistant is available, write a four-part request for this function, send it, and check the answer the same way.
+
+\begin{tabularx}{\textwidth}{|p{2.5cm}|X|}
+\hline
+goal & \\[7mm] \hline
+files & \\[7mm] \hline
+interface & \\[7mm] \hline
+test & \\[7mm] \hline
+\end{tabularx}
+
+\newpage
+\section*{D. Unassisted writing}
+\emph{8 minutes.} \begin{example}{Ratings per user}
+Close every assistant and turn off code completion. Write \texttt{ratings\_per\_user(rows)}, which returns a dictionary from user to number of ratings. Say the plan aloud while typing.
+\end{example}
+
+Number of users in the file \underline{\hspace{2cm}} \quad Distinct rating counts per user \underline{\hspace{2cm}}
+
+\section*{Stretch}
+\emph{5 minutes.} Groups still working on part D use this time to finish. \begin{taskbox}{Movie counts}
+The file \texttt{movies.csv} lists every movie, and some have no ratings. Write \texttt{all\_counts(movie\_ids, rows)}, which returns a count for every id, including 0. Read the ids from the column \texttt{movieId}.
+\end{taskbox}
+
+Number of movies \underline{\hspace{2cm}} \quad Ids with no ratings \hrulefill
+
+\section*{Exit questions}
+\emph{5 minutes.}
+
+1. Name the four parts of a request.
+
+\vspace{5mm}\hrulefill
+
+
+2. A test of the empty input passes. What does that show about other inputs?
+
+\vspace{5mm}\hrulefill
+
+
+3. The instructions of an assessment say nothing about assistants. State the next step.
+
+\vspace{5mm}\hrulefill
+
+\end{document}

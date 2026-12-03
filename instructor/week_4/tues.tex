@@ -1,0 +1,149 @@
+% !TeX root = tues.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\usepackage{multicol}
+\setlength{\emergencystretch}{3em}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=0pt}
+\title{GitHub Profile and Resume}
+\meeting{Week 4, Tuesday}
+\begin{document}\maketitle
+
+\begin{objectives}
+By the end of the meeting each student can
+\begin{enumerate}[nosep]
+  \item write three resume bullets, each with an action verb, an object or method, and a result or purpose;
+  \item list the changes their GitHub profile needs and make at least one;
+  \item show that a deleted secret is still in Git history, and stop tracking a \texttt{.env} file.
+\end{enumerate}
+\end{objectives}
+
+\tableofcontents
+
+\section{Room preparation}
+\begin{itemize}[nosep]
+  \item Open \texttt{slides/07\_resume\_and\_secrets.pdf}.
+  \item Print \texttt{handouts/week\_4/tues.pdf}, one per student.
+  \item Each laptop needs a terminal with Git and Python 3, and a GitHub account. Check with \texttt{git -{}-version} and \texttt{python3 -{}-version}. Windows students use WSL2.
+  \item Git needs a name and email before the first commit (set in week 3). Check with \texttt{git config user.name}.
+  \item Build a demonstration repository for slides 13 to 20 beforehand with steps 1 to 3 of part A.
+  \item Use only the fake strings on the worksheet. No real key is typed in this meeting.
+\end{itemize}
+
+\section{Timing}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+Minutes & Block & Content \\
+\midrule
+0--30 & Slides & Evidence and profile 1--6 (9 min), resume 7--12 (10 min), secrets 13--20 (11 min) \\
+30--35 & Warm-up & Secrets and repository names (5) \\
+35--55 & Part A & Secret drill (20) \\
+55--67 & Part B & Resume bullets and profile change (12) \\
+67--80 & Part C & Group review, round 1 (6) and round 2 (7) \\
+80--85 & Part D & Stretch, or time to finish (5) \\
+85--90 & Exit & Exit questions (5) \\
+\midrule
+90 & Total & 30 slides and 60 exercises \\
+\bottomrule
+\end{tabularx}
+
+\section{Teaching and facilitation notes}
+\subsection*{Evidence and Profile}
+Slides 1 to 6. Show a made-up profile page. Do not project a student's profile unless the student asks. A likely confusion is that the profile README and a project README look like the same file, although each lives in its own repository. Students with an empty account should hear that one repository with a README is enough to start. Slide 3 carries a [sorry] on the profile README rule. Confirm it on GitHub before class.
+
+\subsection*{Resume}
+Slides 7 to 12. Rewrite one weak bullet live by asking the room what was done, with what, and what came of it. Students may think class work or a retail job does not count. Some invent a percentage because a bullet seems to need a number.
+
+\subsection*{Committed Secrets}
+Slides 13 to 15. In the demonstration repository, run \texttt{cat load.py}, then \texttt{git grep}, then \texttt{git log -{}-oneline -S}. Pause before the last command and ask whether the key is gone. Deleting the line, deleting the file, or making the repository private can feel like removal.
+
+\subsection*{Prevention and Response}
+Slides 16 to 20. Run the program once without the variable and read the last line of the \texttt{KeyError}. Students may expect \texttt{.gitignore} to remove a file that is already tracked. Show that \texttt{git check-ignore} prints nothing until \texttt{git rm -{}-cached} has run.
+
+\subsection*{Exercise Facilitation}
+In part A, visit every pair by step 4 and ask for the prediction before the output. In part B, help students who say they have nothing to list by asking about class exercises and jobs. In part C, form groups from neighboring pairs and check that the Recruiter role moves in round 2. No student has to share a real resume or personal detail. At 85 minutes, move every group to the exit questions.
+
+\section{Answer key}
+\subsection*{Warm-up}
+Circle the API key, the database password, and the \texttt{.env} file with a token. A name such as \texttt{tide-plotter} says what the project does.
+
+\subsection*{Part A. Secret Drill}
+Commit identifiers differ on every laptop. In step 4, \texttt{git grep} prints nothing. The key is still in history. The short log lists
+\begin{lstlisting}
+<id> Read key from environment
+<id> Add loader
+\end{lstlisting}
+and \texttt{git log -p} shows \texttt{-API\_KEY = "FAKE-12345"} in the newer commit and \texttt{+API\_KEY = "FAKE-12345"} in the older one.
+
+In step 5 the first run stops with a traceback ending in \texttt{KeyError: 'API\_KEY'}. The second prints \texttt{loading ratings}.
+
+In step 6 the first \texttt{git check-ignore} prints nothing because \texttt{.env} is tracked. \texttt{git rm -{}-cached} prints \texttt{rm '.env'}. The second check prints
+\begin{lstlisting}
+.gitignore:1:.env	.env
+\end{lstlisting}
+\texttt{git status} reports a clean working tree, \texttt{ls -a} still lists \texttt{.env}, and
+\texttt{git show HEAD\~{}1:.env}\linebreak[4] prints \texttt{API\_KEY=FAKE-67890}. With a real key, first revoke it at the service that issued it.
+
+In step 4 any honest prediction is acceptable. In step 6, \texttt{.gitignore} rules apply to untracked files, so the rule matches only after \texttt{git rm -{}-cached} stops tracking the file.
+
+\subsection*{Part B. Resume Bullets}
+These examples are made up.
+\begin{itemize}[nosep]
+  \item Wrote a Python script that averages 500 movie ratings by title.
+  \item Resolved a merge conflict with a partner on a shared practice repository.
+  \item Trained two new coworkers on closing the register at a cafe job.
+\end{itemize}
+Accept any bullet whose three slots are filled truthfully. A purpose can stand in for a result. Any one visible profile change, or its written text, counts.
+
+\subsection*{Part C. Group Review}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Line & Problem \\
+\midrule
+Repository name & Says nothing about what the project does \\
+README & No purpose statement, run command, or example output \\
+\texttt{config.py} & Committed key. Revoke it, create a new one, and read it from the environment \\
+Bullet 1 & No method and no result or purpose \\
+Bullet 2 & No object, method, or way the number was measured \\
+Bullet 3 & Claims expert level in many tools, each open to follow-up questions \\
+\bottomrule
+\end{tabularx}
+A sample rewrite of bullet 1, with invented details, is \textit{Removed duplicate rows from a club sign-in sheet with a Python script.} In round 2, accept any table where each unticked box led to a revision.
+
+\subsection*{Part D. Stretch}
+The rule \texttt{.env} matches only a file with that exact name, so \texttt{git check-ignore -v .env.example} prints nothing. The example file holds a placeholder and shows which variable is needed. \texttt{git ls-files} prints
+\begin{lstlisting}
+.env.example
+.gitignore
+load.py
+\end{lstlisting}
+The last command lists the commits that touched \texttt{.env}, with identifiers that differ by laptop.
+\begin{lstlisting}
+<id> Stop tracking .env
+<id> Add settings
+\end{lstlisting}
+
+\subsection*{Exit Questions}
+\begin{enumerate}[nosep]
+  \item Yes. Earlier commits keep it. The owner revokes or changes the password.
+  \item No. Run \texttt{git rm -{}-cached .env} and commit.
+  \item Action verb, object or method, result or purpose.
+\end{enumerate}
+
+\section{Common errors and fallback}
+\subsection*{Common errors}
+\begin{pitfall}
+\begin{itemize}[nosep]
+  \item \texttt{git init} run inside another repository or the home folder. Check the path with \texttt{pwd}.
+  \item For \texttt{Author identity unknown}, set \texttt{git config -{}-global user.name} and \texttt{user.email}.
+  \item \texttt{nothing to commit} after editing means the file was not saved.
+  \item If \texttt{git check-ignore} is silent after \texttt{git rm -{}-cached}, check the spelling in \texttt{.gitignore}.
+  \item With spaces, as in \texttt{API\_KEY = abc}, the shell reads \texttt{API\_KEY} as a command name.
+  \item PowerShell does not accept the \texttt{API\_KEY=abc python3} form. Use the WSL2 terminal.
+\end{itemize}
+\end{pitfall}
+
+\subsection*{Fallback}
+\begin{notebox}
+If Git fails on a laptop, pair the student with a neighbor. If it fails for the room, run part A on the projector while students predict each output. Without GitHub access, students write the bio and README text in a local file for part B.
+\end{notebox}
+\end{document}

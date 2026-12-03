@@ -1,0 +1,311 @@
+% !TeX root = 08_pytest_edge_cases.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{Testing with pytest}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{Assert Statements}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {Change\\code};
+\node[hot,right=16mm of a] (b) {Run all\\checks};
+\node[box,right=16mm of b] (c) {Commit};
+\draw[arr] (a)--(b); \draw[arr] (b)--node[above]{pass} (c);
+\draw[arr] (b) to[bend left=40] node[below]{fail} (a);
+\end{tikzpicture}
+
+\bigskip
+A written check can be repeated after every change.
+\note{Printing a result asks a person to compare by eye each time. A check written in code does the comparison.}
+\end{frame}
+
+\begin{frame}[fragile]{Assert Statements}
+\begin{lstlisting}[language=Python]
+assert 2 + 2 == 4
+assert 2 + 2 == 5, "bad sum"
+\end{lstlisting}
+
+\bigskip
+\centering
+\begin{tikzpicture}
+\node[box] (a) {condition};
+\node[box,right=30mm of a,yshift=6mm] (t) {program continues};
+\node[hot,right=30mm of a,yshift=-6mm] (f) {\ttfamily AssertionError};
+\draw[arr] (a)--node[above]{true} (t.west);
+\draw[arr] (a)--node[below]{false} (f.west);
+\end{tikzpicture}
+\note{Run both lines in the interpreter. The text after the comma appears in the error message.}
+\end{frame}
+
+\begin{frame}{pytest Basics}
+\centering
+\begin{tikzpicture}
+\node[box] (r) {\ttfamily pytest\\in a folder};
+\node[box,right=14mm of r] (f) {files\\\ttfamily test\_*.py};
+\node[box,right=14mm of f] (t) {functions\\\ttfamily test\_*};
+\node[hot,right=14mm of t] (s) {summary};
+\draw[arr] (r)--(f); \draw[arr] (f)--(t); \draw[arr] (t)--(s);
+\end{tikzpicture}
+
+\bigskip
+A test is a function that makes claims with \texttt{assert}.
+\note{pytest searches from the current folder downward. The naming pattern is how it finds work with no configuration.}
+\end{frame}
+
+\begin{frame}[fragile]{pytest Basics}
+\begin{lstlisting}[language=Python]
+# test_median.py
+from median import median
+
+def test_odd_length():
+    assert median([3, 1, 2]) == 2
+
+def test_even_length():
+    assert median([4, 1, 3, 2]) == 2.5
+\end{lstlisting}
+\note{The test file imports the function from median.py in the same folder. The import leaves off the .py ending.}
+\end{frame}
+
+\begin{frame}[fragile]{pytest Basics}
+\begin{lstlisting}
+$ python3 -m pytest -q
+..                                          [100%]
+2 passed in 0.01s
+\end{lstlisting}
+
+\bigskip
+\begin{itemize}
+  \item One dot for each passing test
+  \item Running through \texttt{python3 -m} uses that Python
+\end{itemize}
+\note{This output assumes a correct median function. The timing differs between machines. Install pytest inside the virtual environment with pip.}
+\end{frame}
+
+\begin{frame}[fragile]{Failure Reports}
+\begin{lstlisting}[language=Python]
+def median(values):
+    values.sort()
+    mid = len(values) // 2
+    return values[mid]
+\end{lstlisting}
+
+\bigskip
+Which of the two tests fails?
+\note{Collect guesses before running. The odd test passes. The even test fails because only one middle value is returned.}
+\end{frame}
+
+\begin{frame}[fragile]{Failure Reports}
+\begin{lstlisting}
+    def test_even_length():
+>       assert median([4, 1, 3, 2]) == 2.5
+E       assert 3 == 2.5
+E        +  where 3 = median([1, 2, 3, 4])
+
+test_median.py:8: AssertionError
+\end{lstlisting}
+
+\bigskip
+\begin{itemize}
+  \item \texttt{>} marks the failing line
+  \item \texttt{E} lines show the actual values
+\end{itemize}
+\note{The last line gives file and line number. The where line shows a sorted list although the test passed an unsorted one, because the function sorted the list in place.}
+\end{frame}
+
+\begin{frame}{Edge Cases}
+\centering
+\begin{tikzpicture}
+\foreach \x/\l/\s in {0/empty/hot,3/one value/hot,6/two values/box,9/many/box}
+  \node[\s,minimum width=24mm] at (\x,0) {\l};
+\draw[arr] (-1.2,-1) -- node[below]{input length} (10.2,-1);
+\end{tikzpicture}
+
+\bigskip
+An edge case is an input at the limit of what a function accepts.
+\note{Ask what a loop or an index does when there is nothing to loop over or index.}
+\end{frame}
+
+\begin{frame}{Edge Cases}
+\centering
+\begin{tikzpicture}[x=62mm,y=22mm]
+\node[box,minimum width=52mm] at (0,1) {Size\\empty, one, odd, even};
+\node[box,minimum width=52mm] at (1,1) {Values\\repeats, negatives, decimals};
+\node[box,minimum width=52mm] at (0,0) {Order\\sorted, reversed};
+\node[hot,minimum width=52mm] at (1,0) {Side effects\\changed input list};
+\end{tikzpicture}
+\note{Turn each line into a concrete median input with the room. Name the test after the situation it checks.}
+\end{frame}
+
+\begin{frame}[fragile]{Edge Cases}
+\begin{lstlisting}[language=Python]
+import pytest
+from median import median
+
+def test_empty_raises():
+    with pytest.raises(ValueError):
+        median([])
+\end{lstlisting}
+
+\bigskip
+The test passes only if the block raises that error.
+\note{Decide the behaviour for an empty list first, then write it down as a test. Returning None would be another valid design with a different test.}
+\end{frame}
+
+\begin{frame}[fragile]{Edge Cases}
+\begin{lstlisting}
+>>> 0.1 + 0.2 == 0.3
+False
+>>> import pytest
+>>> 0.1 + 0.2 == pytest.approx(0.3)
+True
+\end{lstlisting}
+
+\bigskip
+Compare computed decimals with \texttt{approx}.
+\note{Computers store most decimal fractions approximately. approx allows a tiny relative difference.}
+\end{frame}
+
+\begin{frame}{Docstrings}
+\centering
+\begin{tikzpicture}
+\node[box,minimum width=70mm] (a) {What the function does};
+\node[box,minimum width=70mm,below=3mm of a] (b) {Arguments};
+\node[box,minimum width=70mm,below=3mm of b] (c) {Return value and errors};
+\node[hot,minimum width=70mm,below=3mm of c] (d) {Example call and output};
+\end{tikzpicture}
+
+\bigskip
+A docstring is the triple-quoted text at the top of a function.
+\note{The first three parts are for readers. The example can also be run as a check, called a doctest.}
+\end{frame}
+
+\begin{frame}[fragile]{Docstrings}
+\begin{lstlisting}[language=Python]
+def median(values):
+    """Return the median of a nonempty list.
+
+    Raises ValueError if values is empty.
+
+    >>> median([3, 1, 2])
+    2
+    """
+\end{lstlisting}
+\note{The line after the three arrows is the exact expected printout. Show help(median) to display this text.}
+\end{frame}
+
+\begin{frame}[fragile]{Docstrings}
+\begin{lstlisting}
+$ python3 -m pytest -q --doctest-modules median.py
+.                                           [100%]
+1 passed in 0.01s
+\end{lstlisting}
+
+\bigskip
+\centering
+\begin{tikzpicture}[node distance=12mm]
+\node[box] (a) {run the\\example};
+\node[box,right=of a] (b) {compare\\printed text};
+\node[hot,right=of b] (c) {pass or fail};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+\note{The examples in one docstring count as one test. Change the expected 2 to 2.0 and run again to show a failure on matching numbers with different text.}
+\end{frame}
+
+\begin{frame}{Median Problem}
+\begin{exampleblock}{Median}
+Input: a nonempty list of numbers in any order
+
+Output: the middle value after sorting, or the mean of the two middle values
+\end{exampleblock}
+
+\bigskip
+\centering\ttfamily [7, 1, 5, 3]
+\note{Ask for questions before code. What about an empty list, may the input change, and are decimals allowed. The answer for the sample is 4.0.}
+\end{frame}
+
+\begin{frame}{Median Problem}
+\centering
+\begin{tikzpicture}
+\foreach \v [count=\i] in {1,3,5}
+  \node[draw,minimum size=9mm] at (\i,0) {\v};
+\node[draw,fill=black!10,minimum size=9mm] at (2,0) {3};
+\node[anchor=west] at (5,0) {odd length, median 3};
+\foreach \v [count=\i] in {1,3,5,7}
+  \node[draw,minimum size=9mm] at (\i,-1.8) {\v};
+\foreach \i/\v in {2/3,3/5}
+  \node[draw,fill=black!10,minimum size=9mm] at (\i,-1.8) {\v};
+\node[anchor=west] at (5,-1.8) {even length, median 4.0};
+\end{tikzpicture}
+\note{Write the indexes under each box on the board. For length four the middle positions are 1 and 2.}
+\end{frame}
+
+\begin{frame}{Median Problem}
+\begin{algorithm}[H]
+\caption{Median}
+\KwIn{list $v$ of numbers}
+\KwOut{median of $v$}
+\lIf{$v$ is empty}{raise an error}
+$s \gets$ sorted copy of $v$\;
+$n \gets$ length of $s$\;
+$m \gets \lfloor n/2 \rfloor$\;
+\lIf{$n$ is odd}{\Return{$s[m]$}}
+\Return{$(s[m-1]+s[m])/2$}\;
+\end{algorithm}
+\note{Here s is the sorted copy, n its length, and m the middle index counting from zero.}
+\end{frame}
+
+\begin{frame}[fragile]{Median Problem}
+\begin{lstlisting}[language=Python]
+def median(values):
+    if not values:
+        raise ValueError("median of empty list")
+    s = sorted(values)
+    mid = len(s) // 2
+    if len(s) % 2 == 1:
+        return s[mid]
+    return (s[mid - 1] + s[mid]) / 2
+\end{lstlisting}
+\note{The docstring is left off to fit the slide. sorted returns a new list, so the caller keeps the original order.}
+\end{frame}
+
+\begin{frame}{Median Problem}
+\begin{block}{Claim}
+For $n$ numbers, the running time is $O(n \log n)$ and the input is unchanged.
+\end{block}
+\begin{proof}
+Sorting a copy takes $O(n \log n)$ time in the worst case. The other steps take constant time. No step writes to the input, hence it is unchanged.
+\end{proof}
+\note{The notation O of n log n means the time grows at most in proportion to n times the logarithm of n. Big-O gets its own meeting next week.}
+\end{frame}
+
+\begin{frame}[fragile]{Median Tests}
+\begin{lstlisting}[language=Python]
+@pytest.mark.parametrize("values, expected", [
+    ([7], 7),
+    ([1, 2], 1.5),
+    ([-5, -5, 0, 10], -2.5),
+])
+def test_median(values, expected):
+    assert median(values) == expected
+\end{lstlisting}
+
+\bigskip
+One function, one reported test per row
+\note{These expected values are exact in binary floating point, so plain equality works here. In an interview, name the cases aloud even if there is no time to type them.}
+\end{frame}
+
+%>>> ATTENDANCE-QR-CLOSING (final slide QR section; agents append here)
+\begin{frame}[standout]
+\attendanceblock{IF YOU MISSED ATTENDANCE EARLIER, HERE IS THE QR CODE}{40mm}
+\note{Invite questions about test names, edge cases, and doctests. Next week starts running time, hash maps, and sets.}
+\end{frame}
+%<<< ATTENDANCE-QR-CLOSING
+\end{document}

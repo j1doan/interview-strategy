@@ -1,0 +1,127 @@
+% !TeX root = tues.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\title{Python Scripts}
+\meeting{Week 2, Tuesday}
+\begin{document}
+\maketitle
+Group members \hrulefill
+
+\begin{notebox}[Group work]
+All work is done in class, in pairs or groups of 3 or 4. Switch the typist at each part.
+\end{notebox}
+
+\section*{Warm-up, 5 minutes}
+Before running anything, write what each command prints. The file is \texttt{warm.py}.
+\begin{lstlisting}[language=Python,numbers=left]
+def double(n):
+    return n * 2
+double(4)
+print(double(5))
+print(__name__)
+\end{lstlisting}
+\texttt{python3 warm.py}\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+\texttt{python3 -c "import warm"}\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+
+\section*{Part A. Environment setup}
+Time is 12 minutes. Run these commands in a terminal.
+\begin{lstlisting}
+mkdir -p ~/interview/week2
+cd ~/interview/week2
+python3 -m venv .venv
+source .venv/bin/activate
+which python
+python -m pip install pandas
+python -c "import pandas; print(pandas.__version__)"
+python -m pip freeze > requirements.txt
+cat requirements.txt
+code .
+\end{lstlisting}
+In VS Code, run \textit{Python: Select Interpreter} from the Command Palette and choose the one in \texttt{.venv}. Write the output of \texttt{which python}.\par\vspace{14pt}\hrule\par\vspace{4pt}
+Type \texttt{deactivate}, run \texttt{which python3}, and explain the difference to your group. Activate again.\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+
+\section*{Part B. Duplicate removal}
+Time is 13 minutes. 
+\begin{example}{Order-preserving deduplication}
+The function \texttt{dedupe(items)} returns a new list with the first copy of each value in original order.
+\end{example}
+ Fill in the table by hand for the input \texttt{[4, 2, 4, 4, 7, 2]}.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{0.9\linewidth}{|c|X|X|}
+\hline
+Value read & Values seen & Result list\\ \hline
+4 & & \\ \hline
+2 & & \\ \hline
+4 & & \\ \hline
+4 & & \\ \hline
+7 & & \\ \hline
+2 & & \\ \hline
+\end{tabularx}
+\end{center}
+Create \texttt{dedupe.py} and write the function. Add these lines under it and run the file.
+\begin{lstlisting}[language=Python,numbers=left]
+assert dedupe([]) == []
+assert dedupe([7, 7, 7]) == [7]
+assert dedupe([3, 1, 3, 2, 1]) == [3, 1, 2]
+assert dedupe(["b", "B", "b"]) == ["b", "B"]
+print(dedupe([3, 1, 3, 2, 1]))
+\end{lstlisting}
+How does the running time grow if you check \texttt{x in result} in place of using a set?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+
+\section*{Part C. Genre script}
+Time is 15 minutes. Create a practice file with this command. The data are invented.
+\begin{lstlisting}
+printf 'movieId,title,genres\n1,A,Drama|Comedy\n2,B,Drama\n3,C,Action\n' > small.csv
+\end{lstlisting}
+
+\begin{example}{Distinct genre list}
+Write \texttt{genres.py}. It takes the path of a CSV file and an optional \texttt{-{}-limit} number, and prints each genre once, one per line, in first-appearance order. A movie with two genres stores them as \texttt{Drama|Comedy}. Use \texttt{argparse}, \texttt{csv.DictReader}, a copy of your \texttt{dedupe} function and a \texttt{main} function.
+\begin{lstlisting}
+python genres.py small.csv
+python genres.py small.csv --limit 2
+python genres.py --help
+\end{lstlisting}
+\end{example}
+Write the output of the first command.\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+
+\section*{Group exercise}
+Time is 10 minutes, in groups of 3 or 4 (join another pair). The roles are listed below; in a group of 3, the tester also reports.
+\begin{itemize}
+  \item The driver types the commands on one laptop.
+  \item The predictor states the expected result before each run.
+  \item The tester records the actual result in the table.
+  \item The reporter explains one surprise to a neighboring group.
+\end{itemize}
+\begin{center}
+\renewcommand{\arraystretch}{2}
+\begin{tabularx}{\linewidth}{|l|X|X|}
+\hline
+Arguments to \texttt{genres.py} & Prediction & Actual result\\ \hline
+\texttt{small.csv -{}-limit 0} & & \\ \hline
+\texttt{small.csv -{}-limit -1} & & \\ \hline
+\texttt{small.csv -{}-limit two} & & \\ \hline
+\texttt{missing.csv} & & \\ \hline
+(no arguments) & & \\ \hline
+\end{tabularx}
+\end{center}
+Choose one result that a user would find wrong. Change the script so that a negative limit stops with a clear message, then run that row again. Write the lines you added.\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+
+\section*{Optional stretch}
+\begin{taskbox}{Additional flags}
+For groups that finish early.
+\begin{enumerate}
+  \item Add a flag \texttt{-{}-sort} with \texttt{action="store\_true"} that prints the genres alphabetically.
+  \item Add a flag \texttt{-{}-count} that prints only the number of distinct genres.
+\end{enumerate}
+\end{taskbox}
+
+\newpage
+\section*{Exit questions, 5 minutes}
+\begin{enumerate}
+  \item What does \texttt{if \_\_name\_\_ == "\_\_main\_\_":} prevent?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+  \item A script raises \texttt{ModuleNotFoundError} right after you installed the package. What do you check first?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+  \item Why keep both a set and a list in \texttt{dedupe}?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+\end{enumerate}
+\end{document}

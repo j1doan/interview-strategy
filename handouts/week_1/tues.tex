@@ -1,0 +1,151 @@
+% !TeX root = tues.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\title{First Internship Interviews}
+\meeting{Week 1, Tuesday}
+\begin{document}
+\maketitle
+
+Names \hrulefill
+\par\vspace{3mm}\hrulefill
+
+
+\begin{tabularx}{\linewidth}{lXr}
+\toprule
+Part & Activity & Minutes \\
+\midrule
+A & Warm-up on interview stages & 8 \\
+B & Pair interview & 24 \\
+C & Group interview with roles & 13 \\
+D & Laptop setup & 10 \\
+E & Exit questions & 5 \\
+\bottomrule
+\end{tabularx}
+
+All of this is done in the room. Nothing is required at home.
+
+\section*{Part A. Interview stages}
+8 minutes.
+
+In your pair, exchange names. Then write one way to prepare for each stage.
+
+\renewcommand{\arraystretch}{2.2}
+\begin{tabular}{|l|p{0.65\linewidth}|}
+\hline
+Application & \\ \hline
+Online assessment & \\ \hline
+Technical interview & \\ \hline
+Behavioral interview & \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+Which stage do you know least about?\par\vspace{4mm}\hrulefill
+
+\section*{Part B. Pair interview}
+24 minutes.
+
+\begin{example}{Most common rating}
+Input: a nonempty list of ratings, such as \lstinline|[4.0, 3.5, 5.0, 3.5]|
+
+Output: the most frequent rating, the smallest one on ties
+\end{example}
+
+The candidate talks and codes (laptop or paper). The interviewer listens, asks questions and ticks boxes. Swap roles after 12 minutes. The second candidate writes the solution with the first one hidden.
+
+\begin{tabularx}{\linewidth}{Xcc}
+\toprule
+Step said out loud & Student 1 & Student 2 \\
+\midrule
+Restate the problem & \fbox{\phantom{x}} & \fbox{\phantom{x}} \\
+Work an example by hand & \fbox{\phantom{x}} & \fbox{\phantom{x}} \\
+Plan before coding & \fbox{\phantom{x}} & \fbox{\phantom{x}} \\
+Code & \fbox{\phantom{x}} & \fbox{\phantom{x}} \\
+Test, including a tie and a one-item list & \fbox{\phantom{x}} & \fbox{\phantom{x}} \\
+Cost as the list grows & \fbox{\phantom{x}} & \fbox{\phantom{x}} \\
+\bottomrule
+\end{tabularx}
+
+Predict each output before running.
+
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{|l|p{0.5\linewidth}|}
+\hline
+Input & Output \\ \hline
+\lstinline|[4.0, 3.5, 5.0, 3.5]| & \\ \hline
+\lstinline|[5.0]| & \\ \hline
+\lstinline|[4.0, 2.0]| & \\ \hline
+\lstinline|[5.0, 1.0, 5.0, 1.0]| & \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+Space for code\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+Feedback to Student 1, one thing that worked and one to change\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+Feedback to Student 2, one thing that worked and one to change\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+\newpage
+\section*{Part C. Group interview}
+13 minutes.
+
+Join another pair. Choose roles. In a group of three, one person takes both of the last two roles.
+
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Role and name & Task \\
+\midrule
+Candidate \hrulefill & Talks through the method and writes the code \\
+Interviewer \hrulefill & States the problem and asks one question about cost \\
+Tester \hrulefill & Writes three inputs with expected outputs before the code is finished \\
+Observer \hrulefill & Notes which method steps were skipped \\
+\bottomrule
+\end{tabularx}
+
+\begin{example}{First unique word}
+Input: a list of words, possibly empty
+
+Output: the first word that appears exactly once, or \lstinline|None| if there is no such word
+\end{example}
+
+Work this example by hand first, with \lstinline|["to", "be", "or", "not", "to", "be"]|.\par\vspace{4mm}\hrulefill
+
+Tester inputs and expected outputs\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+Code\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+Cost for a list of $n$ words\par\vspace{4mm}\hrulefill
+
+Observer notes\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+\begin{taskbox}{Stretch for fast groups}
+Return a list of all ratings tied for most frequent, in increasing order. For \lstinline|[4.0, 3.5, 4.0, 3.5, 1.0]| the result is \lstinline|[3.5, 4.0]|. Then solve the Part B problem without sorting.
+\end{taskbox}
+\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+\section*{Part D. Laptop setup}
+10 minutes.
+
+Open a terminal and run the command below. Windows students use WSL2. Help your group members.
+\begin{lstlisting}
+python3 --version
+\end{lstlisting}
+Result or exact error message\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+Then start Python with \lstinline|python3|, run your Part B function on one input, and leave with \lstinline|quit()|.
+
+Setup step still missing, if any\par\vspace{4mm}\hrulefill
+
+\newpage
+\section*{Part E. Exit questions}
+5 minutes.
+
+Answer alone, then compare.
+\begin{enumerate}
+  \item What comes between restating the problem and planning?\par\vspace{4mm}\hrulefill
+
+  \item Which structure holds the counts, and what are its keys and values?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+  \item Name one question to ask before coding the most common genre problem.\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+\end{enumerate}
+\end{document}

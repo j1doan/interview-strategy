@@ -1,0 +1,220 @@
+% !TeX root = tues.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\setlist{nosep}
+\title{Mock Coding and SQL Interviews}
+\meeting{Week 10, Tuesday}
+\begin{document}
+\maketitle
+Names \hrulefill
+
+\begin{notebox}[Group work]
+All work is done in class, in groups of 3. Parts A to D take 60 minutes.
+\end{notebox}
+
+\section*{Part A. Pattern Warm-up}
+Time 7 minutes.
+
+Name a pattern (hash map, two pointers, stack or join) and the first step for each task.
+
+\begin{tabularx}{\linewidth}{Xp{3cm}p{4.5cm}}
+\toprule
+Task & Pattern & First step\\
+\midrule
+Count how often each word appears. & & \\[2mm]
+In a sorted list, compare the smallest and largest remaining values. & & \\[2mm]
+Undo the latest edit in a text editor. & & \\[2mm]
+List every product with its number of orders, including products with none. & & \\[2mm]
+\bottomrule
+\end{tabularx}
+
+\section*{Part B. SQL in Pairs}
+Time 12 minutes.
+
+In a group of 3, one member reviews. Save this script as \texttt{gear.py} and run \texttt{python3 gear.py}. Replace the query for each task. The member typing changes after B1.
+
+\begin{lstlisting}[language=Python,numbers=left]
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE members(mid INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE loans(mid INTEGER, item TEXT, days INTEGER);
+INSERT INTO members VALUES (1,'Ana'),(2,'Ben'),(3,'Chi'),(4,'Dee');
+INSERT INTO loans VALUES (1,'tent',3),(1,'stove',1),(2,'tent',6),
+  (1,'lamp',2),(3,'lamp',4);
+""")
+query = """SELECT * FROM members;"""
+for row in db.execute(query): print(row)
+\end{lstlisting}
+
+\newpage
+\begin{example}{Loans per member}
+\textbf{B1.} Show each member's name and number of loans, including members with none. Order by the number from largest to smallest, then by name.
+\end{example}
+
+Predicted rows \hrulefill
+
+Query
+\par\medskip\hrule height 0.3pt\medskip
+\par\medskip\hrule height 0.3pt\medskip
+\par\medskip\hrule height 0.3pt\medskip
+\par\medskip\hrule height 0.3pt\medskip
+
+\begin{example}{Largest loan totals}
+\textbf{B2.} Count only loans longer than 1 day. Show the two members with the largest total of days, with the name and the total. Break ties by name.
+\end{example}
+
+Predicted rows \hrulefill
+
+Query
+\par\medskip\hrule height 0.3pt\medskip
+\par\medskip\hrule height 0.3pt\medskip
+\par\medskip\hrule height 0.3pt\medskip
+\par\medskip\hrule height 0.3pt\medskip
+
+
+\section*{Part C. Mock Coding Rounds}
+Time 36 minutes.
+
+Three rounds of 12 minutes. Do not read a packet before its round. The candidate turns this worksheet face down and types in an empty file.
+
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Round & Candidate & Interviewer & Observer\\
+\midrule
+1 & Member 1 & Member 2 & Member 3\\
+2 & Member 2 & Member 3 & Member 1\\
+3 & Member 3 & Member 1 & Member 2\\
+\bottomrule
+\end{tabularx}
+
+In a group of 4, members 3 and 4 share the candidate role in round 3, and member 4 helps observe rounds 1 and 2.
+
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Round minutes & Step\\
+\midrule
+0 to 2 & Interviewer reads the prompt aloud; candidate asks questions and gives an example\\
+2 to 9 & Candidate plans, codes, tests and states the cost\\
+9 to 12 & Observer and interviewer give feedback; pass this worksheet on\\
+\bottomrule
+\end{tabularx}
+
+The interviewer answers questions from the packet and gives no verdict during the coding minutes.
+
+\begin{minipage}{\linewidth}
+Observer sheet (write the minute each behavior appears, then tell the candidate one thing that worked and one to change)
+
+\begin{tabularx}{\linewidth}{Xp{2.2cm}p{2.2cm}p{2.2cm}}
+\toprule
+Behavior & Round 1 & Round 2 & Round 3\\
+\midrule
+Restated the problem & & & \\[3mm]
+Gave an example & & & \\[3mm]
+Planned before code & & & \\[3mm]
+Tested an edge case & & & \\[3mm]
+Stated the cost & & & \\[3mm]
+Worked well & & & \\[8mm]
+To change & & & \\[8mm]
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\medskip
+
+\begin{example}{Packet 1. Sorted Squares}
+\textbf{Prompt.} Write \texttt{sorted\_squares(nums)}. The list \texttt{nums} holds integers sorted from small to large. Return a new list of their squares, also sorted from small to large. For example, \texttt{[-2, 1, 3]} gives \texttt{[1, 4, 9]}. Aim for one pass without calling a sort.
+
+Answers to clarifying questions
+\begin{itemize}
+\item Values can be negative or repeated.
+\item The list can be empty.
+\item The input list stays unchanged.
+\end{itemize}
+Hints, one at a time, after about a minute without progress
+\begin{enumerate}
+\item Where in the input can the largest square be?
+\item Put one index at each end.
+\item Fill the result from its last position backward.
+\end{enumerate}
+Test inputs (the candidate states each expected result before running) \texttt{[-4, -1, 0, 3, 10]}, \texttt{[]}, \texttt{[-5, -3, -2]}, \texttt{[-2, 2]}.
+\end{example}
+
+
+\newpage
+\begin{example}{Packet 2. Backspace Text}
+\textbf{Prompt.} Write \texttt{typed(keys)}. The string \texttt{keys} records key presses, and the character \texttt{\#} means backspace. Return the text left on the screen. For example, \texttt{"ho\#i"} gives \texttt{"hi"}.
+
+Answers to clarifying questions
+\begin{itemize}
+\item A backspace on empty text does nothing.
+\item The input can be empty.
+\item No other character is special.
+\end{itemize}
+Hints, one at a time, after about a minute without progress
+\begin{enumerate}
+\item Which character does a backspace remove?
+\item Keep the characters in a list used as a stack.
+\item Check that the list has an item before popping.
+\end{enumerate}
+Test inputs (the candidate states each expected result before running) \texttt{"cat\#r"}, \texttt{"ab\#\#"}, \texttt{"\#a"}, \texttt{""}, \texttt{"abc\#\#\#d"}.
+\end{example}
+
+
+\newpage
+\begin{example}{Packet 3. First Repeat}
+\textbf{Prompt.} Write \texttt{first\_repeat(items)}. Read the list from left to right and return the first value that has already appeared earlier. Return \texttt{None} if all values differ. For example, \texttt{[5, 7, 7, 5]} gives \texttt{7}.
+
+Answers to clarifying questions
+\begin{itemize}
+\item The values are strings or integers.
+\item The list can be empty.
+\item The second appearance decides which value is first.
+\end{itemize}
+Hints, one at a time, after about a minute without progress
+\begin{enumerate}
+\item What must be remembered about the values already read?
+\item Which structure answers a membership question quickly?
+\item Use a set, and check before adding.
+\end{enumerate}
+Test inputs (the candidate states each expected result before running) \texttt{["b", "a", "c", "a", "b"]}, \texttt{["a", "b"]}, \texttt{[]}, \texttt{["z", "z"]}.
+\end{example}
+
+
+\section*{Optional Stretch}
+For groups that finish a round or Part B early.
+
+\begin{taskbox}{Stretch task}
+\textbf{S1.} In \texttt{gear.py}, list the names of members with no loans.
+\end{taskbox}
+\par\medskip\hrule height 0.3pt\medskip
+\par\medskip\hrule height 0.3pt\medskip
+
+\begin{taskbox}{Stretch task}
+\textbf{S2.} Write \texttt{same\_text(a, b)}, which is \texttt{True} when two key strings from Packet 2 leave the same text.
+\end{taskbox}
+\par\medskip\hrule height 0.3pt\medskip
+\par\medskip\hrule height 0.3pt\medskip
+
+\begin{taskbox}{Stretch task}
+\textbf{S3.} Change Packet 3 to return the pair of positions of the first repeat, or \texttt{None}.
+\end{taskbox}
+\par\medskip\hrule height 0.3pt\medskip
+\par\medskip\hrule height 0.3pt\medskip
+
+
+\section*{Part D. Exit Questions}
+Time 5 minutes.
+
+\textbf{D1.} When do \texttt{LEFT JOIN} and \texttt{INNER JOIN} return different rows?
+\par\medskip\hrule height 0.3pt\medskip
+\par\medskip\hrule height 0.3pt\medskip
+
+\textbf{D2.} Name two things to do after getting stuck in an interview.
+\par\medskip\hrule height 0.3pt\medskip
+\par\medskip\hrule height 0.3pt\medskip
+
+\textbf{D3.} State the expected running time of your group's best \texttt{first\_repeat} for a list of $n$ values, with a reason.
+\par\medskip\hrule height 0.3pt\medskip
+\par\medskip\hrule height 0.3pt\medskip
+
+\end{document}

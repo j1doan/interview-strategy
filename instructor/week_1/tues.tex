@@ -1,0 +1,157 @@
+% !TeX root = tues.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\title{First Internship Interviews}
+\meeting{Week 1, Tuesday}
+\lstset{basicstyle=\ttfamily\footnotesize}
+\begin{document}
+\maketitle
+
+\begin{objectives}
+By the end of the meeting, each student can
+\begin{enumerate}[nosep]
+  \item name the common interview stages and one way to prepare for each;
+  \item solve a frequency counting problem aloud, from restatement to cost;
+  \item either show a Python version number in a terminal or name the setup step that is still missing.
+\end{enumerate}
+\end{objectives}
+
+\tableofcontents
+
+\section{Room preparation}
+\begin{itemize}[nosep]
+  \item Projector with slide deck 01, a terminal with a large font, and an empty Python file.
+  \item Print one worksheet per student from \lstinline|handouts/week_1/tues.tex|.
+  \item Attendance sheet, passed around during Part A. Pass or no pass requires 16 of 20 meetings.
+  \item Test on the projected machine with \lstinline|python3 --version| (the command may be \lstinline|python| outside WSL, macOS and Linux).
+  \item For Windows students without WSL2, write two steps on the board, running \lstinline|wsl --install| in PowerShell opened as administrator and then restarting [sorry].
+  \item Present the interview sequence on slide 3 as one example only [sorry].
+\end{itemize}
+
+\section{Timing}
+\begin{tabularx}{\linewidth}{llX}
+\toprule
+Minutes & Block & Content \\
+\midrule
+0--12 & Slides 1--9 & Course overview, interview stages, course tools, file versions \\
+12--26 & Slides 10--16 & Problem solving method, frequency counting \\
+26--30 & Slides 17--20 & Pair practice rules, laptop setup \\
+30--38 & Part A (8) & Interview stages warm-up \\
+38--62 & Part B (24) & Pair interview, swap at 50 \\
+62--75 & Part C (13) & Group interview with roles, stretch for fast groups \\
+75--85 & Part D (10) & Laptop setup \\
+85--90 & Part E (5) & Exit questions \\
+\bottomrule
+\end{tabularx}
+
+The slides take 30 minutes and the exercises 60.
+
+\section{Teaching notes}
+\subsection*{Course overview}
+State that nothing is assigned for home and that this course has no project.
+
+\subsection*{Interview stages}
+Ask who has applied anywhere, including campus jobs. Students with no experience should hear that this is the expected starting point. Avoid claims about particular companies.
+
+\subsection*{Course tools}
+If a student worries about never having used them, answer that Python is the only prerequisite.
+
+\subsection*{File version chaos}
+Ask students to recall their own worst file name. Do not teach Git commands yet.
+
+\subsection*{Problem solving method}
+Demonstrate it on the genre problem, thinking aloud, including one wrong turn that a test catches. Watch for typing that starts before an example exists.
+
+\subsection*{Frequency counting}
+Run this live.
+\begin{lstlisting}[language=Python,numbers=left]
+genres = ["Drama", "Comedy", "Comedy", "Action", "Drama"]
+counts = {}
+for name in genres:
+    counts[name] = counts.get(name, 0) + 1
+    print(name, counts)
+print(max(counts, key=counts.get))    # Drama
+\end{lstlisting}
+Possible points of confusion are why \lstinline|counts[name] += 1| raises \lstinline|KeyError| on a new name, and what \lstinline|key=| does in \lstinline|max| (it compares the counts and returns the key). Expected time means the typical cost of dictionary operations; do not go into hashing.
+
+\section{Facilitation notes}
+\subsection*{Parts A and B}
+Pair students who do not know each other. In Part B, walk the room and listen for silent coding. Prompt with a question such as what is being checked right now. Announce the swap at minute 50.
+
+\subsection*{Part C}
+Merge pairs into groups of three or four. The tester writes expected outputs before seeing code. Ask the observer to report one skipped step.
+
+\subsection*{Part D}
+Start slow installs first, then help students one at a time. Students with a working setup help their group. Record who still needs help before Thursday.
+
+\section{Answer key}
+\subsection*{Part A}
+Sample answers follow, and other reasonable ones count. For the application, tidy the resume and project code. For the online assessment, practice timed problems with tests. For the technical interview, practice solving aloud. For the behavioral interview, prepare accounts of past work and teamwork. The least known stage has no fixed answer.
+
+\subsection*{Part B}
+\begin{lstlisting}[language=Python,numbers=left]
+def most_common_rating(ratings):
+    counts = {}
+    for r in ratings:
+        counts[r] = counts.get(r, 0) + 1
+    return max(sorted(counts), key=counts.get)
+\end{lstlisting}
+In table order, the expected outputs are \lstinline|3.5|, \lstinline|5.0|, \lstinline|2.0|, \lstinline|1.0|. With $n$ ratings and $k$ distinct values, counting takes expected $O(n)$ time and sorting takes $O(k \log k)$. Ticked boxes and feedback have no fixed answer; feedback should name a specific step.
+
+\subsection*{Part C}
+\begin{lstlisting}[language=Python,numbers=left]
+def first_unique(words):
+    counts = {}
+    for w in words:
+        counts[w] = counts.get(w, 0) + 1
+    for w in words:
+        if counts[w] == 1:
+            return w
+    return None
+\end{lstlisting}
+The hand example gives \lstinline|"or"|. Useful tester inputs are \lstinline|[]| giving \lstinline|None|, \lstinline|["a"]| giving \lstinline|"a"|, and \lstinline|["a", "a"]| giving \lstinline|None|. The two passes take expected $O(n)$ time for short words. Observer notes have no fixed answer.
+
+\subsection*{Stretch}
+\begin{lstlisting}[language=Python,numbers=left]
+def all_most_common(ratings):
+    counts = {}
+    for r in ratings:
+        counts[r] = counts.get(r, 0) + 1
+    top = max(counts.values())
+    return sorted(r for r in counts if counts[r] == top)
+\end{lstlisting}
+Part B without sorting, in expected $O(n)$ time, is shown next.
+\begin{lstlisting}[language=Python,numbers=left]
+def most_common_rating(ratings):
+    counts = {}
+    for r in ratings:
+        counts[r] = counts.get(r, 0) + 1
+    return min(counts, key=lambda r: (-counts[r], r))
+\end{lstlisting}
+
+\subsection*{Part D}
+A working setup prints a line starting with \lstinline|Python 3|; the rest of the number varies by laptop. In the Python prompt, \lstinline|most_common_rating([4.0, 2.0])| shows \lstinline|2.0| once the function has been typed or pasted in.
+
+\subsection*{Part E}
+\begin{enumerate}[nosep]
+  \item Working an example.
+  \item A dictionary. The keys are the items and the values are their counts.
+  \item One example is whether the list can be empty. Ties and letter case also count.
+\end{enumerate}
+
+\section{Common errors}
+\begin{pitfall}
+\begin{itemize}[nosep]
+  \item Reusing the genre solution unchanged, since \lstinline|max(counts, key=counts.get)| returns the first inserted value on ties, so \lstinline|[4.0, 2.0]| gives \lstinline|4.0|.
+  \item Returning the count instead of the rating.
+  \item Writing \lstinline|max(counts)|, which returns the largest rating.
+  \item Calling \lstinline|ratings.count(r)| for every element, which grows quadratically in the worst case.
+  \item In Part C, looping over a set, which loses the order of first appearance.
+\end{itemize}
+\end{pitfall}
+
+\section{Tooling fallback}
+\begin{notebox}
+If a laptop has no working Python, the pair shares another laptop or writes on paper and traces the dictionary by hand. If an install fails, write down the exact error message and retry around Thursday's meeting.
+\end{notebox}
+\end{document}

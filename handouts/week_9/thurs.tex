@@ -1,0 +1,187 @@
+% !TeX root = thurs.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\setlist{nosep}
+\lstset{basicstyle=\ttfamily\footnotesize}
+\title{Technical Explanation}
+\meeting{Week 9, Thursday}
+\begin{document}
+\maketitle
+Group members \hrulefill
+
+\hrulefill
+
+\begin{notebox}[Group work]
+Work in pairs for Parts A to D and in groups of 3 or 4 for Part E. The timed parts take 60 minutes.
+\end{notebox}
+
+\section*{Part A Warm-up (5 minutes)}
+Describe one program you have written in a single sentence. Your partner restates it in their own words.
+
+My sentence \vspace{4mm}\hrulefill
+
+Partner's restatement \vspace{4mm}\hrulefill
+
+
+\section*{Part B Debugging (12 minutes)}
+\begin{example}{Movie report script}
+This script should list all three movies. Run it, find out why it does not, and fix it. If you have no Python, trace it by hand.
+\begin{lstlisting}[language=Python,numbers=left]
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE movies (movieId INTEGER PRIMARY KEY, title TEXT);
+CREATE TABLE ratings (userId INTEGER, movieId INTEGER, rating REAL);
+INSERT INTO movies VALUES (1,'Movie A'),(2,'Movie B'),(3,'Movie C');
+INSERT INTO ratings VALUES (1,1,4.0),(2,1,5.0),(1,2,3.0);
+""")
+
+query = """
+SELECT m.title, COUNT(r.rating), AVG(r.rating)
+FROM movies m
+JOIN ratings r ON r.movieId = m.movieId
+GROUP BY m.movieId
+ORDER BY m.movieId
+"""
+for row in db.execute(query):
+    print(row)
+\end{lstlisting}
+\end{example}
+Symptom \vspace{4mm}\hrulefill
+
+First guess \vspace{4mm}\hrulefill
+
+Check and what it showed \vspace{4mm}\hrulefill
+
+\vspace{4mm}\hrulefill
+
+Cause and fix \vspace{4mm}\hrulefill
+
+\vspace{4mm}\hrulefill
+
+
+\section*{Part C Wording (10 minutes)}
+Rewrite each sentence for a listener who does not know the terms.
+\begin{enumerate}
+\item ``I left joined on the FK and handled the null aggregates.''
+
+\vspace{4mm}\hrulefill
+
+\vspace{4mm}\hrulefill
+
+\item ``I cached the CSV in a dict keyed on the primary key.''
+
+\vspace{4mm}\hrulefill
+
+\vspace{4mm}\hrulefill
+
+\end{enumerate}
+\begin{example}{Average rating by movie}
+Read the function aloud to your partner by purpose, then predict the three results.
+\begin{lstlisting}[language=Python,numbers=left]
+def average_by_movie(rows):
+    totals, counts = {}, {}
+    for movie, rating in rows:
+        totals[movie] = totals.get(movie, 0) + rating
+        counts[movie] = counts.get(movie, 0) + 1
+    return {m: totals[m] / counts[m] for m in totals}
+\end{lstlisting}
+\end{example}
+\texttt{average\_by\_movie([("C", 2.0), ("C", 3.0), ("D", 1.0)])} \hrulefill
+
+\vspace{3mm}
+\texttt{average\_by\_movie([])} \hrulefill
+
+\vspace{3mm}
+\texttt{average\_by\_movie([("E", 0.0)])} \hrulefill
+
+\newpage
+\section*{Part D Layers (10 minutes)}
+Use your own program or the Part B script. Write notes, then swap and read.
+
+\begin{tabularx}{\linewidth}{|l|X|}
+\hline
+ & Notes\\\hline
+One sentence & \rule{0pt}{15mm}\\\hline
+Thirty seconds & \rule{0pt}{15mm}\\\hline
+Decision made & \rule{0pt}{15mm}\\\hline
+Option rejected & \rule{0pt}{15mm}\\\hline
+Reason and cost & \rule{0pt}{15mm}\\\hline
+\end{tabularx}
+
+\section*{Part E Rounds (18 minutes)}
+Three rounds of 6 minutes in groups of 3. Rotate roles after each round. In a group of 4, two members observe.
+\begin{itemize}
+\item The \emph{explainer} speaks and answers.
+\item The \emph{interviewer} picks which part to expand and asks the questions.
+\item The \emph{observer} keeps time and writes the feedback.
+\end{itemize}
+\begin{tabularx}{\linewidth}{rX}
+Minutes & Step\\\hline
+2 & Project explanation, starting with one sentence\\
+1.5 & Debugging account from Part B\\
+1 & One question from the list below\\
+1.5 & Interviewer restates the project in one sentence, observer gives feedback\\
+\end{tabularx}
+
+Questions. What is a database index? What is a hash collision? What is a Docker image? Say what you know and where your knowledge ends.
+
+Feedback on your round as explainer.
+
+Restatement matched what you meant (yes / partly / no) \hrulefill
+
+\vspace{3mm}
+One thing to keep \hrulefill
+
+\vspace{3mm}
+One thing to change \hrulefill
+
+\newpage
+\section*{Optional Stretch}
+For pairs or groups that finish a part early.
+\begin{taskbox}{Stretch task}
+\begin{enumerate}
+\item In the fixed script, replace \texttt{COUNT(r.rating)} with \texttt{COUNT(*)}. Predict the row for Movie C, then run it.
+\end{enumerate}
+\end{taskbox}
+\vspace{4mm}\hrulefill
+
+\begin{taskbox}{Stretch task}
+\begin{enumerate}[start=2]
+\item Write a query that lists only the movies with no ratings.
+\end{enumerate}
+\end{taskbox}
+\vspace{4mm}\hrulefill
+
+\vspace{4mm}\hrulefill
+
+\vspace{4mm}\hrulefill
+
+\begin{taskbox}{Stretch task}
+\begin{enumerate}[start=3]
+\item Add the rating \texttt{(3,4,2.0)}, which refers to a movie ID missing from the movies table. Does the fixed report change? Explain why.
+\end{enumerate}
+\end{taskbox}
+\vspace{4mm}\hrulefill
+
+\vspace{4mm}\hrulefill
+
+\section*{Exit Questions (5 minutes)}
+\begin{enumerate}
+\item What comes first when someone asks about a project?
+
+\vspace{4mm}\hrulefill
+
+\item Why was Movie C missing?
+
+\vspace{4mm}\hrulefill
+
+\item What do you do at the edge of your knowledge?
+
+\vspace{4mm}\hrulefill
+
+\vspace{4mm}\hrulefill
+
+\end{enumerate}
+\end{document}

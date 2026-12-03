@@ -1,0 +1,155 @@
+% !TeX root = tues.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\newcommand{\wl}{\par\vspace{7mm}\hrule}
+\title{GitHub Profile and Resume}
+\meeting{Week 4, Tuesday}
+\begin{document}\maketitle
+
+Names \hrulefill
+
+\vspace{3mm}
+Group members \hrulefill
+
+This worksheet is done in class. Total time is 60 minutes. The strings that look like keys are fake. Never type a real key.
+
+\section*{Warm-up}
+Time is 5 minutes. Work in pairs.
+\begin{enumerate}
+  \item Circle each item that should stay out of a repository.
+
+  an API key \quad a README \quad a database password \quad a \texttt{.env} file with a token \quad a list of movie genres
+  \item Write a better repository name for \texttt{hw3\_final}, a program that plots tide heights.\wl
+\end{enumerate}
+
+\section*{Part A. Secret Drill}
+Time is 20 minutes. Work in pairs. One person types and the other reads the steps and predicts. Swap at step 4.
+
+Step 1. Make a new throwaway repository.
+\begin{lstlisting}
+mkdir ~/leak
+cd ~/leak
+git init
+\end{lstlisting}
+Step 2. Create \texttt{load.py} in an editor with these two lines, then commit it.
+\begin{lstlisting}[language=Python,numbers=left]
+API_KEY = "FAKE-12345"
+print("loading ratings")
+\end{lstlisting}\begin{lstlisting}
+git add load.py
+git commit -m "Add loader"
+\end{lstlisting}
+Step 3. Change \texttt{load.py} to these three lines, then commit.
+\begin{lstlisting}[language=Python,numbers=left]
+import os
+key = os.environ["API_KEY"]
+print("loading ratings")
+\end{lstlisting}\begin{lstlisting}
+git commit -am "Read key from environment"
+\end{lstlisting}
+\newpage
+Step 4. Predict, then run. Is the fake key gone? Press \texttt{q} to leave the log viewer.
+\begin{lstlisting}
+git grep FAKE-12345
+git log --oneline -S FAKE-12345
+git log -p -S FAKE-12345
+\end{lstlisting}
+What did you predict, and what did you see?\wl\wl
+
+Step 5. Run the program twice and explain the difference.
+\begin{lstlisting}
+python3 load.py
+API_KEY=abc python3 load.py
+\end{lstlisting}
+Explanation\wl\wl
+
+Step 6. Commit a settings file by mistake, then repair it.
+\begin{lstlisting}
+echo "API_KEY=FAKE-67890" > .env
+git add .env
+git commit -m "Add settings"
+echo ".env" >> .gitignore
+git check-ignore -v .env
+git rm --cached .env
+git check-ignore -v .env
+git add .gitignore
+git commit -m "Stop tracking .env"
+git status
+ls -a
+git show HEAD~1:.env
+\end{lstlisting}
+Why do the two \texttt{check-ignore} commands behave differently?\wl\wl
+
+With a real key, what is the first thing to do?\wl
+
+
+\newpage
+\section*{Part B. Resume Bullets}
+Time is 12 minutes. Each person writes on their own sheet, then asks the partner for help. Pick real things you did, such as a class exercise, a program from this course, a club, or a job. To keep details private, use made-up ones.
+
+\begin{tabularx}{\textwidth}{|c|X|X|X|}
+\hline
+ & Action verb & Object and method & Result or purpose \\ \hline
+1 & & & \\[8mm] \hline
+2 & & & \\[8mm] \hline
+3 & & & \\[8mm] \hline
+\end{tabularx}
+
+
+Make one profile change (bio, profile README, repository name, or pinned repository). Without an account at hand, write the new text here. List two more changes to make later if you wish.\wl\wl\wl
+
+\newpage
+\section*{Part C. Group Review}
+Time is 13 minutes. Form groups of 3 or 4. Roles are Recruiter (asks questions), Writer (writes the group answer), Checker (tests each claim), and, in a group of 4, Timekeeper.
+
+\subsection*{Round 1}
+Time is 6 minutes. Sam is a made-up student. Sam's page shows the following.
+\begin{lstlisting}
+Repository name   final_FINALv2
+README            my project
+config.py         API_KEY = "FAKE-99999"
+Bullet 1          Worked on data stuff.
+Bullet 2          Increased efficiency by 300 percent.
+Bullet 3          Expert in Python, Git, SQL, Docker, and machine learning.
+\end{lstlisting}
+Write one problem for each of the six lines.\wl\wl\wl\wl\wl\wl
+
+\vspace{3mm}
+Rewrite bullet 1. You may invent details, and mark them as invented.\wl\wl
+
+\subsection*{Round 2}
+Time is 7 minutes. Rotate roles. Each member reads one bullet from part B. The Recruiter asks how it was done. The Checker ticks the boxes, and the author revises.
+
+\begin{tabularx}{\textwidth}{|X|c|c|c|}
+\hline
+Member & Numbers can be counted & Own part clear & No private data \\ \hline
+ & & & \\[6mm] \hline
+ & & & \\[6mm] \hline
+ & & & \\[6mm] \hline
+ & & & \\[6mm] \hline
+\end{tabularx}
+
+\section*{Part D. Stretch}
+\begin{taskbox}{Example file}
+Time is 5 minutes. This part is optional for fast groups. Others use the time to finish. In the \texttt{leak} folder, run
+\begin{lstlisting}
+echo "API_KEY=replace-me" > .env.example
+git add .env.example
+git commit -m "Add example settings"
+git check-ignore -v .env.example
+git ls-files
+git log --oneline -- .env
+\end{lstlisting}
+\end{taskbox}
+Why is \texttt{.env.example} tracked while \texttt{.env} is ignored?\wl\wl
+
+What does the last command show?\wl\wl
+
+\section*{Exit Questions}
+Time is 5 minutes.
+\begin{enumerate}
+  \item A commit deletes a password. Can someone with the repository still read it? What should the owner do?\wl\wl
+  \item \texttt{.env} is already tracked. Does adding it to \texttt{.gitignore} stop tracking it?\wl\wl
+  \item Name the three parts of a resume bullet.\wl\wl
+\end{enumerate}
+\end{document}

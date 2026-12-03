@@ -1,0 +1,210 @@
+% !TeX root = tues.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\title{Python Scripts and Environments}
+\meeting{Week 2, Tuesday}
+\begin{document}
+\maketitle
+\sloppy
+
+\begin{objectives}
+By the end of the meeting each student can
+\begin{enumerate}[nosep]
+  \item create and activate a virtual environment and show which Python is in use,
+  \item run a script with a positional argument and an optional argument read by \texttt{argparse},
+  \item write duplicate removal that keeps order and state its expected cost.
+\end{enumerate}
+\end{objectives}
+The student worksheet is \texttt{handouts/week\_2/tues.tex}.
+
+\tableofcontents
+
+\section{Room preparation}
+\begin{itemize}[nosep]
+  \item Student laptops with a bash or zsh terminal (WSL2 on Windows), Python 3 and VS Code with the Python extension (also the WSL extension on Windows).
+  \item On Ubuntu under WSL, the \texttt{venv} step may need \texttt{sudo apt install python3-venv} [sorry].
+  \item Network access for \texttt{pip install}.
+  \item Print one worksheet per student. Share \texttt{warm.py} from the worksheet.
+  \item On the projector, prepare a folder \texttt{demo} containing \texttt{greet.py} below.
+\end{itemize}
+\begin{lstlisting}[language=Python,numbers=left]
+import argparse
+
+
+def greet(name, times):
+    return "\n".join([f"Hello, {name}"] * times)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Print a greeting.")
+    parser.add_argument("name")
+    parser.add_argument("--times", type=int, default=1)
+    args = parser.parse_args()
+    print(greet(args.name, args.times))
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\section{Timing}
+\begin{tabularx}{\linewidth}{@{}llXl@{}}
+\toprule
+Minutes & Block & Content & Slides\\
+\midrule
+0--6 & Slides & Scripts and script structure & 1--4\\
+6--12 & Slides & Command arguments and VS Code & 5--10\\
+12--18 & Slides & Virtual environments & 11--14\\
+18--30 & Slides & Duplicate removal and practice statement & 15--20\\
+30--35 & Exercise & Warm-up & 1--4\\
+35--47 & Exercise & Part A, environment setup & 9--14\\
+47--60 & Exercise & Part B, duplicate removal & 15--19\\
+60--75 & Exercise & Part C, genre script & 5--7, 20\\
+75--85 & Exercise & Group exercise, argument testing & 7\\
+85--90 & Exercise & Exit questions & none\\
+\bottomrule
+\end{tabularx}
+The optional stretch runs inside minutes 60--85 for groups that finish early.
+
+\section{Teaching notes}
+For scripts and their structure (slides 1--4), run \texttt{python3 greet.py Ana} live. Then start \texttt{python3} in the same folder, type \texttt{import greet} and call \texttt{greet.greet("Ana", 1)}. Students may expect a bare expression in a script to display, as in a notebook.
+
+For command arguments (slides 5--7), run \texttt{python3 greet.py -{}-help}, then \texttt{python3 greet.py}, then \texttt{python3 greet.py Ana -{}-times two}, and read the messages aloud. Watch for dashes written on a positional argument, and for \texttt{-{}-times 2} expected to arrive as an integer without \texttt{type=int}.
+
+In VS Code (slides 8--10), open the \texttt{demo} folder, then a terminal inside the editor. Save and run again after an edit. A folder opened from the Windows side may use a different Python; reopen it from WSL with \texttt{code .}
+
+For virtual environments (slides 11--14), run \texttt{which python3} before activation and \texttt{which python} after, and compare the paths. Open a second terminal to show that activation applies to one terminal session.
+
+For duplicate removal, ask for ideas before slide 16. If a pair proposes \texttt{list(set(items))}, run it on a list of strings and point out that a set does not promise the original order.
+
+During the exercises, form pairs at minute 30 and merge pairs into groups at minute 75. If Part A stalls on installation at minute 42, move that pair to Part B. Ask each pair to fill the Part B table before typing. In the group exercise, check that predictions are written before each run. Close by asking one reporter for the negative limit result.
+
+\newpage
+\section{Answer key}
+\subsection*{Warm-up}
+\texttt{python3 warm.py} prints \texttt{10} and then \texttt{\_\_main\_\_}. The import prints \texttt{10} and then \texttt{warm}. The bare call \texttt{double(4)} displays nothing.
+
+\subsection*{Part A}
+\texttt{which python} prints a path ending in \texttt{week2/.venv/bin/python}. After \texttt{deactivate}, \texttt{which python3} prints a path outside \texttt{.venv}. The pandas version and the lines of \texttt{requirements.txt} depend on the day of installation; the file includes a \texttt{pandas==} line and lines for dependencies such as \texttt{numpy} [sorry].
+
+\subsection*{Part B}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Value read & Values seen & Result list\\
+\midrule
+4 & 4 & \texttt{[4]}\\
+2 & 2, 4 & \texttt{[4, 2]}\\
+4 & 2, 4 & \texttt{[4, 2]}\\
+4 & 2, 4 & \texttt{[4, 2]}\\
+7 & 2, 4, 7 & \texttt{[4, 2, 7]}\\
+2 & 2, 4, 7 & \texttt{[4, 2, 7]}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{lstlisting}[language=Python,numbers=left]
+def dedupe(items):
+    seen = set()
+    result = []
+    for x in items:
+        if x not in seen:
+            seen.add(x)
+            result.append(x)
+    return result
+\end{lstlisting}
+With the assert lines added, the file prints \texttt{[3, 1, 2]}. With a list membership check, each step may scan the whole result, so $n$ distinct values cost on the order of $n^2$ comparisons. The set version takes expected linear time for short values.
+
+\subsection*{Part C}
+\begin{lstlisting}[language=Python,numbers=left]
+import argparse
+import csv
+def dedupe(items):
+    seen = set()
+    result = []
+    for x in items:
+        if x not in seen:
+            seen.add(x)
+            result.append(x)
+    return result
+def read_genres(path):
+    genres = []
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            genres.extend(row["genres"].split("|"))
+    return genres
+def main():
+    parser = argparse.ArgumentParser(description="List distinct genres.")
+    parser.add_argument("path", help="a movies CSV file")
+    parser.add_argument("--limit", type=int, help="print at most this many")
+    args = parser.parse_args()
+    for name in dedupe(read_genres(args.path))[:args.limit]:
+        print(name)
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+The first command prints \texttt{Drama}, \texttt{Comedy} and \texttt{Action}, one per line. With \texttt{-{}-limit 2} it prints \texttt{Drama} and \texttt{Comedy}. The help text shows \texttt{path} and \texttt{-{}-limit LIMIT}. The slice \texttt{[:None]} keeps the whole list when no limit is given.
+
+\subsection*{Group exercise}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Arguments & Result of the script above\\
+\midrule
+\texttt{small.csv -{}-limit 0} & No output.\\
+\texttt{small.csv -{}-limit -1} & \texttt{Drama} and \texttt{Comedy}; the slice drops the last genre.\\
+\texttt{small.csv -{}-limit two} & Usage line, then \texttt{argument -{}-limit: invalid int value: 'two'}.\\
+\texttt{missing.csv} & Traceback ending in \texttt{FileNotFoundError}.\\
+(no arguments) & Usage line, then \texttt{the following arguments are required: path}.\\
+\bottomrule
+\end{tabularx}
+
+Add these lines after \texttt{parse\_args}. The run with \texttt{-1} then ends with \texttt{error: -{}-limit must be 0 or more}.
+\begin{lstlisting}[language=Python,numbers=left]
+    if args.limit is not None and args.limit < 0:
+        parser.error("--limit must be 0 or more")
+\end{lstlisting}
+
+\subsection*{Optional stretch}
+Add the two flags before \texttt{parse\_args}, and replace the loop in \texttt{main} with the lines after it.
+\begin{lstlisting}[language=Python,numbers=left]
+    parser.add_argument("--sort", action="store_true")
+    parser.add_argument("--count", action="store_true")
+    args = parser.parse_args()
+    names = dedupe(read_genres(args.path))
+    if args.sort:
+        names.sort()
+    if args.count:
+        print(len(names))
+        return
+    for name in names[:args.limit]:
+        print(name)
+\end{lstlisting}
+Keep the negative limit check after \texttt{parse\_args}. On \texttt{small.csv}, \texttt{-{}-sort} prints Action, Comedy and Drama, and \texttt{-{}-count} prints \texttt{3}.
+
+\subsection*{Exit questions}
+\begin{enumerate}[nosep]
+  \item It prevents the entry point from running on import.
+  \item Check which Python runs the script and whether the environment is active.
+  \item The set gives expected constant-time membership checks and the list keeps the order.
+\end{enumerate}
+
+\section{Common errors}
+\begin{pitfall}
+\begin{itemize}[nosep]
+  \item On \texttt{FileNotFoundError}, move the terminal to the folder that holds the CSV file.
+  \item If pip reports \texttt{externally-managed-environment}, activate the environment [sorry].
+  \item A \texttt{ModuleNotFoundError} for pandas can come from a Python outside \texttt{.venv}.
+  \item If \texttt{Drama|Comedy} prints as one item, \texttt{split("|")} is missing.
+  \item If single letters print, check what \texttt{extend} receives.
+\end{itemize}
+\end{pitfall}
+
+\section{Tooling fallback}
+\begin{notebox}
+\begin{itemize}[nosep]
+  \item Without network access, skip the install, version and \texttt{cat} lines. The other parts use the standard library.
+  \item If \texttt{venv} fails, continue with the system \texttt{python3} and pair the student with a working laptop for Part A.
+  \item If VS Code fails, use a text editor such as \texttt{nano} and the ordinary terminal.
+  \item If \texttt{printf} is unavailable, type the four lines of \texttt{small.csv} in an editor.
+\end{itemize}
+\end{notebox}
+\end{document}

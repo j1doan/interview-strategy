@@ -1,0 +1,171 @@
+% !TeX root = thurs.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\title{SQL Keys and Joins}
+\meeting{Week 6, Thursday}
+\begin{document}
+\maketitle
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=4pt,belowskip=4pt}
+
+Group members \rule{10cm}{0.4pt}
+
+\rule{12.6cm}{0.4pt}
+
+\begin{notebox}[Group work]
+Work in pairs or groups of 3 or 4. The exercises are done in class, and nothing is required at home. Write each query in \texttt{q.sql}, end it with a semicolon, and run \texttt{python sql.py q.sql}. The script \texttt{sql.py} is handed out in class and printed on the last page. Before running a query, say what one row of the result will stand for.
+\end{notebox}
+
+\section*{Tables}
+\texttt{movies} has key \texttt{movieId}. \texttt{ratings} has the key pair \texttt{userId}, \texttt{movieId}. A \texttt{NULL} rating marks a movie that was watched and has no score.
+
+{\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{rll}\toprule movieId & title & genre \\ \midrule
+1 & Amber Road & Drama \\
+2 & Blue Harbor & Comedy \\
+3 & Copper Sky & Drama \\
+4 & Distant Bell & Horror \\
+5 & Evening Tide & Comedy \\
+6 & Frost Line & Drama \\
+7 & Glass Orchard & Horror \\
+8 & Hollow Pine & Comedy \\
+\bottomrule\end{tabular}\hfill
+\begin{tabular}[t]{rrr}\toprule userId & movieId & rating \\ \midrule
+1 & 1 & 4.5 \\
+1 & 2 & 3.0 \\
+1 & 3 & 5.0 \\
+1 & 4 & 2.0 \\
+2 & 1 & 4.0 \\
+2 & 3 & 4.5 \\
+2 & 5 & 3.5 \\
+3 & 1 & 5.0 \\
+3 & 2 & 2.5 \\
+\bottomrule\end{tabular}\hfill
+\begin{tabular}[t]{rrr}\toprule userId & movieId & rating \\ \midrule
+3 & 4 & 4.0 \\
+3 & 6 & 3.0 \\
+4 & 2 & 4.0 \\
+4 & 3 & 3.5 \\
+4 & 5 & 5.0 \\
+5 & 1 & 3.5 \\
+5 & 5 & 2.0 \\
+5 & 6 & NULL \\
+\bottomrule\end{tabular}}
+
+\section*{A. Warm-up, 8 min}
+On paper, using the printed tables.
+
+\begin{enumerate}[label=\textbf{A\arabic*.}]
+  \item Write a query giving the number of scores for each \texttt{movieId}, ordered by \texttt{movieId}. Predict its output.\par\vspace{34mm}
+  \item Name the primary key of each table and the foreign key that connects them.\par\vspace{18mm}
+  \item Predict the number of rows in an inner join and in a left join of \texttt{movies} with \texttt{ratings} on \texttt{movieId}. The left table is \texttt{movies}.\par\vspace{18mm}
+\end{enumerate}
+
+\enlargethispage{2\baselineskip}
+\section*{B. Core queries, 25 min}
+One person types and one checks. Swap after each question. Write the final query under each item.
+
+\begin{enumerate}[label=\textbf{B\arabic*.}]
+  \item Title and rating for every movie rated by user 1, highest rating first, ties by title.\par\vspace{26mm}
+  \item For each movie with at least 3 scores, list title, number of scores and mean rounded to 2 places. Best mean first, ties by \texttt{movieId}.\par\vspace{34mm}
+  \item \texttt{movieId} and title of movies that nobody watched, ordered by \texttt{movieId}.\par\vspace{26mm}
+  \item Every title with its number of viewers (rows in \texttt{ratings}), including zero. Fewest first, ties by \texttt{movieId}.\par\vspace{30mm}
+  \item Every title with its number of scores of 4.5 or higher, including zero. Most first, ties by \texttt{movieId}. All eight movies must appear in the result.\par\vspace{34mm}
+\end{enumerate}
+
+\section*{C. Row counts, 15 min}
+Roles are Predictor (writes a row count before the run), Typist and Checker (explains any gap using the printed tables). A fourth member is the Recorder; in smaller groups the Checker records. Move roles one person along after each item. In C1 to C5, \texttt{m} stands for \texttt{movies} and \texttt{r} for \texttt{ratings}.
+
+\begin{enumerate}[label=\textbf{C\arabic*.}]
+  \item \begin{lstlisting}[language=SQL,numbers=left]
+SELECT COUNT(*) AS n
+FROM movies AS m
+INNER JOIN ratings AS r ON r.movieId = m.movieId;
+\end{lstlisting}Predicted \rule{2cm}{0.4pt} \quad Actual \rule{2cm}{0.4pt}\par\vspace{2mm}
+  \item \begin{lstlisting}[language=SQL,numbers=left]
+SELECT COUNT(*) AS n
+FROM movies AS m
+LEFT JOIN ratings AS r ON r.movieId = m.movieId;
+\end{lstlisting}Predicted \rule{2cm}{0.4pt} \quad Actual \rule{2cm}{0.4pt}\par\vspace{2mm}
+  \item \begin{lstlisting}[language=SQL,numbers=left]
+SELECT COUNT(*) AS n
+FROM movies AS m
+LEFT JOIN ratings AS r ON r.movieId = m.movieId
+WHERE r.rating >= 4.5;
+\end{lstlisting}Predicted \rule{2cm}{0.4pt} \quad Actual \rule{2cm}{0.4pt}\par\vspace{2mm}
+  \item \begin{lstlisting}[language=SQL,numbers=left]
+SELECT COUNT(*) AS n
+FROM movies AS m
+LEFT JOIN ratings AS r
+  ON r.movieId = m.movieId AND r.rating >= 4.5;
+\end{lstlisting}Predicted \rule{2cm}{0.4pt} \quad Actual \rule{2cm}{0.4pt}\par\vspace{2mm}
+  \item \begin{lstlisting}[language=SQL,numbers=left]
+SELECT COUNT(*) AS n
+FROM movies CROSS JOIN ratings;
+\end{lstlisting}Predicted \rule{2cm}{0.4pt} \quad Actual \rule{2cm}{0.4pt}\par\vspace{2mm}
+  \item Goal is every genre with its number of scores of 4.5 or higher, including genres with zero. Run the query, name the fault, and repair it.
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT m.genre, COUNT(r.userId) AS high
+FROM movies AS m
+LEFT JOIN ratings AS r
+  ON r.movieId = m.movieId
+WHERE r.rating >= 4.5
+GROUP BY m.genre
+ORDER BY m.genre;
+\end{lstlisting}\par\vspace{28mm}
+\end{enumerate}
+
+\section*{D. Stretch, 7 min}
+\begin{taskbox}{Optional work}
+For groups that have finished Part C. Other groups use this time to finish Parts B and C.
+\end{taskbox}
+
+\begin{enumerate}[label=\textbf{D\arabic*.}]
+  \item For each genre that has ratings rows, list the number of different users and the number of rows. Order by genre. Why can the two numbers differ?\par\vspace{28mm}
+  \item List the titles for which user 5 has no row in \texttt{ratings}, ordered by \texttt{movieId}.\par\vspace{28mm}
+\end{enumerate}
+
+\section*{E. Exit questions, 5 min}
+Answer individually, then compare within the group.
+
+\begin{enumerate}[label=\textbf{E\arabic*.}]
+  \item A left join of \texttt{movies} (8 rows) with \texttt{ratings} gives at least how many rows?\par\vspace{16mm}
+  \item Where does a condition on the right table go if every left row must stay?\par\vspace{16mm}
+  \item How are movies without ratings found?\par\vspace{16mm}
+\end{enumerate}
+
+\newpage
+\section*{Script \texttt{sql.py}}
+{\lstset{basicstyle=\ttfamily\footnotesize}
+\begin{lstlisting}[language=Python,numbers=left]
+import sqlite3, sys
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+PRAGMA foreign_keys = ON;
+CREATE TABLE movies (movieId INTEGER PRIMARY KEY, title TEXT, genre TEXT);
+CREATE TABLE ratings (userId INTEGER, movieId INTEGER REFERENCES movies,
+                      rating REAL, PRIMARY KEY (userId, movieId));
+INSERT INTO movies VALUES
+ (1,'Amber Road','Drama'),   (2,'Blue Harbor','Comedy'),
+ (3,'Copper Sky','Drama'),   (4,'Distant Bell','Horror'),
+ (5,'Evening Tide','Comedy'),(6,'Frost Line','Drama'),
+ (7,'Glass Orchard','Horror'),(8,'Hollow Pine','Comedy');
+INSERT INTO ratings VALUES
+ (1,1,4.5),(1,2,3.0),(1,3,5.0),(1,4,2.0),
+ (2,1,4.0),(2,3,4.5),(2,5,3.5),
+ (3,1,5.0),(3,2,2.5),(3,4,4.0),(3,6,3.0),
+ (4,2,4.0),(4,3,3.5),(4,5,5.0),
+ (5,1,3.5),(5,5,2.0),(5,6,NULL);
+""")
+
+# One query per ";". Do not put ";" inside a string or comment.
+with open(sys.argv[1]) as f:
+    for query in f.read().split(";"):
+        if query.strip():
+            cur = db.execute(query)
+            print(*[d[0] for d in cur.description], sep=" | ")
+            for row in cur:
+                print(*row, sep=" | ")
+            print()
+\end{lstlisting}}
+\end{document}

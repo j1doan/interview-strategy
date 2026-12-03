@@ -1,0 +1,285 @@
+% !TeX root = 19_mock_coding_sql.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{Mock Coding and SQL Interviews}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{Mock Interview Format}
+\begin{itemize}
+  \item Groups of 3, three coding rounds of 12 minutes
+  \item Roles rotate among candidate, interviewer and observer
+  \item SQL practice in pairs comes before the rounds
+  \item Practice only, with no grade
+\end{itemize}
+\note{The 60 minutes of exercises are a 7 minute warm-up, 12 minutes of SQL in pairs, 36 minutes of mock rounds and 5 minutes of exit questions. A fourth group member shares the candidate role in the last round.}
+\end{frame}
+
+\begin{frame}{Mock Interview Format}
+\centering
+\begin{tikzpicture}[x=9mm]
+  \foreach \a/\b/\l/\s in {0/2/Read/box,2/9/Coding/hot,9/12/Feedback/box}{
+    \node[\s,anchor=west,minimum width=9mm*(\b-\a),inner sep=0pt] at (\a,0) {\l};
+    \node[below=7mm] at (\a,0) {\a};}
+  \node[below=7mm] at (12,0) {12};
+\end{tikzpicture}
+
+\bigskip
+Minutes in one mock round
+\note{The first two minutes cover the prompt and clarifying questions. After the feedback the roles rotate and the next packet starts.}
+\end{frame}
+
+\begin{frame}{Candidate Opening}
+\centering
+\begin{tikzpicture}[node distance=14mm]
+\node[box] (n0) {Restate};
+  \node[box,right=of n0] (n1) {Example};
+  \node[box,right=of n1] (n2) {Plan};
+  \draw[arr] (n0)--(n1);
+  \draw[arr] (n1)--(n2);
+\end{tikzpicture}
+
+\bigskip
+Finish these three before typing.
+\note{This is the opening of the problem solving method from the first meeting. A short plan said out loud lets the interviewer correct a misreading early.}
+\end{frame}
+
+\begin{frame}{Candidate Opening}
+\begin{itemize}
+  \item Questions worth asking
+  \begin{itemize}
+    \item can the input be empty?
+    \item can values repeat?
+    \item what is returned when nothing matches?
+    \item how should ties be ordered?
+  \end{itemize}
+\end{itemize}
+\note{For SQL, add whether rows with no match must appear in the result. Write each answer down as an assumption.}
+\end{frame}
+
+\begin{frame}{Interviewer Role}
+\begin{itemize}
+  \item Read the prompt aloud once
+  \item Answer clarifying questions from the packet
+  \item Allow about a minute of silent thought
+  \item Record what happened, and save the verdict for feedback
+\end{itemize}
+\note{The interviewer is a student too and can follow the packet without knowing a solution in advance. The packet lists answers to questions, hints and test inputs.}
+\end{frame}
+
+\begin{frame}{Interviewer Role}
+\centering
+\begin{tikzpicture}[node distance=12mm]
+\node[box] (n0) {Ask for\\the plan};
+  \node[box,right=of n0] (n1) {Suggest a\\small example};
+  \node[box,right=of n1] (n2) {Name the\\pattern};
+  \draw[arr] (n0)--(n1);
+  \draw[arr] (n1)--(n2);
+\end{tikzpicture}
+
+\bigskip
+Hints in order, one at a time
+\note{Start with the lightest hint. Record which hint was used, because the candidate can learn from where the help was needed.}
+\end{frame}
+
+\begin{frame}{Pattern Review}
+\centering
+\begin{tikzpicture}
+\node[box,minimum width=46mm] (a) {count or look up};
+  \node[box,minimum width=46mm,below=3mm of a] (b) {sorted, compare ends};
+  \node[box,minimum width=46mm,below=3mm of b] (c) {undo the latest item};
+  \node[box,minimum width=46mm,below=3mm of c] (d) {match rows of tables};
+  \node[hot,minimum width=34mm,right=22mm of a] (w) {hash map};
+  \node[hot,minimum width=34mm,right=22mm of b] (x) {two pointers};
+  \node[hot,minimum width=34mm,right=22mm of c] (y) {stack};
+  \node[hot,minimum width=34mm,right=22mm of d] (z) {join};
+  \draw[arr] (a)--(w); \draw[arr] (b)--(x); \draw[arr] (c)--(y); \draw[arr] (d)--(z);
+\end{tikzpicture}
+\note{These are clues, and a problem can break them. Ask students to name an earlier problem for each row, for example two sum or valid parentheses.}
+\end{frame}
+
+\begin{frame}{Pattern Review}
+\centering
+\begin{tikzpicture}
+\foreach \v [count=\i] in {1,3,4,6,8,9}
+    \node[draw,minimum size=10mm] (c\i) at (\i*1.2,0) {\v};
+  \node[hot] (l) at (1.2,-1.6) {left};
+  \node[hot] (r) at (7.2,-1.6) {right};
+  \draw[arr] (l)--(c1); \draw[arr] (r)--(c6);
+  \draw[arr] (l.east)--++(1,0); \draw[arr] (r.west)--++(-1,0);
+\end{tikzpicture}
+
+\bigskip
+Two pointers move inward over a sorted list.
+\note{Review the movement rule from the palindrome problem, where both ends move together. In other problems a comparison decides which end moves.}
+\end{frame}
+
+\begin{frame}{Pattern Review}
+\centering
+\begin{tikzpicture}
+\foreach \v [count=\i] in {{(},{[},{\{}}
+    \node[draw,minimum width=18mm,minimum height=8mm] at (0,\i*0.8) {\ttfamily\v};
+  \node[box] (p) at (-4,2.4) {push\\newest};
+  \node[box] (q) at (4,2.4) {pop\\newest};
+  \draw[arr] (p)--(-0.9,2.4); \draw[arr] (0.9,2.4)--(q);
+\end{tikzpicture}
+
+\bigskip
+A stack returns the most recent item first.
+\note{A Python list works as a stack with append and pop. Calling pop on an empty list raises IndexError, so check before popping.}
+\end{frame}
+
+\begin{frame}{Letter Spelling Problem}
+\begin{exampleblock}{Worked mock}
+Input: strings \texttt{word} and \texttt{letters}
+
+Output: \texttt{True} if \texttt{word} can be spelled using each character of \texttt{letters} at most once
+\end{exampleblock}
+
+\bigskip
+\centering\ttfamily word = "noon", letters = "onion"
+\note{Run this as a live mock with a volunteer as interviewer. Ask about the empty word and letter case. Here the empty word gives True, and upper and lower case differ.}
+\end{frame}
+
+\begin{frame}{Letter Spelling Problem}
+\centering
+\begin{tikzpicture}
+  \foreach \c [count=\i from 0] in {o,n,i,o,n}
+    \node[draw,minimum size=9mm] at (\i*1.1,0) {\ttfamily\c};
+  \node[anchor=east] at (-0.9,0) {letters};
+  \draw[arr] (2.2,-0.6)--(2.2,-1.4);
+  \foreach \c/\n [count=\i from 0] in {o/2,n/2,i/1}{
+    \node[draw,fill=black!10,minimum width=14mm,minimum height=8mm] at (\i*1.6+0.6,-1.9) {\ttfamily\c};
+    \node[draw,minimum width=14mm,minimum height=8mm] at (\i*1.6+0.6,-2.7) {\n};}
+  \node[anchor=east] at (-0.9,-2.3) {counts};
+\end{tikzpicture}
+
+\bigskip
+Each character of the word uses up one count.
+\note{Walk through noon one character at a time and lower the matching count. Both o and n reach zero and no count is missing, so the result is True.}
+\end{frame}
+
+\begin{frame}{Letter Spelling Problem}
+\begin{algorithm}[H]
+\caption{Letter Supply Check}
+\KwIn{strings $w$ and $s$}
+\KwOut{whether $s$ can spell $w$}
+$c \gets$ count of each character in $s$\;
+\ForEach{character $x$ in $w$}{
+  \lIf{$x$ is missing from $c$ or $c[x] = 0$}{\Return{false}}
+  $c[x] \gets c[x]-1$\;
+}
+\Return{true}\;
+\end{algorithm}
+\note{Here w is the word, s is the string of available letters, c holds the unused count of each character and x is the current character. Ask which line handles a repeated letter.}
+\end{frame}
+
+\begin{frame}[fragile]{Letter Spelling Problem}
+\begin{lstlisting}[language=Python]
+def can_spell(word, letters):
+    counts = {}
+    for ch in letters:
+        counts[ch] = counts.get(ch, 0) + 1
+    for ch in word:
+        if counts.get(ch, 0) == 0:
+            return False
+        counts[ch] -= 1
+    return True
+\end{lstlisting}
+\note{Test noon with onion, then noon with nose, then an empty word. The expected results are True, False and True. Say each expected value before running the test.}
+\end{frame}
+
+\begin{frame}{Letter Spelling Problem}
+\begin{block}{Claim}
+For $m$ characters in \texttt{word} and $n$ in \texttt{letters}, expected time is $O(m+n)$.
+\end{block}
+\begin{proof}
+The first loop makes $n$ dictionary updates and the second at most $m$ lookups and updates, each expected constant time. Therefore the total is $O(m+n)$.
+\end{proof}
+\note{O of m plus n means the running time is at most a constant times m plus n for large inputs. A version that searches a list of letters and removes one for each character can grow with the product of the two lengths.}
+\end{frame}
+
+\begin{frame}{SQL Mock Round}
+\centering
+\begin{tikzpicture}
+\node (a) {\begin{tabular}{|c|l|}\hline \multicolumn{2}{|c|}{\ttfamily clubs}\\\hline cid & name\\\hline 1 & Chess\\ 2 & Robotics\\ 3 & Film\\\hline\end{tabular}};
+  \node[right=30mm of a] (b) {\begin{tabular}{|c|l|}\hline \multicolumn{2}{|c|}{\ttfamily signups}\\\hline cid & student\\\hline 1 & Ana\\ 1 & Bo\\ 2 & Cy\\\hline\end{tabular}};
+  \draw[arr] (b)--node[above]{cid}(a);
+\end{tikzpicture}
+
+\bigskip
+How many signups does each club have?
+\note{Ask which clubs must appear in the answer. The candidate should find out that a club with no signups belongs in the result with a zero.}
+\end{frame}
+
+\begin{frame}[fragile]{SQL Mock Round}
+\begin{lstlisting}[language=SQL]
+SELECT c.name, COUNT(s.cid) AS n
+FROM clubs AS c
+LEFT JOIN signups AS s ON s.cid = c.cid
+GROUP BY c.cid, c.name
+ORDER BY n DESC, c.name;
+\end{lstlisting}
+\note{Build the query aloud in this order. Name the tables, choose the join, group, then order. COUNT of a column skips missing values, while COUNT star counts the joined row itself.}
+\end{frame}
+
+\begin{frame}{SQL Mock Round}
+\centering
+\begin{tikzpicture}
+\node (a) {\begin{tabular}{|l|c|}\hline \multicolumn{2}{|c|}{LEFT JOIN}\\\hline Chess & 2\\ Robotics & 1\\ Film & 0\\\hline\end{tabular}};
+  \node[right=25mm of a] (b) {\begin{tabular}{|l|c|}\hline \multicolumn{2}{|c|}{INNER JOIN}\\\hline Chess & 2\\ Robotics & 1\\\hline \multicolumn{2}{|c|}{no Film row}\\\hline\end{tabular}};
+\end{tikzpicture}
+
+\bigskip
+Check the row count against the question.
+\note{Changing only the join keyword drops Film. A small table where one row has no match is a quick test for this mistake.}
+\end{frame}
+
+\begin{frame}{Stuck Moments}
+\centering
+\begin{tikzpicture}[node distance=8mm]
+\node[box] (n0) {Say what\\is unclear};
+  \node[box,right=of n0] (n1) {Work a\\tiny case};
+  \node[box,right=of n1] (n2) {Write a slow\\solution};
+  \node[box,right=of n2] (n3) {Improve it};
+  \draw[arr] (n0)--(n1);
+  \draw[arr] (n1)--(n2);
+  \draw[arr] (n2)--(n3);
+\end{tikzpicture}
+\note{A working slow solution gives something to test and discuss. State that it is slow and name the step that repeats work.}
+\end{frame}
+
+\begin{frame}{Feedback Sheet}
+\centering
+\begin{tikzpicture}
+\foreach \t [count=\i] in {Restated the problem,Gave an example,Planned before code,Tested an edge case,Stated the cost}{
+    \node[draw,minimum width=60mm,minimum height=8mm] at (0,-\i*0.8) {\t};
+    \node[draw,fill=black!10,minimum width=24mm,minimum height=8mm] at (4.2,-\i*0.8) {};}
+  \node at (4.2,0) {minute seen};
+\end{tikzpicture}
+\note{The interviewer writes the minute when each behavior appears. An empty box is information for the feedback and is no score.}
+\end{frame}
+
+\begin{frame}{Feedback Sheet}
+\begin{itemize}
+  \item Name one thing that worked
+  \item Name one thing to change next time
+  \item Tie both to a minute or a line of code
+  \item The candidate repeats the change in their own words
+\end{itemize}
+\note{Model one example. At minute three the empty list question was good. At minute nine the code ran untested, so next time say a test before running.}
+\end{frame}
+
+%>>> ATTENDANCE-QR-CLOSING (final slide QR section; agents append here)
+\begin{frame}[standout]
+\attendanceblock{IF YOU MISSED ATTENDANCE EARLIER, HERE IS THE QR CODE}{40mm}
+\end{frame}
+%<<< ATTENDANCE-QR-CLOSING
+\end{document}

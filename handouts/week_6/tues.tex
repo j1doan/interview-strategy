@@ -1,0 +1,173 @@
+% !TeX root = tues.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\title{SQL Selection and Aggregates}
+\meeting{Week 6, Tuesday}
+\begin{document}
+\maketitle
+\lstset{basicstyle=\ttfamily\scriptsize,aboveskip=3pt,belowskip=3pt}
+\setlength{\parskip}{3pt}
+
+Group members \rule{10cm}{0.4pt}
+
+\rule{12.6cm}{0.4pt}
+
+\begin{notebox}[Group work]
+Work in pairs or groups of 3 or 4. The exercises are done in class, and nothing is required at home. Write each query in \texttt{q.sql}, end it with a semicolon, and run \texttt{python sql.py q.sql}. The script \texttt{sql.py} is handed out in class and printed on the last page. Before running a query, say what one row of the result will stand for.
+\end{notebox}
+
+\section*{Tables}
+\texttt{movies} has key \texttt{movieId}. \texttt{ratings} has the key pair \texttt{userId}, \texttt{movieId}. A \texttt{NULL} rating marks a movie that was watched and has no score.
+
+{\setlength{\tabcolsep}{4pt}\footnotesize
+\begin{tabular}[t]{rll}\toprule movieId & title & genre \\ \midrule
+1 & Amber Road & Drama \\
+2 & Blue Harbor & Comedy \\
+3 & Copper Sky & Drama \\
+4 & Distant Bell & Horror \\
+5 & Evening Tide & Comedy \\
+6 & Frost Line & Drama \\
+7 & Glass Orchard & Horror \\
+8 & Hollow Pine & Comedy \\
+\bottomrule\end{tabular}\hfill
+\begin{tabular}[t]{rrr}\toprule userId & movieId & rating \\ \midrule
+1 & 1 & 4.5 \\
+1 & 2 & 3.0 \\
+1 & 3 & 5.0 \\
+1 & 4 & 2.0 \\
+2 & 1 & 4.0 \\
+2 & 3 & 4.5 \\
+2 & 5 & 3.5 \\
+3 & 1 & 5.0 \\
+3 & 2 & 2.5 \\
+\bottomrule\end{tabular}\hfill
+\begin{tabular}[t]{rrr}\toprule userId & movieId & rating \\ \midrule
+3 & 4 & 4.0 \\
+3 & 6 & 3.0 \\
+4 & 2 & 4.0 \\
+4 & 3 & 3.5 \\
+4 & 5 & 5.0 \\
+5 & 1 & 3.5 \\
+5 & 5 & 2.0 \\
+5 & 6 & NULL \\
+\bottomrule\end{tabular}}
+
+\enlargethispage{2\baselineskip}
+\section*{A. Warm-up, 8 min}
+On paper first, using the printed tables. Then run to compare.
+
+\begin{enumerate}[label=\textbf{A\arabic*.}]
+  \item How many rows does this query return? List them.
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT userId, movieId, rating FROM ratings
+WHERE userId = 3;
+\end{lstlisting}\par\vspace{14mm}
+  \item Write a query for the titles of all Comedy movies.\par\vspace{18mm}
+  \item Predict the output.
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT title FROM movies
+ORDER BY title
+LIMIT 3;
+\end{lstlisting}\par\vspace{14mm}
+\end{enumerate}
+
+\newpage
+\section*{B. Core queries, 25 min}
+One person types and one checks. Swap after each question. Write the final query under each item.
+
+\begin{enumerate}[label=\textbf{B\arabic*.}]
+  \item List \texttt{userId}, \texttt{movieId} and \texttt{rating} for every rating of 4.5 or higher. Highest first, ties by user then movie. Show five rows.\par\vspace{22mm}
+  \item Return one row holding the number of rows in \texttt{ratings}, the number of scores, the mean score rounded to 2 places, the lowest and the highest. Why do the first two differ?\par\vspace{26mm}
+  \item Titles of all Drama or Horror movies in alphabetical order.\par\vspace{22mm}
+  \item Which user and movie have a row without a score?\par\vspace{18mm}
+  \item For each movie with at least 3 scores, list \texttt{movieId}, number of scores and mean rounded to 2 places. Best mean first, ties by \texttt{movieId}.\par\vspace{30mm}
+  \item For each user with at least 2 scores of 4.0 or higher, list \texttt{userId} and how many such scores. Most first, ties by user. Which condition goes in \texttt{WHERE} and which in \texttt{HAVING}?\par\vspace{32mm}
+\end{enumerate}
+
+\section*{C. Query repair, 15 min}
+Roles are Typist, Predictor (states the expected result before the run) and Reviewer (checks clause order, parentheses and \texttt{NULL}). A fourth member is the Explainer, who says the cause of the fault aloud; in smaller groups the Reviewer does this. Move roles one person along after each item. For each item, predict, run, name the fault, and write the repaired query.
+
+\begin{enumerate}[label=\textbf{C\arabic*.}]
+  \item Goal is the rows without a score.
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT userId, movieId FROM ratings
+WHERE rating = NULL;
+\end{lstlisting}\par\vspace{20mm}
+  \item Goal is the movies with at least 3 rows, with the row count, ordered by \texttt{movieId}.
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT movieId, COUNT(*) AS n FROM ratings
+WHERE COUNT(*) >= 3
+GROUP BY movieId
+ORDER BY movieId;
+\end{lstlisting}\par\vspace{20mm}
+  \item Goal is Drama or Horror titles with \texttt{movieId} above 3.
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT title FROM movies
+WHERE genre = 'Drama' OR genre = 'Horror'
+  AND movieId > 3
+ORDER BY movieId;
+\end{lstlisting}\par\vspace{20mm}
+  \item Goal is the three highest ratings, ties by user then movie.
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT userId, movieId, rating FROM ratings
+ORDER BY rating
+LIMIT 3;
+\end{lstlisting}\par\vspace{20mm}
+\end{enumerate}
+
+\newpage
+\section*{D. Stretch, 7 min}
+\begin{taskbox}{Optional work}
+For groups that have finished Part C. Other groups use this time to finish Parts B and C.
+\end{taskbox}
+
+\begin{enumerate}[label=\textbf{D\arabic*.}]
+  \item For users whose mean score is at least 3.5, list \texttt{userId} and mean rounded to 2 places. Best mean first, ties by user.\par\vspace{22mm}
+  \item For each user, list \texttt{userId} and the gap between highest and lowest score. Largest gap first, ties by user.\par\vspace{22mm}
+\end{enumerate}
+
+\section*{E. Exit questions, 5 min}
+Answer individually, then compare within the group.
+
+\begin{enumerate}[label=\textbf{E\arabic*.}]
+  \item What is the difference between \texttt{COUNT(*)} and \texttt{COUNT(rating)}?\par\vspace{16mm}
+  \item Why can \texttt{WHERE} not test a group size?\par\vspace{16mm}
+  \item How are the three highest rows obtained?\par\vspace{16mm}
+\end{enumerate}
+
+\newpage
+\section*{Script \texttt{sql.py}}
+{\lstset{basicstyle=\ttfamily\footnotesize}
+\begin{lstlisting}[language=Python,numbers=left]
+import sqlite3, sys
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+PRAGMA foreign_keys = ON;
+CREATE TABLE movies (movieId INTEGER PRIMARY KEY, title TEXT, genre TEXT);
+CREATE TABLE ratings (userId INTEGER, movieId INTEGER REFERENCES movies,
+                      rating REAL, PRIMARY KEY (userId, movieId));
+INSERT INTO movies VALUES
+ (1,'Amber Road','Drama'),   (2,'Blue Harbor','Comedy'),
+ (3,'Copper Sky','Drama'),   (4,'Distant Bell','Horror'),
+ (5,'Evening Tide','Comedy'),(6,'Frost Line','Drama'),
+ (7,'Glass Orchard','Horror'),(8,'Hollow Pine','Comedy');
+INSERT INTO ratings VALUES
+ (1,1,4.5),(1,2,3.0),(1,3,5.0),(1,4,2.0),
+ (2,1,4.0),(2,3,4.5),(2,5,3.5),
+ (3,1,5.0),(3,2,2.5),(3,4,4.0),(3,6,3.0),
+ (4,2,4.0),(4,3,3.5),(4,5,5.0),
+ (5,1,3.5),(5,5,2.0),(5,6,NULL);
+""")
+
+# One query per ";". Do not put ";" inside a string or comment.
+with open(sys.argv[1]) as f:
+    for query in f.read().split(";"):
+        if query.strip():
+            cur = db.execute(query)
+            print(*[d[0] for d in cur.description], sep=" | ")
+            for row in cur:
+                print(*row, sep=" | ")
+            print()
+\end{lstlisting}}
+\end{document}

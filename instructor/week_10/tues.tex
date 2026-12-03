@@ -1,0 +1,190 @@
+% !TeX root = tues.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\setlist{nosep}
+\title{Mock Coding and SQL Interviews}
+\meeting{Week 10, Tuesday}
+\begin{document}
+\maketitle
+
+\begin{objectives}
+By the end of the meeting each student can
+\begin{enumerate}
+\item solve a new short problem aloud, from clarifying questions to a tested function;
+\item write a join query with grouping and predict its rows before running it;
+\item give feedback tied to a minute or a line of code.
+\end{enumerate}
+\end{objectives}
+
+\tableofcontents
+
+\section{Room Preparation}
+\begin{itemize}
+\item Slides \texttt{D:/course/slides/19\_mock\_coding\_sql.pdf}.
+\item Worksheet \texttt{D:/course/handouts/week\_10/tues.pdf}, one copy per student. Print single-sided so that packets can be kept covered.
+\item Python 3 on laptops. Check with \texttt{python3 --version} (or \texttt{python}). The script in Part B needs only the standard \texttt{sqlite3} module.
+\item Post the Part B script as \texttt{gear.py} where students can copy it.
+\item A visible timer, and spare paper.
+\end{itemize}
+
+\section{Timing}
+\begin{tabularx}{\linewidth}{rlX}
+\toprule
+Minutes & Block & Content\\
+\midrule
+30 & Slides & Format 1--2, opening 3--4, interviewer 5--6, patterns 7--9, worked mock 10--14, SQL 15--17, stuck moments 18, feedback 19--20\\
+7 & Part A & Pattern warm-up\\
+12 & Part B & SQL in pairs\\
+36 & Part C & Three mock coding rounds of 12\\
+5 & Part D & Exit questions\\
+\midrule
+90 & Total & \\
+\bottomrule
+\end{tabularx}
+
+The optional stretch has no time of its own.
+
+\section{Teaching Notes}
+\subsection*{Opening and Interviewer, slides 1--6}
+Play a 1 minute interviewer for a volunteer and stay quiet after the prompt. Student interviewers tend to explain the solution; ask them to use the hints in order.
+
+\subsection*{Patterns, slides 7--9}
+Ask for the pattern before revealing the right column of slide 7. Trace slide 9 with an actual list, using \texttt{append} and \texttt{pop}.
+
+\subsection*{Worked Mock, slides 10--14}
+Type the function live after the room has proposed a plan. A common slip is testing only whether each letter exists, which accepts \texttt{noon} from \texttt{nose}. Keep this section moving so that SQL gets its time.
+
+\subsection*{SQL, slides 15--17}
+Run the query with \texttt{LEFT JOIN}, then change the keyword and rerun. Students may write the join condition in the wrong place or count rows with \texttt{COUNT(*)}.
+
+\subsection*{Part A and Part B}
+Take one answer per row of Part A after 5 minutes. In Part B, ask each pair for predicted rows before they run anything.
+
+\subsection*{Part C}
+Call minutes 2, 9 and 12 in every round. Walk between groups and check that candidates cannot see the packet. Stop coding at minute 9 even if the function is unfinished.
+
+\newpage
+\section{Answer Key}
+\subsection*{Part A}
+The rows in order are hash map, start an empty dictionary and add one per word. Two pointers, put an index at each end. Stack, push each edit and pop the latest. Join, use \texttt{LEFT JOIN} from products to orders, then group by product.
+
+\subsection*{B1}
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT m.name, COUNT(l.mid) AS n FROM members AS m
+LEFT JOIN loans AS l ON l.mid = m.mid
+GROUP BY m.mid, m.name ORDER BY n DESC, m.name;
+\end{lstlisting}
+
+Output of the script's print loop
+\begin{lstlisting}[language=]
+('Ana', 3)
+('Ben', 1)
+('Chi', 1)
+('Dee', 0)
+\end{lstlisting}
+
+\subsection*{B2}
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT m.name, SUM(l.days) AS total FROM members AS m
+INNER JOIN loans AS l ON l.mid = m.mid
+WHERE l.days > 1
+GROUP BY m.mid, m.name ORDER BY total DESC, m.name LIMIT 2;
+\end{lstlisting}
+
+Rows \texttt{('Ben', 6)} and \texttt{('Ana', 5)}.
+
+\subsection*{Packet 1}
+\begin{lstlisting}[language=Python,numbers=left]
+def sorted_squares(nums):
+    result = [0] * len(nums)
+    left, right = 0, len(nums) - 1
+    for k in range(len(nums) - 1, -1, -1):
+        if abs(nums[left]) > abs(nums[right]):
+            result[k] = nums[left] ** 2
+            left += 1
+        else:
+            result[k] = nums[right] ** 2
+            right -= 1
+    return result
+\end{lstlisting}
+
+Results in packet order are \texttt{[0, 1, 9, 16, 100]}, \texttt{[]}, \texttt{[4, 9, 25]}, \texttt{[4, 4]}. Time is $O(n)$ for $n$ values. Squaring and then calling \texttt{sorted} is a correct slower plan at $O(n \log n)$.
+
+\subsection*{Packet 2}
+\begin{lstlisting}[language=Python,numbers=left]
+def typed(keys):
+    out = []
+    for ch in keys:
+        if ch != "#":
+            out.append(ch)
+        elif out:
+            out.pop()
+    return "".join(out)
+\end{lstlisting}
+
+Results are \texttt{"car"}, \texttt{""}, \texttt{"a"}, \texttt{""}, \texttt{"d"}. Time is $O(n)$ for $n$ key presses.
+
+\subsection*{Packet 3}
+\begin{lstlisting}[language=Python,numbers=left]
+def first_repeat(items):
+    seen = set()
+    for x in items:
+        if x in seen:
+            return x
+        seen.add(x)
+    return None
+\end{lstlisting}
+
+Results are \texttt{"a"}, \texttt{None}, \texttt{None}, \texttt{"z"}.
+
+\subsection*{Observer Sheet}
+Entries depend on the round. A useful entry names a minute and an action, such as ``minute 4, tested the empty list before running.''
+
+\subsection*{Stretch}
+S1 returns \texttt{('Dee',)}.
+\begin{lstlisting}[language=SQL,numbers=left]
+SELECT m.name FROM members AS m
+LEFT JOIN loans AS l ON l.mid = m.mid
+WHERE l.mid IS NULL;
+\end{lstlisting}
+
+S2. \texttt{same\_text("ab\#c", "ad\#c")} is \texttt{True} and \texttt{same\_text("a\#", "a")} is \texttt{False}.
+\begin{lstlisting}[language=Python,numbers=left]
+def same_text(a, b):
+    return typed(a) == typed(b)
+\end{lstlisting}
+
+S3 gives \texttt{(1, 3)} for \texttt{["b", "a", "c", "a", "b"]} and \texttt{None} for \texttt{["a"]}.
+\begin{lstlisting}[language=Python,numbers=left]
+def repeat_positions(items):
+    seen = {}
+    for i, x in enumerate(items):
+        if x in seen:
+            return (seen[x], i)
+        seen[x] = i
+    return None
+\end{lstlisting}
+
+\subsection*{Exit Questions}
+D1. They differ when a row of the left table has no match. \texttt{LEFT JOIN} keeps it with \texttt{NULL} in the right columns.
+
+D2. Any two of saying what is unclear, working a tiny case, writing a slow solution, asking for a hint.
+
+D3. The set version takes expected $O(n)$ time, with at most one membership check and one insertion per value, each expected constant time. A version that searches the earlier part of the list for every value can take $O(n^2)$.
+
+\subsection*{Common Errors}
+\begin{pitfall}
+\begin{itemize}
+\item B1 with \texttt{INNER JOIN} loses Dee. With \texttt{COUNT(*)}, Dee shows 1.
+\item B2 without \texttt{WHERE} counts the loans of 1 day and changes the totals.
+\item Packet 1 comparing the raw values instead of absolute values fails on negative numbers. A loop that stops while one value remains leaves a zero.
+\item Packet 2 popping an empty list raises \texttt{IndexError} on \texttt{"\#a"}.
+\item Packet 3 adding the value before checking returns the first item every time.
+\end{itemize}
+\end{pitfall}
+
+\subsection*{Tooling Fallback}
+\begin{notebox}
+If Python fails on a laptop, pair with a neighbor. If it fails for the room, run Part C on paper with a hand trace of each test input, and have pairs write the Part B queries and predicted rows for checking on the instructor machine.
+\end{notebox}
+\end{document}

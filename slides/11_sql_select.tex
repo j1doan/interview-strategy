@@ -1,0 +1,291 @@
+% !TeX root = 11_sql_select.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{SQL Selection and Aggregates}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{Relational Tables}
+\centering
+\begin{tikzpicture}
+\node (t) {\begin{tabular}{ccc}\hline userId & movieId & rating\\\hline 1 & 10 & 4.0\\ 1 & 20 & 2.5\\ 2 & 10 & 5.0\\ 2 & 30 & NULL\\ 3 & 20 & 3.5\\ 3 & 10 & 4.0\\\hline\end{tabular}};
+\node[box,right=14mm of t] (n) {table \texttt{ratings}};
+\draw[arr] (n)--(t);
+\end{tikzpicture}
+\note{This six-row table is used on these slides; the worksheet has its own larger tables. Each row records one user and one movie. The NULL marks a movie that user 2 logged without giving a score.}
+\end{frame}
+
+\begin{frame}{Relational Tables}
+\begin{itemize}
+  \item Table: named columns, any number of rows
+  \item Row: one record
+  \item SQL: the language for requests to tables
+  \item Query: one SQL request
+\end{itemize}
+\note{Compare with a spreadsheet. Here every column has one name, and the request is written down as text that can be rerun and reviewed.}
+\end{frame}
+
+\begin{frame}[fragile]{Python Interface}
+\begin{lstlisting}[language=Python]
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE ratings"
+           "(userId, movieId, rating)")
+db.execute("INSERT INTO ratings VALUES (1, 10, 4.0)")
+for row in db.execute("SELECT * FROM ratings"):
+    print(row)
+\end{lstlisting}
+\note{The sqlite3 module ships with Python, so nothing needs installing. The memory database disappears when the script ends. The loop prints one tuple, (1, 10, 4.0). The practice script today does the table setup already.}
+\end{frame}
+
+\begin{frame}[fragile]{Column Selection}
+\begin{lstlisting}[language=SQL]
+SELECT userId, rating
+FROM ratings;
+\end{lstlisting}
+
+\bigskip
+\begin{itemize}
+  \item \texttt{SELECT} names the output columns
+  \item \texttt{FROM} names the table
+  \item \texttt{*} means every column
+\end{itemize}
+\note{Keywords are shown in capitals by habit; SQL accepts either case. The semicolon ends a statement. On a wide table, listing columns by name keeps the output narrow.}
+\end{frame}
+
+\begin{frame}{Column Selection}
+\centering
+\begin{tikzpicture}
+\node (a) {\begin{tabular}{ccc}\hline userId & movieId & rating\\\hline 1 & 10 & 4.0\\ 1 & 20 & 2.5\\ 2 & 10 & 5.0\\\hline\end{tabular}};
+\node[right=22mm of a] (b) {\begin{tabular}{cc}\hline userId & rating\\\hline 1 & 4.0\\ 1 & 2.5\\ 2 & 5.0\\\hline\end{tabular}};
+\draw[arr] (a)--(b);
+\end{tikzpicture}
+
+\bigskip
+The result of a query is again a table.
+\note{Only the first three rows are drawn. The stored table does not change; a SELECT only reads. Choosing columns keeps the number of rows the same.}
+\end{frame}
+
+\begin{frame}[fragile]{Row Filters}
+\begin{lstlisting}[language=SQL]
+SELECT userId, rating
+FROM ratings
+WHERE rating >= 4;
+\end{lstlisting}
+
+\bigskip
+Returns \texttt{(1, 4.0)}, \texttt{(2, 5.0)}, \texttt{(3, 4.0)}
+\note{WHERE tests each row and keeps the rows where the condition is true. Ask the room which of the six rows pass before showing the result. The NULL row does not pass.}
+\end{frame}
+
+\begin{frame}{Row Filters}
+\centering
+\begin{tikzpicture}
+\node[hot] (a) at (0,2.4) {\texttt{(1, 10, 4.0)}};
+\node[box] (b) at (0,1.2) {\texttt{(1, 20, 2.5)}};
+\node[hot] (c) at (0,0) {\texttt{(2, 10, 5.0)}};
+\node[box] (w) at (5,1.2) {\texttt{rating >= 4}};
+\node[box] (k) at (10,2.4) {kept};
+\node[box] (d) at (10,0) {dropped};
+\draw[arr] (a)--(w); \draw[arr] (b)--(w); \draw[arr] (c)--(w);
+\draw[arr] (w)--node[above,sloped]{true} (k); \draw[arr] (w)--node[below,sloped]{not true} (d);
+\end{tikzpicture}
+\note{Shaded rows pass the test. The lower arrow is labeled not true because a comparison with NULL gives neither true nor false. That case comes in a few slides.}
+\end{frame}
+
+\begin{frame}[fragile]{Row Filters}
+\begin{lstlisting}[language=SQL]
+WHERE (userId = 1 OR userId = 2)
+  AND rating > 4
+\end{lstlisting}
+
+\bigskip
+\begin{itemize}
+  \item \texttt{AND} binds tighter than \texttt{OR}
+  \item Text values take single quotes, as in \texttt{'Drama'}
+  \item \texttt{<>} means not equal
+\end{itemize}
+\note{Without the parentheses the same words keep every row of user 1 plus the high rows of user 2, for three rows. With them the result has one row. SQL uses a single equals sign for comparison. SQLite also accepts the Python double sign, and other systems may reject it.}
+\end{frame}
+
+\begin{frame}{Missing Values}
+\centering
+\begin{tikzpicture}
+\node[box] (q) {\texttt{NULL = NULL}};
+\node[hot,right=16mm of q] (u) {unknown};
+\node[box,right=16mm of u] (d) {row dropped};
+\draw[arr] (q)--(u); \draw[arr] (u)--(d);
+\end{tikzpicture}
+
+\bigskip
+\begin{itemize}
+  \item \texttt{NULL} marks a value that is not there
+  \item Test with \texttt{IS NULL} or \texttt{IS NOT NULL}
+\end{itemize}
+\note{WHERE rating = NULL runs without an error and returns no rows. WHERE rating IS NULL returns the one row (2, 30, NULL). NULL is different from zero and from empty text.}
+\end{frame}
+
+\begin{frame}[fragile]{Sort Order}
+\begin{lstlisting}[language=SQL]
+SELECT movieId, rating
+FROM ratings
+ORDER BY rating DESC, movieId
+LIMIT 3;
+\end{lstlisting}
+
+\bigskip
+Returns \texttt{(10, 5.0)}, \texttt{(10, 4.0)}, \texttt{(10, 4.0)}
+\note{DESC sorts from high to low and applies only to the column right before it. The second column breaks ties and sorts ascending. LIMIT keeps the first three rows after sorting.}
+\end{frame}
+
+\begin{frame}{Sort Order}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {6 rows};
+\node[box,right=18mm of a] (b) {6 rows\\in order};
+\node[hot,right=18mm of b] (c) {first 3\\rows};
+\draw[arr] (a)--node[above]{sort} (b); \draw[arr] (b)--node[above]{limit} (c);
+\end{tikzpicture}
+\note{Top-k questions are ORDER BY followed by LIMIT. The NULL rating is still among the six rows; in a descending sort SQLite puts it last.}
+\end{frame}
+
+\begin{frame}{Sort Order}
+\begin{itemize}
+  \item Without \texttt{ORDER BY}, row order is not promised
+  \item Ties need a second sort column
+  \item SQLite puts \texttt{NULL} first in ascending order
+  \item Other database systems may differ
+\end{itemize}
+\note{A LIMIT without a complete sort can return different rows among ties. In an interview, ask how ties should be broken, the same question as in the first meeting.}
+\end{frame}
+
+\begin{frame}{Aggregate Functions}
+\centering
+\begin{tikzpicture}
+\node (t) {\begin{tabular}{c}\hline rating\\\hline 4.0\\ 2.5\\ 5.0\\ NULL\\ 3.5\\ 4.0\\\hline\end{tabular}};
+\node[hot,right=24mm of t] (r) {\texttt{AVG(rating)}\\3.8};
+\draw[arr] (t)--node[above]{one value} (r);
+\end{tikzpicture}
+\note{An aggregate reads many rows and returns one value. The average is 19.0 divided by 5, because the NULL is skipped.}
+\end{frame}
+
+\begin{frame}[fragile]{Aggregate Functions}
+\begin{lstlisting}[language=SQL]
+SELECT COUNT(*), COUNT(rating),
+       SUM(rating), MIN(rating), MAX(rating)
+FROM ratings;
+\end{lstlisting}
+
+\bigskip
+Returns \texttt{(6, 5, 19.0, 2.5, 5.0)}
+
+\bigskip
+\begin{itemize}
+  \item \texttt{COUNT(*)} counts rows
+  \item \texttt{COUNT(rating)} counts non-NULL ratings
+\end{itemize}
+\note{Have the room predict the two counts. If no row passes a WHERE clause, COUNT gives 0 while AVG gives NULL.}
+\end{frame}
+
+\begin{frame}{Grouped Aggregates}
+\centering
+\begin{tikzpicture}
+\node[box] (a) at (0,2.4) {10 $\to$ 4.0, 5.0, 4.0};
+\node[box] (b) at (0,1.2) {20 $\to$ 2.5, 3.5};
+\node[box] (c) at (0,0) {30 $\to$ NULL};
+\node[hot] (x) at (6,2.4) {10 $\to$ 3};
+\node[hot] (y) at (6,1.2) {20 $\to$ 2};
+\node[hot] (z) at (6,0) {30 $\to$ 1};
+\draw[arr] (a)--(x); \draw[arr] (b)--(y); \draw[arr] (c)--node[above]{\texttt{COUNT(*)}} (z);
+\end{tikzpicture}
+
+\bigskip
+One output row for each \texttt{movieId}
+\note{This is the frequency count from the first meeting, written in SQL. The dictionary keys correspond to the groups.}
+\end{frame}
+
+\begin{frame}[fragile]{Grouped Aggregates}
+\begin{lstlisting}[language=SQL]
+SELECT movieId, COUNT(*), AVG(rating)
+FROM ratings
+GROUP BY movieId;
+\end{lstlisting}
+
+\bigskip
+\begin{itemize}
+  \item Select only grouped columns or aggregates
+  \item A group of only \texttt{NULL} averages to \texttt{NULL}
+\end{itemize}
+\note{Movie 10 has count 3 and average about 4.33; movie 20 has count 2 and average 3.0; movie 30 has count 1 and average NULL. SQLite tolerates an ungrouped plain column and picks a value from some row, so check this by eye.}
+\end{frame}
+
+\begin{frame}[fragile]{Grouped Aggregates}
+\begin{lstlisting}[language=SQL]
+SELECT movieId, AVG(rating) AS mean
+FROM ratings
+GROUP BY movieId
+HAVING COUNT(*) >= 2
+ORDER BY mean DESC;
+\end{lstlisting}
+
+\bigskip
+\texttt{HAVING} filters groups; \texttt{WHERE} filters rows.
+\note{The result keeps movies 10 and 20. AS gives the output column a name. Putting COUNT(*) inside WHERE fails in SQLite with the message misuse of aggregate.}
+\end{frame}
+
+\begin{frame}{Evaluation Order}
+\begin{algorithm}[H]
+\caption{Single Table Query}
+\KwIn{one table and a query}
+\KwOut{result rows}
+$R \gets$ rows of the \texttt{FROM} table\;
+keep rows of $R$ passing \texttt{WHERE}\;
+form groups by \texttt{GROUP BY}\;
+keep groups passing \texttt{HAVING}\;
+compute the \texttt{SELECT} columns\;
+sort by \texttt{ORDER BY}\;
+\Return{the first \texttt{LIMIT} rows}\;
+\end{algorithm}
+\note{Here R is the working set of rows. This is the logical order that explains the results; a database may execute the work differently. Clauses that are absent are skipped.}
+\end{frame}
+
+\begin{frame}{Evaluation Order}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {\texttt{FROM}};
+\node[box,right=of a] (b) {\texttt{WHERE}};
+\node[box,right=of b] (c) {\texttt{GROUP BY}};
+\node[box,right=of c] (d) {\texttt{HAVING}};
+\node[box,below=of d] (e) {\texttt{SELECT}};
+\node[box,left=of e] (f) {\texttt{ORDER BY}};
+\node[box,left=of f] (g) {\texttt{LIMIT}};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e); \draw[arr] (e)--(f); \draw[arr] (f)--(g);
+\end{tikzpicture}
+
+\bigskip
+The written order puts \texttt{SELECT} first.
+\note{Use the picture to answer why WHERE cannot test a count. The groups do not exist yet at that step. Write clauses in the order SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT.}
+\end{frame}
+
+\begin{frame}{Pair Practice}
+\begin{exampleblock}{Frequently rated movies}
+Input: the \texttt{ratings} table
+
+Output: \texttt{movieId} and number of scores, for movies with at least two scores, most scores first
+\end{exampleblock}
+\note{One solution is SELECT movieId, COUNT(rating) AS n FROM ratings GROUP BY movieId HAVING COUNT(rating) >= 2 ORDER BY n DESC, movieId. The result is (10, 3) then (20, 2). Allow about three minutes, then start the worksheet.}
+\end{frame}
+
+%>>> ATTENDANCE-QR-CLOSING (final slide QR section; agents append here)
+\begin{frame}[standout]
+\attendanceblock{IF YOU MISSED ATTENDANCE EARLIER, HERE IS THE QR CODE}{40mm}
+\end{frame}
+%<<< ATTENDANCE-QR-CLOSING
+\end{document}

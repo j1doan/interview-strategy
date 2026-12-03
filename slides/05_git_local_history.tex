@@ -1,0 +1,286 @@
+% !TeX root = 05_git_local_history.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{Git Local History}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{Version Control}
+\centering
+\begin{tikzpicture}[]
+  \node[box,align=left] (a) {\ttfamily mean.py\\ \ttfamily mean\_final.py\\ \ttfamily mean\_final\_FINALv2.py};
+  \node[hot,right=24mm of a] (b) {\ttfamily mean.py\\ plus a history};
+  \draw[arr] (a)--node[above]{Git} (b);
+\end{tikzpicture}
+
+\bigskip
+Stop naming files \texttt{\_final\_FINALv2v3}.
+\note{Recall the file name chaos from the first meeting. Git keeps one file name and records the older versions inside the project folder.}
+\end{frame}
+
+\begin{frame}{Version Control}
+\begin{itemize}
+  \item Git: a program that records snapshots of a project folder
+  \item Commit: one recorded snapshot with a message
+  \item Repository: a project folder plus its commits
+  \item GitHub: a website that stores repository copies
+\end{itemize}
+\note{Everything today stays on the laptop. No account and no network are needed. GitHub is the topic on Thursday.}
+\end{frame}
+
+\begin{frame}[fragile]{Git Setup}
+\begin{lstlisting}
+git --version
+git config --global user.name "Ada Lovelace"
+git config --global user.email "ada@example.edu"
+git config --global init.defaultBranch main
+git config --global core.editor nano
+\end{lstlisting}
+
+\bigskip
+Run the settings once per computer.
+\note{Each student types their own name and email. The name and email are stored in every commit. The editor setting avoids landing in an unfamiliar editor when a commit has no message.}
+\end{frame}
+
+\begin{frame}[fragile]{Git Setup}
+\begin{lstlisting}
+mkdir practice
+cd practice
+git init
+git status
+\end{lstlisting}
+
+\bigskip
+\texttt{git init} creates the hidden \texttt{.git} folder.
+\note{Show the hidden folder with ls -a. Deleting that folder deletes the whole local history. Run git status often; it prints the current state and suggests commands.}
+\end{frame}
+
+\begin{frame}{Three Areas}
+\centering
+\begin{tikzpicture}[]
+  \node[box] (w) {Working\\folder};
+  \node[hot,right=24mm of w] (s) {Staging\\area};
+  \node[box,right=24mm of s] (h) {Commit\\history};
+  \draw[arr] (w)--node[above]{\ttfamily add} (s);
+  \draw[arr] (s)--node[above]{\ttfamily commit} (h);
+\end{tikzpicture}
+
+\bigskip
+The staging area holds the next snapshot.
+\note{Compare with packing a box. Editing changes the working folder, git add puts a copy of a file in the box, and git commit seals and labels the box.}
+\end{frame}
+
+\begin{frame}{Three Areas}
+\begin{itemize}
+  \item Untracked: Git has never recorded the file
+  \item Modified: edited since the last staging or commit
+  \item Staged: selected for the next commit
+  \item Clean: nothing differs from the last commit
+\end{itemize}
+\note{These words describe what git status reports. A file can be staged and modified at once when it is edited after git add.}
+\end{frame}
+
+\begin{frame}[fragile]{First Commit}
+\begin{lstlisting}
+$ git add mean.py
+$ git commit -m "Add mean function"
+[main (root-commit) HASH] Add mean function
+ 1 file changed, 4 insertions(+)
+ create mode 100644 mean.py
+\end{lstlisting}
+
+\bigskip
+\texttt{HASH} stands for a short commit identifier.
+\note{Real output shows seven characters in place of HASH, different on every laptop. root-commit appears only on the first commit of a repository.}
+\end{frame}
+
+\begin{frame}{First Commit}
+\begin{algorithm}[H]
+\caption{Commit Cycle}
+\KwIn{edited files in a repository}
+\KwOut{one new commit}
+run \texttt{git status}\;
+read \texttt{git diff} and any new files\;
+\ForEach{file belonging to this change}{
+  \texttt{git add} the file\;
+}
+check \texttt{git diff --staged}\;
+\texttt{git commit -m} with a message\;
+run \texttt{git status} again\;
+\end{algorithm}
+\note{This is the routine for the whole course. New files do not show in plain git diff, so open them before adding. Adding files by name keeps surprises out of the commit.}
+\end{frame}
+
+\begin{frame}{First Commit}
+\begin{itemize}
+  \item A message states what changed
+  \item A specific message, \texttt{Fix mean of empty list}
+  \item Vague messages, \texttt{update} or \texttt{final}
+  \item One commit holds one logical change
+\end{itemize}
+\note{A reader of the history sees the messages first. Ask the room to rewrite the message "changes" for a commit that adds a README.}
+\end{frame}
+
+\begin{frame}{Commit History}
+\centering
+\begin{tikzpicture}[]
+  \node[box] (a) {Add mean\\function};
+  \node[box,right=12mm of a] (b) {Add\\README};
+  \node[box,right=12mm of b] (c) {Use three\\ratings};
+  \draw[arr] (b)--(a); \draw[arr] (c)--(b);
+  \node[hot,above=8mm of c] (h) {\ttfamily main, HEAD};
+  \draw[arr] (h)--(c);
+\end{tikzpicture}
+
+\bigskip
+Each commit points to its parent.
+\note{The branch name main is a label on the newest commit. HEAD marks the current position in the history. New commits move the label forward.}
+\end{frame}
+
+\begin{frame}[fragile]{Commit History}
+\begin{lstlisting}
+$ git log --oneline
+HASH3 (HEAD -> main) Use three ratings
+HASH2 Add README
+HASH1 Add mean function
+\end{lstlisting}
+
+\bigskip
+Newest commit first. Press \texttt{q} to leave a long log.
+\note{HASH1 to HASH3 stand for real identifiers. git log without options also shows the author and date. git show followed by an identifier prints what one commit changed.}
+\end{frame}
+
+\begin{frame}[fragile]{Reading Diffs}
+\begin{lstlisting}
+$ git diff
+@@ -1,4 +1,4 @@
+ def mean(values):
+     return sum(values) / len(values)
+ 
+-print(mean([4, 5]))
++print(mean([4, 5, 3]))
+\end{lstlisting}
+
+\bigskip
+Minus lines were removed. Plus lines were added.
+\note{The slide leaves out the file header lines. The line starting with two at signs gives the position of the shown block in the old and new file.}
+\end{frame}
+
+\begin{frame}{Reading Diffs}
+\centering
+\begin{tikzpicture}[]
+  \node[box] (w) {Working\\folder};
+  \node[hot,right=32mm of w] (s) {Staging\\area};
+  \node[box,right=32mm of s] (h) {Last\\commit};
+  \draw[<->,thick] (w)--node[above]{\ttfamily diff} (s);
+  \draw[<->,thick] (s)--node[above]{\ttfamily diff --staged} (h);
+\end{tikzpicture}
+
+\bigskip
+An empty \texttt{git diff} can mean everything is staged.
+\note{The arrow labels are git subcommands. After git add, the edit moves from the first comparison to the second.}
+\end{frame}
+
+\begin{frame}[fragile]{Undoing Changes}
+\begin{lstlisting}
+git restore --staged mean.py   # unstage, keep edit
+git restore mean.py            # discard unstaged edit
+\end{lstlisting}
+
+\bigskip
+\texttt{git restore FILE} permanently discards unstaged edits.
+\note{Read git diff before running the second command, because there is no confirmation and Git cannot bring the discarded edit back.}
+\end{frame}
+
+\begin{frame}{Undoing Changes}
+\centering
+\begin{tikzpicture}[]
+  \node[box] (h) {Last commit};
+  \node[box,right=38mm of h] (s) {Staging area};
+  \node[box,below=14mm of s] (w) {Working folder};
+  \draw[arr] (h)--node[above]{\ttfamily restore --staged} (s);
+  \draw[arr] (s)--node[right]{\ttfamily restore} (w);
+\end{tikzpicture}
+
+\bigskip
+Arrows show where the replacement content comes from.
+\note{\texttt{restore --staged} resets the staged copy to the last commit. Plain restore overwrites the working file with the staged copy, which equals the last commit when nothing is staged.}
+\end{frame}
+
+\begin{frame}{Ignored Files}
+\centering
+\begin{tikzpicture}[]
+  \node[box] (p) {\ttfamily practice/};
+  \node[box,below left=12mm and 8mm of p] (a) {\ttfamily mean.py\\ \ttfamily README.md};
+  \node[hot,below right=12mm and 8mm of p] (b) {\ttfamily .venv/\\ \ttfamily .env\\ \ttfamily data/};
+  \draw[arr] (p)--(a); \draw[arr] (p)--(b);
+  \node[below=1mm of a] {commit};
+  \node[below=1mm of b] {ignore};
+\end{tikzpicture}
+\note{The virtual environment can be rebuilt, the env file can hold secret keys, and data files can be large or private. Source code and the README belong in the history.}
+\end{frame}
+
+\begin{frame}[fragile]{Ignored Files}
+File named \texttt{.gitignore} in the top folder
+
+\bigskip
+\begin{lstlisting}
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.env
+data/
+\end{lstlisting}
+
+\bigskip
+Commit this file like any other.
+\note{Create it before the first git add in a project. A trailing slash matches folders only. git status stops listing ignored files.}
+\end{frame}
+
+\begin{frame}{Ignored Files}
+\begin{itemize}
+  \item Ignore rules do not affect tracked files
+  \item \texttt{git rm --cached FILE} stops tracking, keeps the file
+  \item Older commits still contain the file
+  \item A committed secret key must be replaced
+\end{itemize}
+\note{Replace means revoke the old key and issue a new one. Deleting the file in a later commit leaves the earlier copy in the history. Secrets return in week four.}
+\end{frame}
+
+\begin{frame}{Interview Talk}
+\centering
+\begin{tikzpicture}[]
+  \node[box] (a) {Problem};
+  \node[box,right=14mm of a] (b) {Git action};
+  \node[box,right=14mm of b] (c) {Result};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+
+\bigskip
+How has version control helped on a project?
+\note{A sample shape. A change broke a script, git diff showed the edited line, and git restore brought back the working version. Students should only tell stories that happened, and today practice produces one.}
+\end{frame}
+
+\begin{frame}{Pair Practice}
+\begin{itemize}
+  \item Build a repository with several commits
+  \item Read one diff aloud to a partner
+  \item Discard a bad edit
+  \item Keep a fake secret file out
+\end{itemize}
+\note{The worksheet gives each step for 60 minutes of work in pairs or groups of three or four. Each member types on their own laptop in the early parts. The secret is a made-up string, never a real key.}
+\end{frame}
+
+%>>> ATTENDANCE-QR-CLOSING (final slide QR section; agents append here)
+\begin{frame}[standout]
+\attendanceblock{IF YOU MISSED ATTENDANCE EARLIER, HERE IS THE QR CODE}{40mm}
+\end{frame}
+%<<< ATTENDANCE-QR-CLOSING
+\end{document}

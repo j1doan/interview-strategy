@@ -1,0 +1,108 @@
+% !TeX root = tues.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{Git Local History}
+\meeting{Week 3, Tuesday}
+\begin{document}
+\maketitle
+
+Names \hrulefill
+
+\smallskip
+\begin{notebox}[Group work]
+Work together in pairs or groups of three or four. Everything is done in class.
+\end{notebox}
+
+\section*{1. Warm-up (5 min)}
+Folder contents are \texttt{report.py}, \texttt{report\_v2.py} and \texttt{report\_final\_FINALv2.py}.
+\begin{enumerate}
+\item Name two things these file names fail to record.\wl\wl
+\item Write one sentence each for \emph{repository}, \emph{commit} and \emph{staging area}.\wl\wl\wl
+\end{enumerate}
+\section*{2. First Commits (18 min)}
+Each member types on their own laptop. Take turns explaining each \texttt{git status} to the group. Use your own name and email.
+\begin{lstlisting}
+git config --global user.name "Your Name"
+git config --global user.email "you@example.edu"
+git config --global init.defaultBranch main
+git config --global core.editor nano
+mkdir ~/practice
+cd ~/practice
+git init
+git status
+\end{lstlisting}
+\begin{enumerate}
+\item Create \texttt{mean.py} with this code and run \texttt{python3 mean.py}. Output \hrulefill
+\begin{lstlisting}[language=Python,numbers=left]
+def mean(values):
+    return sum(values) / len(values)
+
+print(mean([4, 5]))
+\end{lstlisting}
+\item Run \texttt{git status}. In which state is \texttt{mean.py}?\wl
+\item Add and commit it with the message \texttt{Add mean function}.
+\item Create \texttt{README.md} containing the line \texttt{\# Rating statistics}. Commit it with the message \texttt{Add README}.
+\item Change the list to \texttt{[4, 5, 3]}. Run \texttt{git diff} and copy the removed and added lines.\wl\wl
+\item Run \texttt{git add mean.py}, then \texttt{git diff}, then \texttt{git diff --staged}. Explain the difference.\wl\wl
+\item Commit with the message \texttt{Use three ratings}. Run \texttt{git log --oneline} and write the three messages, newest first.\wl\wl
+\end{enumerate}
+\section*{3. Diff Review (12 min)}
+\begin{lstlisting}
+echo 'print("A")' >> mean.py
+git add mean.py
+echo 'print("B")' >> mean.py
+\end{lstlisting}
+\begin{enumerate}
+\item Predict which added line each command shows, then check. \texttt{git diff} \hrulefill\ \texttt{git diff --staged} \hrulefill
+\item Run \texttt{git status --short}. Write the output and explain both letters.\wl\wl
+\item Run \texttt{git commit -m "Print A"}. Is line B part of the commit?\wl
+\item Read \texttt{git diff}, then run \texttt{git restore mean.py}. What happened to line B?\wl
+\item Add the line \texttt{print("oops")}, stage it, then run \texttt{git restore --staged mean.py}. Is the line still in the file?\wl
+\item Remove the unwanted line with one Git command. Write the command.\wl
+\end{enumerate}
+\newpage
+\section*{4. Repository Audit (15 min)}
+Roles are driver (types), navigator (chooses commands) and checker (verifies with \texttt{git status} and records answers). A fourth member is the explainer, who reports to another group. Rotate roles after question 2.
+
+Driver \hrulefill\ Navigator \hrulefill\\[4mm]
+Checker \hrulefill\ Explainer \hrulefill
+
+The driver builds a badly kept repository. The key is a made-up string. Never type a real key.
+\begin{lstlisting}
+mkdir ~/audit
+cd ~/audit
+git init
+printf 'def double(x):\n    return 2 * x\n' > tools.py
+echo "API_KEY=fake-123" > .env
+mkdir data
+echo "1,2" > data/r.csv
+python3 -c "import tools"
+git add .
+git commit -m "stuff"
+\end{lstlisting}
+\begin{enumerate}
+\item Run \texttt{git ls-files}. List each tracked file that should stay out.\wl\wl
+\item Write a \texttt{.gitignore} that covers those files and \texttt{.venv/}. Does \texttt{git status} still track them? Explain.\wl\wl
+\item Stop tracking them while keeping them on disk, then commit. Write your commands.\wl\wl\wl
+\item Run \texttt{git log --oneline -- .env}. Pick the older identifier and run \texttt{git show HASH:.env} with it in place of \texttt{HASH}. What does this mean for a real key?\wl\wl
+\item Propose a better message than \texttt{stuff}.\wl
+\end{enumerate}
+\newpage
+\section*{5. Optional Stretch (5 min)}
+\begin{taskbox}{Stretch task}
+For groups that finish early. Return to \texttt{\textasciitilde/practice}.
+\end{taskbox}
+\begin{enumerate}
+\item Show what the newest commit changed. Write the command.\wl
+\item Find the identifier of \texttt{Add mean function}. Run \texttt{git restore --source=HASH mean.py} with it. Which list does the file print now?\wl
+\item Return the file to the newest commit. Write the command.\wl
+\end{enumerate}
+\section*{6. Exit Questions (5 min)}
+\begin{enumerate}
+\item What do \texttt{git add} and \texttt{git commit} each do?\wl\wl
+\item \texttt{git diff} prints nothing although a file was edited. Give a likely reason.\wl\wl
+\item A key was committed and then added to \texttt{.gitignore}. Is it safe? Explain.\wl\wl
+\end{enumerate}
+\end{document}

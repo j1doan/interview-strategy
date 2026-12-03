@@ -1,0 +1,287 @@
+% !TeX root = 03_python_scripts.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{Python Scripts and Environments}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{Python Scripts}
+\centering
+\begin{tikzpicture}[node distance=10mm]
+\node[box] (a) {\texttt{greet.py}\\a text file};
+  \node[box,right=of a] (b) {\texttt{python3}\\interpreter};
+  \node[box,right=of b] (c) {output in\\the terminal};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+
+\bigskip
+A script is a Python program stored in a \texttt{.py} file.
+\note{Run one live with python3 followed by the file name. A notebook keeps state between cells; a script starts fresh on every run.}
+\end{frame}
+
+\begin{frame}{Python Scripts}
+\begin{itemize}
+  \item Run from the folder that holds the file
+  \item Lines execute from top to bottom
+  \item Only \texttt{print} and file writes leave visible results
+  \item Every run starts with no variables from earlier runs
+\end{itemize}
+\note{A notebook shows the value of the last expression in a cell. A script displays nothing without a print call.}
+\end{frame}
+
+\begin{frame}[fragile]{Script Structure}
+\begin{lstlisting}[language=Python]
+def greet(name):
+    return f"Hello, {name}"
+
+def main():
+    print(greet("Ana"))
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\bigskip
+Function definitions above the entry point
+\note{A function that returns a value can be tested and explained on its own. The function main handles printing.}
+\end{frame}
+
+\begin{frame}{Script Structure}
+\centering
+\begin{tikzpicture}[node distance=8mm and 20mm]
+\node[box,minimum width=42mm] (r) {\texttt{python3 greet.py}};
+  \node[box,minimum width=42mm,below=of r] (i) {\texttt{import greet}};
+  \node[hot,minimum width=42mm,right=of r] (y) {\texttt{main()} runs};
+  \node[hot,minimum width=42mm,right=of i] (n) {\texttt{main()} is skipped};
+  \draw[arr] (r)--(y); \draw[arr] (i)--(n);
+\end{tikzpicture}
+
+\bigskip
+\texttt{\_\_name\_\_} is \texttt{"\_\_main\_\_"} only in the file being run.
+\note{On import, the name variable holds the module name, here greet. The functions become available and nothing prints.}
+\end{frame}
+
+\begin{frame}{Command Arguments}
+\centering
+\begin{tikzpicture}[node distance=0mm]
+\foreach \w/\i/\x in {greet.py/0/0,Ana/1/34,{-{}-times}/2/68,2/3/102}{
+    \node[draw,minimum width=32mm,minimum height=9mm] at (\x mm,0) {\ttfamily\w};
+    \node[draw,fill=black!10,minimum width=32mm,minimum height=8mm] at (\x mm,-12mm) {\ttfamily argv[\i]};}
+\end{tikzpicture}
+
+\bigskip
+\texttt{python3 greet.py Ana -{}-times 2} fills the list \texttt{sys.argv}.
+\note{Every entry of sys.argv is a string, including the 2. Reading the list by hand requires separate code for conversion and error messages.}
+\end{frame}
+
+\begin{frame}[fragile]{Command Arguments}
+\begin{lstlisting}[language=Python]
+import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument("name")
+parser.add_argument("--times", type=int, default=1)
+args = parser.parse_args()
+print(args.name, args.times)
+\end{lstlisting}
+
+\bigskip
+\texttt{name} is required. \texttt{-{}-times} is optional.
+\note{The argparse module ships with Python. A name without dashes is positional. The type argument converts the text to an integer before the program sees it.}
+\end{frame}
+
+\begin{frame}[fragile]{Command Arguments}
+\begin{lstlisting}
+$ python3 greet.py
+usage: greet.py [-h] [--times TIMES] name
+greet.py: error: the following arguments are
+required: name
+\end{lstlisting}
+
+\bigskip
+\texttt{-{}-help} prints the usage and exits.
+\note{The error line is wrapped to fit the slide. The parser produces both the help text and this message from the add\_argument calls.}
+\end{frame}
+
+\begin{frame}{VS Code}
+\centering
+\begin{tikzpicture}[every node/.style={align=center}]
+\draw (0,0) rectangle (11,4.6);
+  \draw (2.8,0)--(2.8,4.6); \draw (2.8,1.5)--(11,1.5);
+  \node at (1.4,2.3) {Explorer\\files in\\the folder};
+  \node at (6.9,3.05) {Editor\\\texttt{greet.py}};
+  \node[fill=black!10,minimum width=80mm,minimum height=13mm] at (6.9,0.75) {Terminal \texttt{\$ python3 greet.py}};
+\end{tikzpicture}
+
+\bigskip
+VS Code window regions
+\note{VS Code is a free code editor from Microsoft. Point to the three regions on the projector before students open their own copy.}
+\end{frame}
+
+\begin{frame}{VS Code}
+\begin{itemize}
+  \item Open the whole project folder
+  \item Install the Python extension
+  \item Open the built-in terminal from the Terminal menu
+  \item Save the file before running it
+\end{itemize}
+\note{Windows students open the folder from WSL with the command code followed by a dot, using the WSL extension [sorry]. An unsaved edit has no effect on the next run.}
+\end{frame}
+
+\begin{frame}{VS Code}
+\centering
+\begin{tikzpicture}[node distance=9mm]
+\node[box] (a) {Command\\Palette};
+  \node[box,right=of a] (b) {Python: Select\\Interpreter};
+  \node[hot,right=of b] (c) {\texttt{.venv}\\Python};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+
+\bigskip
+The editor and the terminal can use different Pythons.
+\note{The Command Palette opens with Ctrl+Shift+P, or Cmd+Shift+P on macOS [sorry]. Choose the interpreter inside the project's .venv folder.}
+\end{frame}
+
+\begin{frame}{Virtual Environments}
+\centering
+\begin{tikzpicture}[node distance=8mm and 24mm]
+\node[box,minimum width=36mm] (a) {project A\\\texttt{.venv}};
+  \node[box,minimum width=36mm,below=of a] (b) {project B\\\texttt{.venv}};
+  \node[hot,minimum width=44mm,right=of a] (x) {its own packages};
+  \node[hot,minimum width=44mm,right=of b] (y) {its own packages};
+  \draw[arr] (a)--(x); \draw[arr] (b)--(y);
+\end{tikzpicture}
+
+\bigskip
+A virtual environment is a folder of packages for one project.
+\note{A package is a library of code written by someone else, such as pandas. Two projects can need different versions of the same package.}
+\end{frame}
+
+\begin{frame}[fragile]{Virtual Environments}
+\begin{lstlisting}
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install pandas
+deactivate
+\end{lstlisting}
+
+\bigskip
+The prompt shows the environment name while active.
+\note{The first command creates the folder once. Activation is needed again in every new terminal. Native Windows PowerShell uses .venv\textbackslash Scripts\textbackslash activate instead.}
+\end{frame}
+
+\begin{frame}{Virtual Environments}
+\centering
+\begin{tikzpicture}[node distance=10mm and 16mm]
+\node[box] (a) {your\\\texttt{.venv}};
+  \node[hot,right=of a] (b) {\texttt{requirements.txt}};
+  \node[box,right=of b] (c) {a teammate's\\\texttt{.venv}};
+  \draw[arr] (a)--node[above]{freeze}(b); \draw[arr] (b)--node[above]{install}(c);
+\end{tikzpicture}
+
+\bigskip
+\texttt{pip freeze > requirements.txt}\\\texttt{pip install -r requirements.txt}
+\note{The requirements file lists installed packages with versions, one per line. The file is shared, and each person rebuilds the environment folder from it.}
+\end{frame}
+
+\begin{frame}{Virtual Environments}
+\begin{itemize}
+  \item \texttt{ModuleNotFoundError} can mean the wrong Python
+  \item \texttt{which python} shows the one in use
+  \item Share \texttt{requirements.txt} and leave out \texttt{.venv}
+  \item A broken \texttt{.venv} can be deleted and rebuilt
+\end{itemize}
+\note{With the environment active, which python prints a path ending in .venv/bin/python. Installing with python -m pip ties the install to that same interpreter.}
+\end{frame}
+
+\begin{frame}{Duplicate Removal}
+\begin{exampleblock}{Remove duplicates}
+Input: a list of hashable values
+
+Output: a new list with the first copy of each value, in original order
+\end{exampleblock}
+
+\bigskip
+\centering\ttfamily [3, 1, 3, 2, 1] $\to$ [3, 1, 2]
+\note{Hashable values, such as numbers and strings, can be stored in a set. Ask about the empty list and about letter case before any code.}
+\end{frame}
+
+\begin{frame}{Duplicate Removal}
+\centering
+\begin{tikzpicture}[x=17mm,y=9mm]
+\foreach \h [count=\i] in {x,seen,result} \node at ({\i*2},0) {\bfseries\h};
+  \foreach \x/\s/\r [count=\i] in {3/{3}/{[3]},1/{1, 3}/{[3, 1]},3/{1, 3}/{[3, 1]},2/{1, 2, 3}/{[3, 1, 2]},1/{1, 2, 3}/{[3, 1, 2]}}{
+    \node at (2,-\i*0.7) {\ttfamily\x};
+    \node at (4,-\i*0.7) {\ttfamily\{\s\}};
+    \node at (6,-\i*0.7) {\ttfamily\r};}
+  \draw (1.2,-0.35)--(7,-0.35);
+\end{tikzpicture}
+\note{Fill the table row by row with the room. The set answers whether a value has appeared; the list remembers the order.}
+\end{frame}
+
+\begin{frame}{Duplicate Removal}
+\begin{algorithm}[H]
+\caption{Duplicate Removal}
+\KwIn{list $a$ of hashable values}
+\KwOut{distinct values of $a$ in first-appearance order}
+$s \gets$ empty set; $r \gets$ empty list\;
+\ForEach{value $x$ in $a$}{
+  \If{$x \notin s$}{
+    add $x$ to $s$\;
+    append $x$ to $r$\;
+  }
+}
+\Return{$r$}\;
+\end{algorithm}
+\note{Here s holds the values already seen and r is the answer being built. The input list is left unchanged.}
+\end{frame}
+
+\begin{frame}[fragile]{Duplicate Removal}
+\begin{lstlisting}[language=Python]
+def dedupe(items):
+    seen = set()
+    result = []
+    for x in items:
+        if x not in seen:
+            seen.add(x)
+            result.append(x)
+    return result
+\end{lstlisting}
+
+\bigskip
+\texttt{list(dict.fromkeys(items))} does the same.
+\note{The shortcut works because dictionary keys are unique and keep insertion order. In an interview, offer it and be ready to write the loop.}
+\end{frame}
+
+\begin{frame}{Duplicate Removal}
+\begin{block}{Claim}
+The result is correct, in expected $O(n)$ time for $n$ short values.
+\end{block}
+\begin{proof}
+After each step, $r$ lists the distinct values read, in first-appearance order, and $s$ holds the same values. A new value goes last; a repeat changes nothing. Each of $n$ steps takes expected constant time.
+\end{proof}
+\note{Checking membership in the result list instead of the set gives the same answer, with a scan on every step and quadratic time when most values differ.}
+\end{frame}
+
+\begin{frame}{Pair Practice}
+\begin{exampleblock}{Genre list script}
+Input: the path of a movies CSV file, and an optional \texttt{-{}-limit}
+
+Output: each genre once, in first-appearance order
+\end{exampleblock}
+\note{The genres column separates multiple genres with a vertical bar. The script combines today's pieces: functions, argparse and duplicate removal.}
+\end{frame}
+
+%>>> ATTENDANCE-QR-CLOSING (final slide QR section; agents append here)
+\begin{frame}[standout]
+\attendanceblock{IF YOU MISSED ATTENDANCE EARLIER, HERE IS THE QR CODE}{40mm}
+\end{frame}
+%<<< ATTENDANCE-QR-CLOSING
+\end{document}

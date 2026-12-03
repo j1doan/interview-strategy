@@ -1,0 +1,163 @@
+% !TeX root = thurs.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\lstset{basicstyle=\ttfamily\scriptsize,aboveskip=3pt,belowskip=0pt}
+\setlength{\parskip}{2pt}
+\title{Docker Images and Containers}
+\meeting{Week 7, Thursday}
+\begin{document}\maketitle
+\newcommand{\wline}{\par\vspace{15pt}\hrule}
+\newcommand{\wlines}{\wline\wline\wline}
+
+Group members (pairs or groups of 3 to 4)\wline\wline
+\medskip
+
+\begin{notebox}[Group work]
+All work happens in class and takes 60 minutes. One shared laptop per group is enough. Rotate the keyboard at the start of each part. Type in a bash or zsh terminal (WSL2 on Windows).
+\end{notebox}
+
+\begin{tabularx}{\textwidth}{lXr}
+\toprule
+Part & Content & Minutes \\
+\midrule
+1 & Docker check & 7 \\
+2 & Container experiments & 10 \\
+3 & Image build & 14 \\
+4 & Folder mount & 8 \\
+5 & Group cache exercise & 16 \\
+6 & Exit questions & 5 \\
+\bottomrule
+\end{tabularx}
+
+\section*{1. Docker check (7 minutes)}
+Predict the output of the last command, then run all three.
+\begin{lstlisting}
+docker --version
+docker run hello-world
+docker run --rm python:3.12-slim python -c "print(2 + 2)"
+\end{lstlisting}
+Prediction and result\wline\wline
+
+\section*{2. Container experiments (10 minutes)}
+Open a shell in a new container, make a file, and leave.
+\begin{lstlisting}
+docker run -it --rm python:3.12-slim bash
+python --version
+touch /note.txt
+ls /
+exit
+\end{lstlisting}
+Python version inside the container\wline
+
+Predict whether \texttt{note.txt} appears in a second container. Then run the first command again, followed by \texttt{ls /} and \texttt{exit}.\wline\wline
+
+Explain the result using the words image and container.\wlines
+
+\section*{3. Image build (14 minutes)}
+Make a folder \texttt{movie-count} with a subfolder \texttt{data}, and copy \texttt{movies.csv} (synthetic data from the instructor) into \texttt{data}. Create these four files in \texttt{movie-count}.
+
+\texttt{count.py}
+\begin{lstlisting}[language=Python,numbers=left]
+import csv
+from collections import Counter
+
+counts = Counter()
+with open("data/movies.csv", newline="") as f:
+    for row in csv.DictReader(f):
+        counts.update(row["genres"].split("|"))
+for genre, n in counts.most_common(3):
+    print(genre, n)
+\end{lstlisting}
+\texttt{requirements.txt} (stands in for a project's package list)
+\begin{lstlisting}
+tabulate==0.9.0
+\end{lstlisting}
+\texttt{.dockerignore}
+\begin{lstlisting}
+data/
+\end{lstlisting}
+\texttt{Dockerfile} (no extension)
+\begin{lstlisting}
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY count.py .
+CMD ["python", "count.py"]
+\end{lstlisting}
+Build the image from inside \texttt{movie-count}, then list images.
+\begin{lstlisting}
+docker build -t movie-count:v1 .
+docker images
+\end{lstlisting}
+Next to each Dockerfile line above, write in a few words what the line does.
+
+\section*{4. Folder mount (8 minutes)}
+Predict the result of each command before pressing Enter.
+\begin{lstlisting}
+docker run --rm movie-count:v1
+docker run --rm -v "$(pwd)/data:/app/data" movie-count:v1
+\end{lstlisting}
+Output of the first command, last line only\wline\wline
+
+Output of the second command\wlines
+
+Why do the two results differ?\wline\wline
+
+\section*{5. Cache exercise (16 minutes)}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Role & Task \\
+\midrule
+Driver & Types the commands \\
+Predictor & States which build steps will be repeated before each build \\
+Checker & Reads the build output and finds each step marked \texttt{CACHED} \\
+Recorder & Fills in the tables \\
+\bottomrule
+\end{tabularx}
+
+In a group of 3, the checker also records. In a pair, one drives and the other holds the remaining roles. Rotate roles after each change.
+
+\subsection*{Cache predictions (10 minutes)}
+Make the changes one after another. Before change C, move the line \texttt{COPY count.py .}, rewritten as \texttt{COPY . .}, above the \texttt{RUN} line and build once. Then edit \texttt{count.py} and build again. Restore the original order afterwards.
+\begin{lstlisting}
+docker build -t movie-count:v2 .
+\end{lstlisting}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.36\textwidth}XX}
+\toprule
+Change & Predicted repeated steps & Observed repeated steps \\
+\midrule
+A. Add \texttt{print("done")} at the end of \texttt{count.py} & & \\[30pt]
+B. Add a blank line to \texttt{requirements.txt} & & \\[30pt]
+C. Wrong order, then edit \texttt{count.py} & & \\[30pt]
+\bottomrule
+\end{tabularx}
+
+\subsection*{Background container (6 minutes)}
+\begin{lstlisting}
+docker run -d --name nap python:3.12-slim \
+  python -u -c "import time; print('started'); time.sleep(300)"
+docker ps
+docker logs nap
+docker stop nap
+docker ps
+docker ps -a
+docker rm nap
+\end{lstlisting}
+What differs between the output of \texttt{docker ps} and \texttt{docker ps -a} after the stop?\wline\wline
+
+\newpage
+\begin{taskbox}{Optional stretch}
+For fast groups. Change \texttt{count.py} so the number of genres printed comes from the environment variable \texttt{TOP}, with 3 as the value when \texttt{TOP} is not set. Python reads a variable with \texttt{os.environ.get("TOP", "3")}, after \texttt{import os}. Build with tag \texttt{v3} and run with the mount and \texttt{-e TOP=5}. Write the output.
+\end{taskbox}
+\wlines
+
+\section*{6. Exit questions (5 minutes)}
+Remove containers made today (\texttt{docker ps -a} lists them). Then answer.
+
+What is the difference between an image and a container?\wline\wline
+
+What does \verb|-v "$(pwd)/data:/app/data"| do?\wline\wline
+
+Why is \texttt{requirements.txt} copied before the program?\wline\wline
+\end{document}

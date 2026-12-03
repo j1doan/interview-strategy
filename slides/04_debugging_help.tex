@@ -1,0 +1,271 @@
+% !TeX root = 04_debugging_help.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{Debugging and Asking for Help}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{Traceback Reading}
+\centering
+\begin{tikzpicture}[node distance=7mm]
+\node[box,minimum width=48mm] (a) {module\\line 5 calls \texttt{report}};
+  \node[box,minimum width=48mm,below=of a] (b) {\texttt{report}\\line 4 calls \texttt{mean}};
+  \node[hot,minimum width=48mm,below=of b] (c) {\texttt{mean}\\line 2 fails};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+\note{A traceback is the error report Python prints when an uncaught error stops a program. It lists the chain of calls, oldest first.}
+\end{frame}
+
+\begin{frame}[fragile]{Traceback Reading}
+\begin{lstlisting}
+Traceback (most recent call last):
+  File "mean.py", line 5, in <module>
+    report([])
+  File "mean.py", line 4, in report
+    print(mean(ratings))
+  File "mean.py", line 2, in mean
+    return sum(values) / len(values)
+ZeroDivisionError: division by zero
+\end{lstlisting}
+\note{File paths are shortened and the marker lines under the code are removed. Newer Python versions underline the failing expression, and message wording can differ by version.}
+\end{frame}
+
+\begin{frame}{Traceback Reading}
+\begin{itemize}
+  \item Read the error type and message on the last line first
+  \item Move up to the deepest line in your own file
+  \item Open that file at that line number
+  \item Follow the callers to find where the bad value began
+\end{itemize}
+\note{In the example the failure is on line 2, while the cause is the empty list passed on line 5. With libraries, the deepest frames may sit inside code you did not write.}
+\end{frame}
+
+\begin{frame}{Traceback Reading}
+\centering
+\begin{tikzpicture}[node distance=12mm]
+\node[box] (a) {line 5\\passes \texttt{[]}};
+  \node[box,right=of a] (b) {line 4\\forwards it};
+  \node[hot,right=of b] (c) {line 2\\divides by 0};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+  \node[below=5mm of a] {cause};
+  \node[below=5mm of c] {symptom};
+\end{tikzpicture}
+\note{Ask what mean should do for an empty list. Raising a clear error and returning None are both choices that need to be stated.}
+\end{frame}
+
+\begin{frame}{Common Exceptions}
+\centering
+\begin{tikzpicture}[y=9mm]
+  \foreach \e/\m [count=\i] in {NameError/name not defined,TypeError/wrong type for an operation,IndexError/list position out of range,KeyError/dictionary key missing,FileNotFoundError/path does not exist,ModuleNotFoundError/import cannot find it}{
+    \node[draw,fill=black!10,minimum width=48mm,minimum height=7mm] at (0,-\i) {\ttfamily\e};
+    \node[anchor=west] at (2.7,-\i) {\m};}
+\end{tikzpicture}
+\note{FileNotFoundError can mean the terminal is in a different folder from the one expected. ModuleNotFoundError can mean the virtual environment is not active.}
+\end{frame}
+
+\begin{frame}{Debugger Tool}
+\centering
+\begin{tikzpicture}[node distance=9mm]
+\node[box] (a) {set a\\breakpoint};
+  \node[box,right=of a] (b) {run until\\the pause};
+  \node[box,right=of b] (c) {inspect\\variables};
+  \node[box,right=of c] (d) {step to the\\next line};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+  \draw[arr] (d.south) -- ++(0,-7mm) -| (c.south);
+\end{tikzpicture}
+
+\bigskip
+A breakpoint is a line where the program pauses.
+\note{A debugger shows the value of each variable while the program is paused. The highlighted line has not run yet.}
+\end{frame}
+
+\begin{frame}{Debugger Tool}
+\begin{itemize}
+  \item Click left of a line number to set a breakpoint
+  \item Start with Run and Debug, Python file
+  \item Read values in the Variables panel
+  \item Add an expression under Watch
+\end{itemize}
+\note{In VS Code the F5 key starts debugging and F9 toggles a breakpoint. The Python extension supplies the debugger. Some laptops need the Fn key with function keys. Key bindings [sorry].}
+\end{frame}
+
+\begin{frame}{Debugger Tool}
+\centering
+\begin{tikzpicture}[node distance=5mm and 18mm]
+\node[box,minimum width=40mm] (a) {Step Over, F10};
+  \node[box,minimum width=40mm,below=of a] (b) {Step Into, F11};
+  \node[box,minimum width=40mm,below=of b] (c) {Continue, F5};
+  \node[hot,minimum width=62mm,right=of a] (x) {run the whole line};
+  \node[hot,minimum width=62mm,right=of b] (y) {enter the called function};
+  \node[hot,minimum width=62mm,right=of c] (z) {run to the next breakpoint};
+  \draw[arr] (a)--(x); \draw[arr] (b)--(y); \draw[arr] (c)--(z);
+\end{tikzpicture}
+\note{Step Out, Shift+F11, finishes the current function and returns to the caller [sorry]. Demonstrate Over and Into on the same call so the difference is visible.}
+\end{frame}
+
+\begin{frame}[fragile]{Debugger Tool}
+\begin{lstlisting}
+$ python3 -m pdb second.py
+(Pdb) b 4
+(Pdb) c
+(Pdb) p x, first, second
+(3, -inf, -inf)
+(Pdb) n
+(Pdb) q
+\end{lstlisting}
+
+\bigskip
+\texttt{pdb} is the debugger built into Python.
+\note{Startup lines and location lines are omitted. The letters mean break, continue, print, next and quit. It works over any terminal, including a remote one.}
+\end{frame}
+
+\begin{frame}{Second Largest}
+\begin{exampleblock}{Second largest value}
+Input: a list of numbers with at least two distinct values
+
+Output: the largest value that is smaller than the maximum
+\end{exampleblock}
+
+\bigskip
+\centering\ttfamily [3, 1, 4] $\to$ 3 \qquad [5, 5, 3] $\to$ 3
+\note{Ask whether a repeated maximum counts twice. This statement says it does not, and an interviewer may choose the other rule.}
+\end{frame}
+
+\begin{frame}[fragile]{Second Largest}
+\begin{lstlisting}[language=Python]
+def second_largest(nums):
+    first = second = float("-inf")
+    for x in nums:
+        if x > first:
+            first = x
+        elif first > x > second:
+            second = x
+    return second
+
+print(second_largest([3, 1, 4]))
+\end{lstlisting}
+
+\bigskip
+Prints 1. One line is missing.
+\note{The bug is planted. Give pairs a minute to guess, then ask what evidence would settle the guess. Hold the answer until the debugger table.}
+\end{frame}
+
+\begin{frame}{Second Largest}
+\centering
+\begin{tikzpicture}[y=9mm]
+\foreach \h/\p in {pause/0,x/2.6,first/4.8,second/7.2} \node at (\p,0) {\bfseries\h};
+  \foreach \a/\b/\c/\d [count=\i] in {1/3/-inf/-inf,2/1/3/-inf,3/4/3/1,after/4/4/1}{
+    \node at (0,-\i*0.8) {\a}; \node at (2.6,-\i*0.8) {\ttfamily\b};
+    \node at (4.8,-\i*0.8) {\ttfamily\c}; \node at (7.2,-\i*0.8) {\ttfamily\d};}
+  \draw (-0.8,-0.4)--(8.2,-0.4);
+  \node[draw,thick,minimum width=14mm,minimum height=6mm] at (7.2,-3.2) {};
+\end{tikzpicture}
+
+\bigskip
+Breakpoint on line 4. The old maximum 3 is lost.
+\note{Rows one to three show the values at each pause on line 4, before the comparison. The last row is after stepping through the update of first. The boxed value should be 3.}
+\end{frame}
+
+\begin{frame}{Second Largest}
+\begin{algorithm}[H]
+\caption{Second Largest Value}
+\KwIn{list $a$ with at least two distinct numbers}
+\KwOut{largest value below the maximum}
+$f \gets -\infty$; $s \gets -\infty$\;
+\ForEach{value $x$ in $a$}{
+  \uIf{$x > f$}{$s \gets f$; $f \gets x$\;}
+  \ElseIf{$f > x > s$}{$s \gets x$\;}
+}
+\Return{$s$}\;
+\end{algorithm}
+\note{Here f is the largest value so far and s is the second largest distinct value so far. The added step moves the old maximum down before it is overwritten.}
+\end{frame}
+
+\begin{frame}{Second Largest}
+\begin{block}{Claim}
+The corrected loop returns the required value.
+\end{block}
+\begin{proof}
+After each step, $f$ is the largest value read and $s$ the largest read below $f$, or $-\infty$. If $x>f$, the old $f$ becomes the largest below $x$. If $f>x>s$, then $x$ replaces $s$. Other values change neither.
+\end{proof}
+\note{One pass over n numbers takes O(n) time and constant extra memory. Sorting the distinct values also works and costs more time on long lists.}
+\end{frame}
+
+\begin{frame}{Minimal Examples}
+\centering
+\begin{tikzpicture}[node distance=9mm]
+\node[box] (a) {long\\program};
+  \node[box,right=of a] (b) {delete\\a part};
+  \node[box,right=of b] (c) {run\\again};
+  \node[hot,right=16mm of c] (d) {short\\failing code};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--node[above]{done}(d);
+  \draw[arr] (c.south) -- ++(0,-7mm) -| node[pos=0.25,below]{still fails} (b.south);
+\end{tikzpicture}
+\note{A minimal example is the shortest program that still produces the error. If the error disappears after a deletion, restore that part.}
+\end{frame}
+
+\begin{frame}[fragile]{Minimal Examples}
+\begin{lstlisting}[language=Python]
+row = {"movieId": "5", "rating": "4.0"}
+print(row["Rating"])
+\end{lstlisting}
+
+\bigskip
+Two lines raise the same \texttt{KeyError}.
+\note{The original program read a file, filtered rows and averaged. None of that is needed to show the problem, which is the capital letter in the key.}
+\end{frame}
+
+\begin{frame}{Minimal Examples}
+\begin{itemize}
+  \item Replace files with a few inline values
+  \item Remove code that runs after the error
+  \item Keep the exact error message the same
+  \item Remove private data and secret keys
+\end{itemize}
+\note{Shrinking the program can reveal the cause before anyone else is asked. A different error after a cut means the cut changed the problem.}
+\end{frame}
+
+\begin{frame}{Help Requests}
+\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[box,minimum width=80mm] (a) {Goal: what the code should do};
+  \node[box,minimum width=80mm,below=of a] (b) {Minimal example and command};
+  \node[box,minimum width=80mm,below=of b] (c) {Expected result and full traceback};
+  \node[hot,minimum width=80mm,below=of c] (d) {What has been tried};
+\end{tikzpicture}
+\note{The same parts apply to a message to a classmate or to a mentor during an internship.}
+\end{frame}
+
+\begin{frame}{Help Requests}
+\begin{block}{Weak}
+my code doesn't work, can someone help??
+\end{block}
+\begin{exampleblock}{Specific}
+Averaging movie 5 raises \texttt{KeyError} for \texttt{'Rating'}. A two-line example is attached. The header spells it \texttt{rating}. Where else should I look?
+\end{exampleblock}
+\note{Ask what a helper would have to ask back after the first message. Paste code and errors as text so they can be copied and searched.}
+\end{frame}
+
+\begin{frame}{Help Requests}
+\begin{itemize}
+  \item Try on your own for a set time, such as 30 minutes
+  \item Ask earlier when you are blocked from all progress
+  \item Report back when you find the fix
+  \item In interviews, say what you are checking
+\end{itemize}
+\note{The time limit is a personal habit to adjust, and teams may state their own. In an interview, ask a specific question about the unclear point.}
+\end{frame}
+
+%>>> ATTENDANCE-QR-CLOSING (final slide QR section; agents append here)
+\begin{frame}[standout]
+\attendanceblock{IF YOU MISSED ATTENDANCE EARLIER, HERE IS THE QR CODE}{40mm}
+\end{frame}
+%<<< ATTENDANCE-QR-CLOSING
+\end{document}

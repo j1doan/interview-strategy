@@ -1,0 +1,308 @@
+% !TeX root = 06_github_collaboration.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{GitHub Collaboration}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{Remote Repositories}
+\centering
+\begin{tikzpicture}[]
+  \node[box,minimum width=34mm] (l) {Laptop\\repository};
+  \node[hot,minimum width=34mm,right=34mm of l] (r) {GitHub\\repository};
+  \draw[arr] ([yshift=3mm]l.east)--node[above]{\ttfamily push} ([yshift=3mm]r.west);
+  \draw[arr] ([yshift=-3mm]r.west)--node[below]{\ttfamily pull} ([yshift=-3mm]l.east);
+\end{tikzpicture}
+
+\bigskip
+\texttt{git clone} makes the first local copy.
+\note{Commit saves on the laptop only. Push uploads commits. Pull downloads new commits and merges them into the current branch. Clone copies a whole repository with its history.}
+\end{frame}
+
+\begin{frame}[fragile]{Remote Repositories}
+\begin{lstlisting}
+gh auth login
+\end{lstlisting}
+
+\bigskip
+\begin{itemize}
+  \item Opens a browser sign in for Git
+  \item GitHub rejects account passwords at Git prompts
+\end{itemize}
+\note{gh is the GitHub command line program. Choose GitHub.com and HTTPS and agree to authenticate Git. Git for Windows outside WSL signs in through a browser with Git Credential Manager, without gh.}
+\end{frame}
+
+\begin{frame}[fragile]{Remote Repositories}
+\begin{lstlisting}
+git remote add origin URL
+git push -u origin main
+git remote -v
+\end{lstlisting}
+
+\bigskip
+\texttt{origin} is the local nickname for the GitHub address.
+\note{URL is the HTTPS address shown on the page of a new empty repository. The u option remembers the destination, so later a plain git push is enough on this branch.}
+\end{frame}
+
+\begin{frame}{Branches}
+\centering
+\begin{tikzpicture}[]
+  \node[circle,draw] (a) {A}; \node[circle,draw,right=14mm of a] (b) {B};
+  \node[circle,draw,right=14mm of b] (c) {C};
+  \node[circle,draw,fill=black!10,below right=10mm and 14mm of b] (d) {D};
+  \draw[arr] (b)--(a); \draw[arr] (c)--(b); \draw[arr] (d)--(b);
+  \node[right=4mm of c] {\ttfamily main};
+  \node[right=4mm of d] {\ttfamily add-median};
+\end{tikzpicture}
+
+\bigskip
+A branch is a separate line of commits.
+\note{Arrows point from a commit to its parent. Work on add-median leaves main unchanged until a merge.}
+\end{frame}
+
+\begin{frame}[fragile]{Branches}
+\begin{lstlisting}
+git switch -c add-median   # create and move
+git branch                 # list, * marks current
+git switch main            # move back
+git merge add-median       # bring commits into main
+\end{lstlisting}
+\note{Merge always brings the named branch into the current one. Check git branch before merging. After switching, tracked files in the folder change to match the branch.}
+\end{frame}
+
+\begin{frame}{Branches}
+\centering
+\begin{tikzpicture}[]
+  \node at (-1.8,0) {Fast-forward};
+  \foreach \n/\x in {A/0,B/1.6,C/3.2} \node[circle,draw] (\n) at (\x,0) {\n};
+  \draw[arr] (B)--(A); \draw[arr] (C)--(B);
+  \node[right=3mm of C] {\ttfamily main} ;
+  \node at (-1.8,-2) {Merge commit};
+  \foreach \n/\x/\y in {P/0/-2,Q/1.6/-1.5,R/1.6/-2.6} \node[circle,draw] (\n) at (\x,\y) {\n};
+  \node[circle,draw,fill=black!10] (M) at (3.2,-2) {M};
+  \draw[arr] (Q)--(P); \draw[arr] (R)--(P); \draw[arr] (M)--(Q); \draw[arr] (M)--(R);
+\end{tikzpicture}
+
+\bigskip
+A merge commit has two parents.
+\note{In a fast-forward, main had no commits of its own, so the label moves to C. When both sides have new commits, Git creates M. Git may open the editor for its message; saving and closing accepts the default. \texttt{git log --oneline --graph --all} draws the history.}
+\end{frame}
+
+\begin{frame}{Pull Requests}
+\centering
+\begin{tikzpicture}[]
+  \node[box] (a) {Push\\branch};
+  \node[box,right=9mm of a] (b) {Open pull\\request};
+  \node[hot,right=9mm of b] (c) {Review\\diff};
+  \node[box,right=9mm of c] (d) {Merge};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\end{tikzpicture}
+
+\bigskip
+A pull request asks to merge one branch into another.
+\note{The pull request lives on GitHub, outside the Git program. It shows the diff and holds comments before the merge.}
+\end{frame}
+
+\begin{frame}{Pull Requests}
+\begin{algorithm}[H]
+\caption{Pull Request Cycle}
+\KwIn{shared repository, a small change}
+\KwOut{change merged into \texttt{main}}
+on \texttt{main}, run \texttt{git pull}\;
+create a branch\;
+edit, add, commit\;
+\texttt{git push -u origin} branch\;
+open a pull request\;
+\lWhile{reviewer asks for changes}{commit and push again}
+merge on GitHub\;
+update local \texttt{main}\;
+\end{algorithm}
+\note{New commits pushed to the same branch appear in the open pull request. Updating local main at the end means git switch main followed by git pull.}
+\end{frame}
+
+\begin{frame}{Pull Requests}
+\begin{itemize}
+  \item Title says what changes
+  \item Description says why and how it was checked
+  \item Reviewer reads every changed line
+  \item Comments address the code, politely and specifically
+\end{itemize}
+\note{In an interview, a student can describe receiving a review comment and what changed afterwards. Show one good and one vague comment.}
+\end{frame}
+
+\begin{frame}{Merge Conflicts}
+\centering
+\begin{tikzpicture}[]
+  \node[box] (base) {\ttfamily Ratings project};
+  \node[box,above right=2mm and 12mm of base] (a) {\ttfamily Movie ratings};
+  \node[box,below right=2mm and 12mm of base] (b) {\ttfamily Rating statistics};
+  \node[hot,right=62mm of base] (q) {Which\\line?};
+  \draw[arr] (base)--(a); \draw[arr] (base)--(b);
+  \draw[arr] (a)--(q); \draw[arr] (b)--(q);
+\end{tikzpicture}
+
+\bigskip
+Two branches changed the same line differently.
+\note{Changes to well separated parts of a file usually merge automatically. Both versions are still saved in commits during a conflict.}
+\end{frame}
+
+\begin{frame}[fragile]{Merge Conflicts}
+\begin{lstlisting}
+<<<<<<< HEAD
+# Rating statistics
+=======
+# Movie ratings
+>>>>>>> origin/main
+\end{lstlisting}
+
+\bigskip
+Top is the current branch. Bottom is the incoming one.
+\note{HEAD here is the branch that was checked out when the merge started. The bottom label names what is being merged in.}
+\end{frame}
+
+\begin{frame}[fragile]{Merge Conflicts}
+\begin{lstlisting}
+git fetch
+git merge origin/main        # reports the conflict
+# edit the file, delete all three marker lines
+git add README.md
+git commit -m "Resolve title conflict"
+git push
+\end{lstlisting}
+
+\bigskip
+\texttt{git merge --abort} backs out before the commit.
+\note{Run these on the feature branch whose pull request cannot merge. Resolving can keep one side, the other, or new text combining both.}
+\end{frame}
+
+\begin{frame}{README File}
+\centering
+\begin{tikzpicture}[]
+  \node[box] (f) {\ttfamily README.md};
+  \node[hot,right=20mm of f] (p) {Repository\\front page};
+  \draw[arr] (f)--node[above]{shown} (p);
+\end{tikzpicture}
+
+\bigskip
+\begin{itemize}
+  \item Purpose of the project in a few sentences
+  \item Commands that install and run it
+\end{itemize}
+\note{The file sits in the top folder of the repository. A visitor, including a possible interviewer, may read it before any code. Write for someone who has never seen the project.}
+\end{frame}
+
+\begin{frame}[fragile]{README File}
+\begin{lstlisting}
+# Rating statistics
+
+Computes the mean of a list of movie ratings.
+
+## Run
+
+    python3 mean.py
+\end{lstlisting}
+
+\bigskip
+Test the commands in a fresh clone.
+\note{The pound signs make headings in Markdown. Indented lines display as code. A fresh clone reveals files that were never committed.}
+\end{frame}
+
+\begin{frame}{Sorted Merge}
+\begin{exampleblock}{Merge two sorted lists}
+Input: lists \texttt{a} and \texttt{b}, each sorted in increasing order
+
+Output: one sorted list with all elements of both
+\end{exampleblock}
+
+\bigskip
+\centering\ttfamily a = [1, 4, 6] \quad b = [2, 4, 7, 9]
+\note{Collect questions first. Either list may be empty and values may repeat. Calling sorted on the joined list works; the exercise is to use the existing order.}
+\end{frame}
+
+\begin{frame}{Sorted Merge}
+\centering
+\begin{tikzpicture}[x=11mm,y=7mm]
+  \foreach \v [count=\i] in {1,4,6} \node[draw,minimum size=9mm] at (\i,0) {\v};
+  \foreach \v [count=\i] in {2,4,7,9} \node[draw,minimum size=9mm] at (\i,-1.9) {\v};
+  \node[left] at (0.2,0) {\ttfamily a};
+  \node[left] at (0.2,-1.9) {\ttfamily b};
+  \draw[arr] (2,1.2)--(2,0.65); \node[above] at (2,1.15) {\ttfamily i};
+  \draw[arr] (1,-3.1)--(1,-2.55); \node[below] at (1,-3.05) {\ttfamily j};
+  \node[draw,fill=black!10,minimum size=9mm] at (1,-4.6) {1};
+  \node[left] at (0.2,-4.6) {\ttfamily r};
+\end{tikzpicture}
+
+\medskip
+Take the smaller front element.
+\note{The picture shows the state after one step. Here i and j mark the first unused element of a and b, and r is the result. Next compare 4 with 2 and take 2.}
+\end{frame}
+
+\begin{frame}{Sorted Merge}
+\begin{algorithm}[H]
+\caption{Sorted List Merge}
+\KwIn{sorted lists $a$, $b$}
+\KwOut{sorted list $r$}
+$r \gets$ empty list; $i, j \gets 0$\;
+\While{$i < |a|$ and $j < |b|$}{
+  \lIf{$a[i] \le b[j]$}{append $a[i]$, increase $i$}
+  \lElse{append $b[j]$, increase $j$}
+}
+append the rest of $a$ and of $b$ to $r$\;
+\Return{$r$}\;
+\end{algorithm}
+\note{Here i and j are positions of the first unused element, and the bars mean list length. When the loop ends, at least one of the two remainders is empty.}
+\end{frame}
+
+\begin{frame}[fragile]{Sorted Merge}
+\begin{lstlisting}[language=Python]
+def merge(a, b):
+    r, i, j = [], 0, 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            r.append(a[i])
+            i += 1
+        else:
+            r.append(b[j])
+            j += 1
+    return r + a[i:] + b[j:]
+\end{lstlisting}
+\note{Test the sample, two empty lists, and one empty list. The slices handle leftovers without another loop.}
+\end{frame}
+
+\begin{frame}{Sorted Merge}
+\begin{block}{Claim}
+For lengths $m$ and $n$, the result is sorted and time is $O(m+n)$.
+\end{block}
+\begin{proof}
+Each step appends a smallest unused element, since both lists are sorted. Hence the output never decreases. Every element is copied a constant number of times.
+\end{proof}
+\note{Contrast with removing the first element using pop at position zero, which shifts the whole list on every call.}
+\end{frame}
+
+\begin{frame}{Pair Practice}
+\centering
+\begin{tikzpicture}[]
+  \node[box,minimum width=36mm] (a) {Partner A\\owns repository};
+  \node[box,minimum width=36mm,right=34mm of a] (b) {Partner B\\collaborates};
+  \draw[arr] (a) to[bend left=20] node[above]{invites} (b);
+  \draw[arr] (b) to[bend left=20] node[below]{pull request} (a);
+\end{tikzpicture}
+
+\bigskip
+Merge one pull request, resolve one conflict, then merge sorted lists without repeats.
+\note{The worksheet lists the steps for 60 minutes of work. Partner A owns the repository, partner B joins as a collaborator, and further group members review. The merge variant keeps each value once.}
+\end{frame}
+
+%>>> ATTENDANCE-QR-CLOSING (final slide QR section; agents append here)
+\begin{frame}[standout]
+\attendanceblock{IF YOU MISSED ATTENDANCE EARLIER, HERE IS THE QR CODE}{40mm}
+\end{frame}
+%<<< ATTENDANCE-QR-CLOSING
+\end{document}

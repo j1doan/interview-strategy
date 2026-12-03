@@ -1,0 +1,167 @@
+% !TeX root = thurs.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\title{Command Line Basics}
+\meeting{Week 1, Thursday}
+\begin{document}
+\maketitle
+
+Names \hrulefill
+\par\vspace{3mm}\hrulefill
+
+
+\begin{tabularx}{\linewidth}{lXr}
+\toprule
+Part & Activity & Minutes \\
+\midrule
+A & Warm-up on terminal and data & 10 \\
+B & Files and paths & 10 \\
+C & Text search and pipes & 15 \\
+D & Group script with roles & 20 \\
+E & Exit questions & 5 \\
+\bottomrule
+\end{tabularx}
+
+\begin{notebox}[Group work]
+Work in groups of two to four. All of this is done in the room. Nothing is required at home. A file deleted with \lstinline|rm| does not go to the trash.
+\end{notebox}
+
+\section*{Part A. Warm-up}
+10 minutes.
+
+Suppose the current folder is \lstinline|/home/maria/movie-stats/data|. Write the absolute path that each name refers to.
+
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{|l|p{0.6\linewidth}|}
+\hline
+\lstinline|.| & \\ \hline
+\lstinline|..| & \\ \hline
+\lstinline|../stats.py| & \\ \hline
+\lstinline|movies.csv| & \\ \hline
+\lstinline|~| (user maria) & \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+Copy \lstinline|make_data.py| from the instructor into your home folder. Then each person runs these commands. The script writes invented movie data.
+\begin{lstlisting}
+cd
+mkdir movie-stats
+mv make_data.py movie-stats/
+cd movie-stats
+python3 make_data.py
+mv synthetic data
+ls data
+\end{lstlisting}
+What does \lstinline|ls data| print?\par\vspace{4mm}\hrulefill
+
+\section*{Part B. Files and paths}
+10 minutes.
+
+Take turns typing. The others predict the result before Enter is pressed.
+\begin{enumerate}
+  \item Print the absolute path of the current folder.\par\vspace{4mm}\hrulefill
+
+  \item Go into \lstinline|data|, print the path again, and return with a relative path. Write the commands.\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+  \item Copy \lstinline|data/movies.csv| to \lstinline|backup.csv|, rename the copy to \lstinline|old.csv|, then delete \lstinline|old.csv|.\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+  \item Make a folder \lstinline|scratch| and move into it. What does \lstinline|ls ../data| show?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+\end{enumerate}
+Return with \lstinline|cd ..| before the next part.
+
+\section*{Part C. Text search}
+15 minutes.
+
+\begin{enumerate}
+  \item Show the first 3 lines of \lstinline|data/movies.csv|.\par\vspace{4mm}\hrulefill
+
+  \item How many lines do \lstinline|movies.csv| and \lstinline|ratings.csv| have? How many are data rows?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+  \item How many lines contain \lstinline|Comedy|? How many contain \lstinline|comedy|? Which option makes the second search find them?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+  \item On which line number is \lstinline|Movie 07|?\par\vspace{4mm}\hrulefill
+
+  \item Run \lstinline|grep -c -F ",5.0," data/ratings.csv| to count ratings of 5.0. Why the commas?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+  \item Show the first 3 Comedy lines.\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+  \item Count the lines that contain both \lstinline|Drama| and \lstinline|Sci-Fi|.\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+  \item Write the Horror lines into \lstinline|picks.txt|, count them, append the Action lines, and count again. Can one movie appear twice?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+  \item Run \lstinline|echo $PATH| and \lstinline|which python3|. Is the folder holding \lstinline|python3| in the list?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+  \item Use \lstinline|grep --help| or \lstinline|man grep| to find what \lstinline|-v| does.\par\vspace{4mm}\hrulefill
+
+\end{enumerate}
+
+\newpage
+\section*{Part D. Group script}
+20 minutes.
+
+Choose roles and rotate the keyboard after 10 minutes. In a pair, the navigator also tests.
+
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Role and name & Task \\
+\midrule
+Driver \hrulefill & Types, using an editor such as \lstinline|nano count_lines.py| \\
+Navigator \hrulefill & Restates the problem and states the plan before typing starts \\
+Tester \hrulefill & Writes expected counts and runs the comparison \\
+\bottomrule
+\end{tabularx}
+
+\begin{example}{Lines containing a word}
+Input: a text file and a nonempty word
+
+Output: the number of lines containing the word, with letter case respected
+
+This command must work.
+\begin{lstlisting}
+python3 count_lines.py Comedy data/movies.csv
+\end{lstlisting}
+After \lstinline|import sys|, \lstinline|sys.argv[1]| is the first word after the script name and \lstinline|sys.argv[2]| the second.
+\end{example}
+
+Make two test files.
+\begin{lstlisting}
+printf 'the cat sat\ndog\nconcatenate\nCat cat\n' > words.txt
+touch empty.txt
+\end{lstlisting}
+Fill in the expected value first, then run both programs.
+
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{|l|l|p{2.3cm}|p{2.3cm}|p{2.3cm}|}
+\hline
+Word & File & Expected & Script & \lstinline|grep -c -F| \\ \hline
+\lstinline|Comedy| & \lstinline|data/movies.csv| & & & \\ \hline
+\lstinline|Drama| & \lstinline|data/movies.csv| & & & \\ \hline
+\lstinline|cat| & \lstinline|words.txt| & & & \\ \hline
+\lstinline|zebra| & \lstinline|words.txt| & & & \\ \hline
+\lstinline|cat| & \lstinline|empty.txt| & & & \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+Plan in plain words\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+How many times is each line of the file read?\par\vspace{4mm}\hrulefill
+
+\begin{taskbox}{Stretch for fast groups}
+First, make the script ignore letter case. Second, count every occurrence of the word instead of lines, and compare on \lstinline|words.txt| with \lstinline!grep -o cat words.txt | wc -l!.
+\end{taskbox}
+\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+\section*{Part E. Exit questions}
+5 minutes.
+
+Answer alone, then compare.
+\begin{enumerate}
+  \item From \lstinline|movie-stats/data|, which command moves up one folder?\par\vspace{4mm}\hrulefill
+
+  \item What is the difference between \lstinline|>| and \lstinline|>>|?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+  \item How much does the line \lstinline|cat cat| add to \lstinline|grep -c cat|? Explain.\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+
+\end{enumerate}
+\end{document}

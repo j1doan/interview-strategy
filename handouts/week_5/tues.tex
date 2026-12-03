@@ -1,0 +1,160 @@
+% !TeX root = tues.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\setlist{nosep}
+\lstset{basicstyle=\ttfamily\scriptsize,aboveskip=3pt,belowskip=2pt}
+\setlength{\parskip}{3pt}
+\title{Big-O and Hashing}
+\meeting{Week 5, Tuesday}
+\begin{document}
+\maketitle
+
+Group members \hrulefill\ \hrulefill\ \hrulefill\ \hrulefill
+
+\begin{notebox}[Group work]
+Work in pairs or in groups of three or four. All parts are done in class, and the sheet is yours to keep.
+\end{notebox}
+
+\section*{Warm-up}
+\emph{6 minutes.} A program reads the list \texttt{[8, 3, 11, 5, 14, 2, 9, 6]} from the left, one value per look. How many looks does it take to find each value, or to learn that the value is absent?
+
+Value 8 \underline{\hspace{2cm}} \quad Value 6 \underline{\hspace{2cm}} \quad Value 7 \underline{\hspace{2cm}}
+
+The sorted list is \texttt{[2, 3, 5, 6, 8, 9, 11, 14]}. Look at the middle value (the left one of two middles), discard the half that cannot hold the target, and repeat. Number of looks to find 14 \underline{\hspace{2cm}}
+
+\section*{A. Cost classes}
+\emph{9 minutes.} Write the Big-O time of each function for $n$ items beside it. In Q4, \texttt{known} also has $n$ items. Give one sentence of reason for Q3 and Q4.
+\begin{lstlisting}[language=Python,numbers=left]
+# Q1
+def first(items):
+    return items[0]
+
+# Q2
+def total(items):
+    s = 0
+    for x in items:
+        s += x
+    return s
+
+# Q3
+def has_duplicate(items):
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            if items[i] == items[j]:
+                return True
+    return False
+
+# Q4
+def count_known(items, known):    # known is a list
+    return sum(1 for x in items if x in known)
+\end{lstlisting}
+
+\vspace{5mm}\hrulefill
+
+\vspace{5mm}\hrulefill
+
+\vspace{5mm}\hrulefill
+
+
+\newpage
+\section*{B. Two sum}
+\emph{14 minutes.} \begin{example}{Two sum}
+\texttt{two\_sum(nums, target)} returns positions \texttt{(i, j)} with \texttt{i < j} and \texttt{nums[i] + nums[j] == target}, or \texttt{None}.
+\end{example}
+
+First fill the trace for \texttt{nums = [8, 3, 11, 5]} and target 14, using one pass with a dictionary of earlier values.
+
+\begin{tabularx}{\textwidth}{|c|c|c|X|}
+\hline
+position & value & needed value & dictionary before the step \\
+\hline
+0 & 8 & & \\[5mm] \hline
+1 & 3 & & \\[5mm] \hline
+2 & 11 & & \\[5mm] \hline
+3 & 5 & & \\[5mm] \hline
+\end{tabularx}
+
+Returned pair \underline{\hspace{3cm}}
+
+Then write the function in \texttt{practice.py}. Before running it, write the expected result for each call.
+
+\texttt{two\_sum([8, 3, 11, 5], 8)} \underline{\hspace{3cm}} \quad \texttt{two\_sum([3, 3], 6)} \underline{\hspace{3cm}}
+
+\texttt{two\_sum([3, 4], 6)} \underline{\hspace{3cm}} \quad Time \underline{\hspace{2cm}} \quad Extra memory \underline{\hspace{2cm}}
+
+\section*{C. Valid anagram}
+\emph{10 minutes.} \begin{example}{Valid anagram}
+\texttt{is\_anagram(a, b)} returns \texttt{True} if every character occurs equally often in both strings. Case matters. Predict each result, then write the function and check.
+\end{example}
+
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+inputs & predicted & printed \\
+\hline
+\texttt{"listen", "silent"} & & \\[3mm] \hline
+\texttt{"aab", "abb"} & & \\[3mm] \hline
+\texttt{"ab", "abc"} & & \\[3mm] \hline
+\texttt{"Tea", "eat"} & & \\[3mm] \hline
+\texttt{"", ""} & & \\[3mm] \hline
+\end{tabularx}
+
+\newpage
+\section*{D. Group round}
+\emph{11 minutes.} \begin{example}{First unique character}
+\texttt{first\_unique(s)} returns the position of the first character that occurs exactly once, or $-1$.
+\end{example}
+
+\begin{itemize}
+  \item Candidate \hrulefill\ explains the plan aloud, then types.
+  \item Interviewer \hrulefill\ reads the problem and asks for the time cost.
+  \item Tester \hrulefill\ chooses inputs and writes expected results before any run.
+  \item Observer \hrulefill\ notes one step said clearly and one step skipped. In groups of three, the interviewer also observes.
+\end{itemize}
+
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+input & expected & printed \\
+\hline
+\texttt{"level"} & & \\[3mm] \hline
+\texttt{"swiss"} & & \\[3mm] \hline
+\texttt{"aabb"} & & \\[3mm] \hline
+\texttt{""} & & \\[3mm] \hline
+\end{tabularx}
+
+Time cost \underline{\hspace{3cm}}
+
+Observer notes
+
+\vspace{5mm}\hrulefill
+
+
+\section*{Stretch}
+\emph{5 minutes.} Groups still working on part D use this time to finish.
+\begin{taskbox}{Stretch tasks}
+\begin{enumerate}
+  \item Rewrite Q3 from part A so that it runs in expected $O(n)$ time.
+  \item Write \texttt{group\_anagrams(words)}, which returns a list of lists, each holding words that are anagrams of one another, in order of first appearance. Try \texttt{["eat", "tea", "tan", "ate", "nat", "bat"]}.
+\end{enumerate}
+\end{taskbox}
+
+\vspace{5mm}\hrulefill
+
+
+\section*{Exit questions}
+\emph{5 minutes.}
+
+1. Expected cost of \texttt{x in s} for a set, and cost for a list of $n$ items.
+
+\vspace{5mm}\hrulefill
+
+
+2. Reason that two sum looks up the needed value before inserting the current one.
+
+\vspace{5mm}\hrulefill
+
+
+3. Big-O time of one loop over $n$ items followed by a second loop over the same items.
+
+\vspace{5mm}\hrulefill
+
+\end{document}

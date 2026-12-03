@@ -1,0 +1,169 @@
+% !TeX root = thurs.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=0pt}
+\setlength{\parskip}{3pt}
+\title{Docker Images and Containers}
+\meeting{Week 7, Thursday}
+\begin{document}\maketitle
+
+\begin{objectives}
+By the end of the meeting each student can
+\begin{enumerate}[nosep]
+  \item run a container from an official image and tell an image from a container in one sentence each;
+  \item write a short Dockerfile, build an image, and run it with a data folder mounted;
+  \item predict which build steps are repeated after a one-line code change.
+\end{enumerate}
+\end{objectives}
+
+\tableofcontents
+
+\section{Room preparation}
+\begin{itemize}[nosep]
+  \item Slide file \texttt{slides/14\_docker\_containers.pdf}.
+  \item Print the worksheet \texttt{handouts/week\_7/thurs.tex}, one per student.
+  \item Form groups of 3 to 4, or pairs. Each group needs one laptop with Docker Desktop running (installation was started on Tuesday). Windows users work in a WSL2 terminal with Docker Desktop's WSL integration turned on [sorry].
+  \item Distribute \texttt{instructor/data/synthetic/movies.csv} (synthetic, 40 movies) by USB drive or course page.
+  \item Before class, rehearse the whole lab once on the presenting laptop, starting with the commands below.
+\end{itemize}
+\begin{lstlisting}
+docker --version
+docker run hello-world
+docker pull python:3.12-slim
+\end{lstlisting}
+The lab downloads the base image and one small package, so test the room network. Many pulls from one network address can reach the Docker Hub rate limit; signing in with \texttt{docker login} is the remedy in the Docker handbook.
+
+\section{Timing}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+Minutes & Block (length) & Content \\
+\midrule
+0--30 & Slides (30) & Problem, slides 1--2; images, slides 3--5; running, slides 6--9; mounts, slides 10--11; Dockerfile and build, slides 12--15; cache, slides 16--17; registry, questions and groups, slides 18--20 \\
+30--37 & Part 1 (7) & Docker check \\
+37--47 & Part 2 (10) & Container experiments \\
+47--61 & Part 3 (14) & Image build \\
+61--69 & Part 4 (8) & Folder mount \\
+69--85 & Part 5 (16) & Group cache exercise, 10 and 6 minutes \\
+85--90 & Part 6 (5) & Cleanup and exit questions \\
+\bottomrule
+\end{tabularx}
+
+\section{Teaching notes}
+\subsection*{Motivation, slides 1--2}
+ Ask two volunteers to read out \texttt{python3 --version}. Compare the two answers.
+
+\subsection*{Images and containers, slides 3--5}
+ Run \texttt{docker images} and \texttt{docker ps -a} side by side so the two lists are visibly different things. Check that nobody believes deleting a container deletes the image.
+
+\subsection*{Container runs, slides 6--9}
+ Open the interactive shell live and run \texttt{python --version} both inside and outside. Point at the prompt each time, so the room can tell which system receives the typing. With the background example, try \texttt{docker rm web} while the container runs and read the refusal. \texttt{docker stop} may take about ten seconds for a Python process [sorry].
+
+\subsection*{Folder mounts, slides 10--11}
+ The command on slide 11 needs the image built in the exercises, so run it on the presenting laptop from the rehearsal folder, first without \texttt{-v}. Watch for the two sides of the colon being swapped.
+
+\subsection*{Dockerfile and build, slides 12--15}
+ Type the file line by line. Check for the filename \texttt{Dockerfile.txt} and a missing final dot in \texttt{docker build}.
+
+\subsection*{Layer cache, slides 16--17}
+ Change \texttt{count.py}, rebuild, and have the room find the word \texttt{CACHED} in the output.
+
+\subsection*{Registry and questions, slides 18--19}
+ Demonstrate a push only if the presenting laptop is already signed in; never type a password on the projected screen. Take a spoken answer to each question. If a group copies an image to a laptop with a different processor type, the build needs \texttt{--platform linux/amd64}.
+
+\subsection*{Group facilitation}
+In part 1, send groups without a working install to the fallback below within the first few minutes. In part 2, ask for the prediction before the second container is started. In part 3, check the filenames before the first build. In part 5, ask the predictor to speak before the driver presses Enter, and call the switch to the background container after 10 minutes. Offer the stretch only to groups that have finished part 5.
+
+\section{Answer key}
+\subsection*{Part 1, Docker check}
+\texttt{docker --version} prints a version number, \texttt{hello-world} prints a greeting, and the last command prints \texttt{4}.
+
+\subsection*{Part 2, container experiments}
+The shell reports a Python 3.12 release. The first listing shows \texttt{note.txt}. The second container does not show it, because each container starts from the unchanged image and the first container was deleted together with its writable layer.
+
+\subsection*{Part 3, image build}
+The build ends without error and \texttt{docker images} lists \texttt{movie-count} with tag \texttt{v1}. \texttt{FROM} picks the starting image, \texttt{WORKDIR} sets the folder, the first \texttt{COPY} adds the package list, \texttt{RUN} installs it during the build, the second \texttt{COPY} adds the program, and \texttt{CMD} records the default command.
+
+\subsection*{Part 4, folder mount}
+Without a mount the program stops with a traceback whose last line is
+\begin{lstlisting}
+FileNotFoundError: [Errno 2] No such file or directory: 'data/movies.csv'
+\end{lstlisting}
+because \texttt{data/} was never copied into the image. With the mount the output is
+\begin{lstlisting}
+Action 14
+Sci-Fi 13
+Horror 9
+\end{lstlisting}
+
+\subsection*{Part 5, cache and container}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Change & Repeated steps (earlier steps are \texttt{CACHED}) \\
+\midrule
+A & \texttt{COPY count.py} \\
+B & \texttt{COPY requirements.txt}, \texttt{RUN pip install}, \texttt{COPY count.py} \\
+C & \texttt{COPY . .} and \texttt{RUN pip install} \\
+\bottomrule
+\end{tabularx}
+\texttt{CMD} only records a setting. In the background task, \texttt{docker logs nap} prints \texttt{started}. After the stop, \texttt{docker ps} omits \texttt{nap}, while \texttt{docker ps -a} lists it as exited. \texttt{docker rm} removes it.
+
+\subsection*{Optional stretch}
+\begin{lstlisting}[language=Python,numbers=left]
+import csv
+import os
+from collections import Counter
+
+counts = Counter()
+with open("data/movies.csv", newline="") as f:
+    for row in csv.DictReader(f):
+        counts.update(row["genres"].split("|"))
+for genre, n in counts.most_common(int(os.environ.get("TOP", "3"))):
+    print(genre, n)
+\end{lstlisting}
+\begin{lstlisting}
+docker build -t movie-count:v3 .
+docker run --rm -e TOP=5 -v "$(pwd)/data:/app/data" movie-count:v3
+\end{lstlisting}
+The output with \texttt{TOP=5} is
+\begin{lstlisting}
+Action 14
+Sci-Fi 13
+Horror 9
+Drama 9
+Comedy 4
+\end{lstlisting}
+
+\subsection*{Exit questions}
+\begin{enumerate}[nosep]
+  \item An image is a read-only package on disk, and a container is a process started from it.
+  \item The option mounts the laptop folder \texttt{data} at \texttt{/app/data}.
+  \item Editing the program then leaves the package install step cached.
+\end{enumerate}
+
+\section{Common errors}
+\begin{pitfall}\par
+\begin{tabularx}{\linewidth}{p{0.42\linewidth}X}
+\toprule
+Message or symptom & Remedy \\
+\midrule
+\texttt{Cannot connect to the Docker daemon} & Start Docker Desktop and wait until it is running \\
+\texttt{docker: command not found} in WSL2 & Turn on WSL integration, as in room preparation \\
+Build cannot find the Dockerfile & Check that the name has no \texttt{.txt} ending and the terminal is in \texttt{movie-count} \\
+\texttt{COPY} reports a missing file & Check spelling and that the file is in the folder being built \\
+\texttt{toomanyrequests} & Run \texttt{docker login} \\
+Container name already in use & \texttt{docker rm nap} \\
+\texttt{FileNotFoundError} even with \texttt{-v} & Run from \texttt{movie-count} and check \texttt{ls data} \\
+\bottomrule
+\end{tabularx}
+\end{pitfall}
+
+\section{Tooling fallback}
+\begin{notebox}
+\begin{itemize}[nosep]
+  \item A group without a working install joins another group or calls out commands at the presenting laptop.
+  \item A tested browser environment such as GitHub Codespaces may offer Docker [sorry].
+  \item With no Docker in the room, run \texttt{python3 count.py} from \texttt{movie-count} for the same three lines, then do a paper task. Hand out the six Dockerfile lines shuffled; groups order them and mark which steps repeat after editing \texttt{count.py}. The expected order is \texttt{FROM}, \texttt{WORKDIR}, \texttt{COPY requirements.txt}, \texttt{RUN}, \texttt{COPY count.py}, \texttt{CMD}. Repeated work starts at \texttt{COPY count.py}.
+\end{itemize}
+\end{notebox}
+
+\end{document}

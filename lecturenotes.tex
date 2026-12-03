@@ -1,0 +1,77 @@
+% Shared look for instructor guides and worksheets, modelled on a lecture notes layout. Build with XeLaTeX.
+\documentclass[11pt]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{fontspec,amssymb,booktabs,tabularx,enumitem,listings,xcolor,fancyhdr,lastpage,caption}
+\usepackage[compact]{titlesec}
+\usepackage{titletoc}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+
+\definecolor{lnblue}{HTML}{1F5FBF}  \definecolor{lnbluebg}{HTML}{F2F5FC}
+\definecolor{lnyellow}{HTML}{F5D000}\definecolor{lnyellowbg}{HTML}{FEFDE0}\definecolor{lnolive}{HTML}{7A6E3A}
+\definecolor{lnorange}{HTML}{C2410C}\definecolor{lnorangebg}{HTML}{FCF4F0}
+\definecolor{lnred}{HTML}{B30000}   \definecolor{lnredbg}{HTML}{FDF0F0}
+\definecolor{lngray}{HTML}{808080}  \definecolor{lngraybg}{HTML}{F5F5F5}
+\definecolor{lncodebg}{HTML}{F7F8FA}\definecolor{lnkw}{HTML}{D6334C}\definecolor{lnstr}{HTML}{1B3F72}
+\hypersetup{colorlinks,linkcolor=lnblue,urlcolor=lnblue}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Headings and contents
+\titleformat{\section}{\sffamily\bfseries\large\color{lnblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{lnblue}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\sffamily\bfseries\normalsize}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\titlespacing*{\subsubsection}{0pt}{6pt}{1pt}
+\setcounter{tocdepth}{1}
+\titlecontents{section}[1.6em]{\addvspace{1pt}\bfseries\color{lnblue}}{\contentslabel{1.6em}}{\hspace*{-1.6em}}{\hfill\color{black}\contentspage}
+\captionsetup{font=small,labelfont={sf,bf}}
+
+% Code
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true,
+  backgroundcolor=\color{lncodebg},frame=tb,rulecolor=\color{black!20},xleftmargin=1.8em,framexleftmargin=0.4em,
+  numberstyle=\tiny\color{lngray},numbersep=9pt,
+  keywordstyle=\bfseries\color{lnkw},stringstyle=\color{lnstr},commentstyle=\itshape\color{lngray}}
+
+% Boxes
+\tcbset{ln/.style 2 args={enhanced,breakable,sharp corners,boxrule=0pt,frame hidden,borderline west={2.5pt}{0pt}{#1},
+  colback=#2,left=10pt,right=8pt,top=5pt,bottom=5pt,before upper={\setlength{\parskip}{4pt}}},
+  lnhead/.style={fonttitle=\sffamily\bfseries\small,colbacktitle=white,coltitle=#1,attach title to upper={\par}}}
+\newtcolorbox{objectives}[1][Learning objectives]{ln={lnblue}{lnbluebg},fonttitle=\sffamily\bfseries\small,coltitle=lnblue,title={#1},attach title to upper={\par}}
+\newtcolorbox{taskbox}[1]{ln={lngray}{lngraybg},fonttitle=\sffamily\bfseries\small,coltitle=black!70,title={#1},attach title to upper={\par}}
+\newtcolorbox{example}[1]{ln={lnorange}{lnorangebg},fonttitle=\sffamily\bfseries\small,coltitle=lnorange,title={#1},attach title to upper={\par}}
+\newcommand\lnrunin[2]{\textcolor{#1}{\sffamily\bfseries\small #2.}\ }
+\newtcolorbox{keyidea}[1][Key idea]{ln={lnyellow}{lnyellowbg},before upper={\setlength{\parskip}{4pt}\lnrunin{lnolive}{#1}}}
+\newtcolorbox{notebox}[1][Note]{ln={lngray}{lngraybg},before upper={\setlength{\parskip}{4pt}\lnrunin{black!70}{#1}}}
+\newtcolorbox{pitfall}[1][Pitfall]{ln={lnred}{lnredbg},before upper={\setlength{\parskip}{4pt}\lnrunin{lnred}{#1}}}
+
+% Banner, running head and foot
+\newcommand\coursenumber{[Course number]}
+\newcommand\coursename{Internship Interview Preparation}
+\makeatletter
+\newcommand\bannerterm{Winter 2027}
+\newcommand\meeting[1]{\def\@meeting{#1}}
+\meeting{}
+\renewcommand\maketitle{%
+  \begin{tcolorbox}[enhanced,sharp corners,boxrule=0pt,frame hidden,colback=lnblue,coltext=white,
+    left=14pt,right=14pt,top=10pt,bottom=10pt,after skip=14pt,
+    underlay={\begin{tcbclipinterior}\fill[white,opacity=0.07]([xshift=-6mm,yshift=-4mm]interior.south east)circle(20mm);\end{tcbclipinterior}}]
+    \sffamily\small\textbf{\coursenumber} $\cdot$ \coursename\hfill\bannerterm\par\vspace{8pt}
+    {\LARGE\bfseries\raggedright\@title\par}\vspace{6pt}
+    \doctype\hfill\@meeting
+  \end{tcolorbox}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{lngray}\coursenumber{} $\cdot$ \coursename}
+\fancyhead[R]{\sffamily\footnotesize\color{lngray}\@meeting}
+\fancyfoot[L]{\sffamily\footnotesize\color{lngray}\doctype{} $\cdot$ Winter 2027}
+\fancyfoot[R]{\sffamily\footnotesize\color{lngray}Page \thepage\ of \pageref*{LastPage}}
+\renewcommand\headrulewidth{0.4pt}\renewcommand\footrulewidth{0.4pt}
+\renewcommand\headrule{{\color{black!25}\hrule height\headrulewidth width\headwidth}}
+\renewcommand\footrule{{\color{black!25}\hrule height\footrulewidth width\headwidth\vskip4pt}}
+\makeatother
+\AtBeginDocument{\setlength{\headwidth}{\textwidth}}
+\date{}
+\author{}

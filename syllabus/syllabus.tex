@@ -1,0 +1,99 @@
+% !TeX root = syllabus.tex
+% !LW recipe=latexmk (xelatex)
+\input{../lecturenotes}
+\newcommand\doctype{Syllabus}
+\usepackage{longtable,colortbl}
+\renewcommand\coursename{UC San Diego}
+\newcommand\lnth[1]{\textcolor{lnblue}{\sffamily\bfseries\small #1}}
+\title{Data Science and Engineering Internship Interview Preparation}
+\meeting{Winter 2027}
+\renewcommand\bannerterm{}
+\begin{document}
+\maketitle
+
+\begin{objectives}[Course information]
+\renewcommand\arraystretch{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l>{\raggedright\arraybackslash}X@{}}
+Instructor & [Instructor name and contact] \\
+Meetings & Tuesday and Thursday, 3:30 to 5:00 p.m., January 5 to March 11, 2027 \\
+Location & [Location] \\
+Audience & Freshman and sophomore data science and engineering students looking for a first internship \\
+Prerequisite & Python programming \\
+Credit and grading & No credit. Pass or no pass \\
+Homework & None required. Practice happens in class, and you can take worksheets home \\
+\end{tabularx}
+\end{objectives}
+
+\section*{Course description}
+This course gets you ready for first internship interviews. You work with the terminal, Git, testing, SQL, Docker, remote machines and AI coding assistants, solve short beginner algorithm problems and practice talking about your own work. If you have a file ending in \texttt{\_final\_FINALv2}, the early meetings on Git are for you.
+
+\section*{Learning outcomes}
+By the end of the quarter you should be able to
+\begin{itemize}[nosep]
+  \item solve a short coding problem out loud, test it and say how its cost grows;
+  \item save and share work with Git and GitHub;
+  \item write basic tests and SQL queries, and check code that an AI assistant wrote;
+  \item explain what the terminal, Docker and a remote machine are for;
+  \item answer behavioral questions and describe a piece of your technical work.
+\end{itemize}
+
+\section*{Meeting format}
+Each meeting lasts 90 minutes. The first 30 are slides with live demonstrations. In the other 60 you work through a printed worksheet in pairs or small groups.
+
+\newpage
+\section*{Schedule}
+\begin{longtable}{@{}rrl>{\raggedright\arraybackslash}p{6.1cm}>{\raggedright\arraybackslash}p{4cm}@{}}
+\toprule
+\rowcolor{lnbluebg}
+\lnth{No.} & \lnth{Week} & \lnth{Date} & \lnth{Topic} & \lnth{Coding practice} \\
+\midrule
+\endhead
+1 & 1 & Tu Jan 5 & First internship interviews & Most common genre \\
+2 & 1 & Th Jan 7 & Command line, files, paths, search & Count matching lines \\
+3 & 2 & Tu Jan 12 & Python scripts and virtual environments & Remove duplicates \\
+4 & 2 & Th Jan 14 & Tracebacks, debugger, asking for help & Second largest value \\
+5 & 3 & Tu Jan 19 & Git local history & None \\
+6 & 3 & Th Jan 21 & GitHub branches and pull requests & Merge two sorted lists \\
+7 & 4 & Tu Jan 26 & GitHub profile and resume & None \\
+8 & 4 & Th Jan 28 & Testing with pytest & Median with edge cases \\
+9 & 5 & Tu Feb 2 & Big-O, hash maps and sets & Two sum, anagram \\
+10 & 5 & Th Feb 4 & AI coding assistants & Ratings per movie \\
+11 & 6 & Tu Feb 9 & SQL filtering and aggregates & Query practice \\
+12 & 6 & Th Feb 11 & SQL keys and joins & Query practice \\
+13 & 7 & Tu Feb 16 & Two pointers and stacks & Palindrome, parentheses \\
+14 & 7 & Th Feb 18 & Docker images and containers & None \\
+15 & 8 & Tu Feb 23 & Remote machines with SSH and tmux & None \\
+16 & 8 & Th Feb 25 & pandas and notebooks & Group and average \\
+17 & 9 & Tu Mar 2 & Behavioral interviews & None \\
+18 & 9 & Th Mar 4 & Explaining technical work & None \\
+19 & 10 & Tu Mar 9 & Mock coding and SQL interviews & Mixed review \\
+20 & 10 & Th Mar 11 & Mock behavioral and tool interviews & None \\
+\bottomrule
+\end{longtable}
+
+Martin Luther King, Jr. Day (January 18) and Presidents' Day (February 15) are Mondays, so no meeting is lost. Dates follow the UC San Diego academic calendar for 2026 to 2027.
+
+\section*{Passing the course}
+\begin{keyidea}[To pass]
+Attend at least 80\% of meetings, which is 16 of 20. If you need to miss more than four, you must tell the instructor.
+\end{keyidea}
+
+\section*{Equipment}
+Bring a laptop running Windows, macOS or Linux, and its charger. Software gets installed in class, starting with Python and a terminal in week 1.
+
+\section*{AI assistants}
+AI coding assistants become a course topic in week 5. Keep them closed during mock interviews and timed coding practice unless the exercise says otherwise. Your other UC San Diego courses set their own rules on AI use.
+
+\section*{Policies}
+\subsection*{Academic integrity}
+The UC San Diego Policy on Integrity of Scholarship applies.
+
+\subsection*{Accessibility}
+If you need accommodations, contact the Office for Students with Disabilities and share your authorization letter with the instructor early in the quarter.
+
+\subsection*{Illness}
+Stay home when you are ill. The attendance allowance covers those absences.
+
+\section*{After this course}
+A separate spring course is built around a project. AI does much of the project work while you apply these tools, and the focus is your engineering skill.
+\end{document}

@@ -1,0 +1,182 @@
+% !TeX root = thurs.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\title{pandas and Notebooks in Interviews}
+\meeting{Week 8, Thursday}
+\begin{document}\maketitle
+
+Student worksheet \path{D:/course/handouts/week_8/thurs.tex}
+
+Slides \path{D:/course/slides/16_pandas_notebooks.tex}
+
+\begin{objectives}
+By the end of the meeting, a student can
+\begin{enumerate}
+\item compute group means with dictionaries and give the expected running time
+\item reproduce the result with \texttt{groupby} and check row counts across a merge
+\item explain a hidden-state error and expose it with Restart and Run All
+\end{enumerate}
+\end{objectives}
+
+\tableofcontents
+
+\section{Room preparation}
+\begin{itemize}
+\item Post \texttt{ratings.csv} and \texttt{movies.csv} from \texttt{D:/course/instructor/data/synthetic/}. The data are synthetic.
+\item At the start of the meeting, have students create the environment while seating, since installs need the network.
+\begin{lstlisting}
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install pandas ipykernel
+\end{lstlisting}
+\item VS Code needs the Python and Jupyter extensions. On Ubuntu under WSL2, a missing \texttt{venv} module is fixed with \texttt{sudo apt install python3-venv}.
+\item Run the answer key once on the room computer. Shown values were produced with pandas 3.0.5.
+\item Print one worksheet per student.
+\end{itemize}
+
+\section{Timing}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+Minutes & Block & Content\\
+\midrule
+0--3 & Slides 1--2 & Interview notebooks\\
+3--13 & Slides 3--7 & Group averages\\
+13--17 & Slides 8--9 & DataFrame basics\\
+17--21 & Slides 10--11 & Row groups\\
+21--24 & Slides 12--13 & Table joins\\
+24--25 & Slide 14 & Missing values\\
+25--27 & Slides 15--16 & Notebook state\\
+27--29 & Slides 17--18 & Checks and explanation\\
+29--30 & Slides 19--20 & Worksheet preview\\
+\midrule
+30--38 & Part 1 & Warm-up (8)\\
+38--50 & Part 2A & Dictionary averages (12)\\
+50--70 & Part 2B & pandas notebook (20)\\
+70--80 & Part 3 & Group mock interview (10)\\
+80--85 & Part 4 & Stretch (5)\\
+85--90 & Part 5 & Exit questions (5)\\
+\bottomrule
+\end{tabularx}
+
+\section{Teaching and facilitation notes}
+\subsection{Dictionary solution}
+Trace \texttt{get} with a key that is absent, then present. Some students store a running average and lose the counts. Ask them to add one more value and see what information is needed.
+
+\subsection{pandas operations}
+Type the chain one method at a time and show each intermediate object. Expect confusion between a Series and a DataFrame, and between \texttt{len(stats)} and a sum of counts. Show one error from a misspelled column name and read its last line.
+
+\subsection{Notebooks}
+Demonstrate the doubled cell live and point to the execution numbers. Students may read the page from top to bottom and assume that was the run order.
+
+\subsection{Facilitation}
+Move pairs to Part 2B at minute 50 even if Part 2A is unfinished, and give them the function from slide 6. In Part 3, remind interviewers to ask for a predicted row count before the code runs. Collect one group's limit statement aloud.
+
+\newpage
+\section{Answer key}
+\subsection{Part 1}
+\begin{tabular}{lrrr}
+\toprule
+Day & Total & Count & Mean\\
+\midrule
+Mon & 120 & 3 & 40\\
+Tue & 90 & 2 & 45\\
+Wed & 20 & 1 & 20\\
+\bottomrule
+\end{tabular}
+
+The mean of all values is $230/6 \approx 38.33$. The mean of the daily means is $35$. The second gives each day equal weight although the days have different counts.
+
+\subsection{Part 2A}
+\begin{lstlisting}[language=Python,numbers=left]
+def mean_by_key(pairs):
+    totals, counts = {}, {}
+    for key, value in pairs:
+        totals[key] = totals.get(key, 0) + value
+        counts[key] = counts.get(key, 0) + 1
+    return {k: totals[k] / counts[k] for k in totals}
+
+means = mean_by_key(pairs)
+best = max(means, key=means.get)
+print(best, means[best])      # 5 3.3
+\end{lstlisting}
+Expected time is $O(n)$. Each pair needs a fixed number of dictionary operations, and there are at most $n$ keys to divide.
+
+\subsection{Part 2B}
+\begin{lstlisting}[language=Python,numbers=left]
+ratings.shape                                  # (500, 4)
+ratings.dtypes       # userId, movieId, timestamp int64; rating float64
+(ratings["rating"] >= 4).sum()                 # 164
+ratings["rating"].mean()                       # 2.814
+u = ratings.groupby("userId")["rating"].mean()
+u.idxmax(), u.max()                            # user 5, 3.3
+stats = ratings.groupby("movieId")["rating"].agg(["count", "mean"])
+len(stats)                                     # 35
+popular = stats[stats["count"] >= 10]
+len(popular)                                   # 33
+popular.sort_values("mean", ascending=False).head(3)
+joined = movies.merge(stats, on="movieId", how="left")
+len(joined)                                    # 40
+joined.loc[joined["count"].isna(), "movieId"].tolist()
+                                               # [36, 37, 38, 39, 40]
+len(movies.merge(stats, on="movieId"))         # 35
+joined["mean"].mean()                          # about 2.815
+joined["mean"].fillna(0).mean()                # about 2.463
+\end{lstlisting}
+\pagebreak
+Output of the \texttt{head(3)} line
+\begin{lstlisting}
+         count      mean
+movieId
+19          13  3.615385
+28          14  3.392857
+24          16  3.375000
+\end{lstlisting}
+For item 7, report about 2.815 and state that five movies have no ratings. Filling with zero invents low ratings. This value is a mean over movies and differs in meaning from the mean over ratings in item 2.
+
+\subsection{Part 3}
+\begin{lstlisting}[language=Python,numbers=left]
+g = exploded.groupby("genre")["rating"].agg(["count", "mean"])
+g.sort_values("mean", ascending=False)
+\end{lstlisting}
+\begin{lstlisting}
+        count      mean
+genre
+Horror    119  3.042017
+Drama      99  2.848485
+Sci-Fi    171  2.815789
+Action    173  2.736994
+Comedy     57  2.333333
+\end{lstlisting}
+Rows go from 500 to 619. Horror is highest, about 3.04 over 119 ratings. Acceptable limits include invented data, ratings counted in several genres, unequal counts, and no measure of uncertainty. A hand check can verify that a two-genre movie contributes two rows per rating. Good feedback names a specific action, such as stating the expected row count first.
+
+\subsection{Part 4}
+Out of order, the output is 40. After Restart and Run All it is 20, because each cell runs once from an empty kernel. With the first cell deleted, the run stops with \texttt{NameError: name 'x' is not defined}.
+
+\subsection{Part 5 exit questions}
+\begin{enumerate}
+\item Every row of the left table is kept, with missing values where the right table has no match.
+\item The kernel keeps variables from cells run earlier, in a different order, or since deleted.
+\item Any one of the expected number of groups, group counts summing to the row count when no key is missing, or one group verified by hand.
+\end{enumerate}
+
+\section{Common errors}
+\begin{pitfall}
+\begin{itemize}
+\item \texttt{ModuleNotFoundError} for pandas means the kernel is a different environment. Select \texttt{.venv}.
+\item \texttt{FileNotFoundError} means the notebook's working folder lacks the CSV file.
+\item \texttt{KeyError} usually means a misspelled column name. Print \texttt{ratings.columns}.
+\item Filtering needs brackets around each condition when joined with \texttt{\&}.
+\item Naming a file \texttt{pandas.py} or \texttt{csv.py} hides the real module.
+\end{itemize}
+\end{pitfall}
+
+\section{Tooling fallback}
+\begin{notebox}
+\begin{itemize}
+\item pandas cannot be installed. Do Part 2A, then answer items 2 and 4 of Part 2B and Part 3 with \texttt{csv} and dictionaries, while the instructor projects the pandas version.
+\item Notebooks fail in VS Code. Run the same lines in a \texttt{.py} file with \texttt{print}. For Part 4, type the lines into the interactive \texttt{python3} prompt, and restart it to clear state.
+\item No network for downloads. Share the two CSV files by a local drive.
+\end{itemize}
+\end{notebox}
+
+\end{document}

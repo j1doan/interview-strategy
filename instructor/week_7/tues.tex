@@ -1,0 +1,193 @@
+% !TeX root = tues.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=0pt}
+\setlength{\parskip}{3pt}
+\usepackage{multicol}
+\title{Two Pointers and Stacks}
+\meeting{Week 7, Tuesday}
+\begin{document}\maketitle
+
+\begin{objectives}
+By the end of the meeting each student can
+\begin{enumerate}[nosep]
+  \item write a palindrome check that uses two indices and no copy of the string;
+  \item write a bracket matcher that uses a list as a stack;
+  \item state the time and extra memory of both functions and give one reason for each.
+\end{enumerate}
+\end{objectives}
+
+\tableofcontents
+
+\section{Room preparation}
+\begin{itemize}[nosep]
+  \item Slide file \texttt{slides/13\_two\_pointers\_stacks.pdf}.
+  \item Each pair needs one laptop with Python 3 in a terminal and an editor. No packages are needed.
+  \item Print the worksheet \texttt{handouts/week\_7/tues.tex}, one per student. Names go at the top.
+  \item Form groups of 3 to 4, or pairs. One laptop per group is enough.
+  \item The Docker Desktop download page should be reachable on the room network, since Thursday needs Docker.
+\end{itemize}
+The setup commands are at the top of the worksheet.
+
+\section{Timing}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+Minutes & Block (length) & Content \\
+\midrule
+0--30 & Slides (30) & Warm-up question and slide 1; palindrome, slides 2--4; two pointers, slides 5--10; stacks, slides 11--12; brackets, slides 13--18; choice and groups, slides 19--20 \\
+30--38 & Part 1 (8) & Paper warm-up \\
+38--50 & Part 2 (12) & Palindrome check \\
+50--64 & Part 3 (14) & Bracket matching \\
+64--85 & Part 4 (21) & Group interview rounds, three of 7 minutes \\
+85--90 & Part 5 (5) & Exit questions \\
+\bottomrule
+\end{tabularx}
+
+The warm-up question to ask aloud on slide 1 is ``Is \texttt{racecar} the same backwards? How did your eyes check it?''
+
+\section{Teaching notes}
+\subsection*{Palindrome problem, slides 2--4}
+ Type the three-line version live and run it on \texttt{"Never odd or even"} and \texttt{"0P"}. Watch for a missing \texttt{lower()} or a filter that removes spaces only.
+
+\subsection*{Two pointers, slides 5--10}
+ Put five letters on the board and move two fingers inward. For a live demonstration, add \texttt{print(i, j)} as the first line of the loop and run on \texttt{"ab, BA"}. Watch for a nested \texttt{while} that skips characters and runs past the end; one branch per pass avoids this. If asked about the condition \texttt{i < j}, point out that a single middle character needs no partner. On slide 10 only sketch the pair-sum idea, since round 1 asks for it.
+
+\subsection*{Stacks, slides 11--12}
+ Act out push and pop with a pile of books. Type \texttt{[].pop()} live and read the \texttt{IndexError} aloud.
+
+\subsection*{Bracket matching, slides 13--18}
+ Ask for a counting solution first, then let \texttt{([)]} break it. Trace \verb|{[()]}| on the board with the room calling out push or pop. Check for two bugs, popping an empty stack on input \texttt{")"} and returning \texttt{True} on input \texttt{"(("}.
+
+\subsection*{Pattern choice, slides 19--20}
+Show the roles for part 4 on slide 20 and hand out the worksheet. Allow about two minutes of the slide block for forming groups.
+
+\subsection*{Group facilitation}
+During the setup, check that one member of each group without Docker Desktop has started the download (Windows users on top of the WSL2 setup from week one). Unfinished installs continue during part 1 on Thursday.
+
+In parts 1 to 3, walk the room and ask each group what the indices or the stack hold at this moment. Move a group on when its time ends, using the answer key for a short hint. In part 4, announce each rotation at 7 minutes and check that the tester writes expected results before the run. Offer the stretch only to groups with all three rounds done.
+
+\newpage
+\section{Answer key}
+\subsection*{Part 1, paper warm-up}
+\texttt{"Taco cat"} compares t with t, a with a, c with c, leaving o, and is a palindrome. \texttt{"ab, BA!"} compares a with A and b with B and is a palindrome. \texttt{"abca"} compares a with a, then b with c, and is no palindrome.
+
+For \verb|{[()]}(| the stack reads \verb|{|, \verb|{[|, \verb|{[(|, \verb|{[|, \verb|{|, empty, \verb|(|. The string is invalid because one opener is left over.
+
+\subsection*{Parts 2 to 4, code}
+\begin{multicols}{2}
+\subsection*{Part 2}
+\begin{lstlisting}[language=Python,numbers=left]
+def is_palindrome(s):
+    i, j = 0, len(s) - 1
+    while i < j:
+        if not s[i].isalnum():
+            i += 1
+        elif not s[j].isalnum():
+            j -= 1
+        elif s[i].lower() != s[j].lower():
+            return False
+        else:
+            i, j = i + 1, j - 1
+    return True
+\end{lstlisting}
+The four lines print \texttt{True}, \texttt{False}, \texttt{True}, \texttt{False}. Time $O(n)$, extra memory $O(1)$.
+
+\subsection*{Part 3}
+\begin{lstlisting}[language=Python,numbers=left]
+def is_valid(s):
+    opener = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for c in s:
+        if c not in opener:
+            stack.append(c)
+        elif not stack or stack.pop() != opener[c]:
+            return False
+    return not stack
+\end{lstlisting}
+The four lines print \texttt{True}, \texttt{False}, \texttt{False}, \texttt{False}. Time $O(n)$, extra memory $O(n)$. The input \texttt{")"} exposes a pop from an empty stack. The input \texttt{"(("} exposes a missing final empty-stack test.
+
+\subsection*{Round 1}
+\begin{lstlisting}[language=Python,numbers=left]
+def pair_with_sum(nums, target):
+    i, j = 0, len(nums) - 1
+    while i < j:
+        total = nums[i] + nums[j]
+        if total == target:
+            return (i, j)
+        if total < target:
+            i += 1
+        else:
+            j -= 1
+    return None
+\end{lstlisting}
+The three lines print \texttt{(0, 4)}, \texttt{None}, \texttt{(0, 1)}. A move is safe because, if the sum is too small, \texttt{nums[i]} is too small even with the largest remaining partner, so position \texttt{i} can be dropped. The other case mirrors it. Time $O(n)$, extra memory $O(1)$.
+
+\subsection*{Round 2}
+\begin{lstlisting}[language=Python,numbers=left]
+def remove_pairs(s):
+    stack = []
+    for c in s:
+        if stack and stack[-1] == c:
+            stack.pop()
+        else:
+            stack.append(c)
+    return "".join(stack)
+\end{lstlisting}
+The two lines print \texttt{ca} and \texttt{a}. Time $O(n)$, extra memory $O(n)$.
+
+\subsection*{Round 3}
+\begin{lstlisting}[language=Python,numbers=left]
+def reverse_letters(s):
+    t = list(s)
+    i, j = 0, len(t) - 1
+    while i < j:
+        if not t[i].isalpha():
+            i += 1
+        elif not t[j].isalpha():
+            j -= 1
+        else:
+            t[i], t[j] = t[j], t[i]
+            i, j = i + 1, j - 1
+    return "".join(t)
+\end{lstlisting}
+The two lines print \texttt{E-dC-ba} and \texttt{12!}. Time $O(n)$, extra memory $O(n)$ for the list.
+
+\subsection*{Stretch}
+\begin{lstlisting}[language=Python,numbers=left]
+def first_error(s):
+    pair = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for k, c in enumerate(s):
+        if c not in pair:
+            stack.append((c, k))
+        elif not stack or stack.pop()[0] != pair[c]:
+            return k
+    return stack[0][1] if stack else -1
+\end{lstlisting}
+On \texttt{"()"}, \texttt{"(]"}, \texttt{"())"}, \texttt{"(()"} the results are \texttt{-1}, \texttt{1}, \texttt{2}, \texttt{0}.
+
+\end{multicols}
+\subsection*{Exit questions}
+\begin{enumerate}[nosep]
+  \item The two-index check stores two integers, while the reversed copy grows with the string.
+  \item In \texttt{([)]} the counts match and the pairs cross.
+  \item The stack holds the openers not yet closed, newest on top.
+\end{enumerate}
+
+\section{Common errors}
+\begin{pitfall}
+\begin{itemize}[nosep]
+  \item A loop that never ends points to an index left unmoved after a successful comparison.
+  \item \texttt{IndexError: pop from empty list} means the empty-stack test is missing or comes after \texttt{pop}.
+  \item If \texttt{"(("} returns \texttt{True}, the function ends with \texttt{return True} instead of \texttt{return not stack}.
+  \item If the pair sum returns one position twice, the loop uses \texttt{i <= j}.
+  \item If nothing is printed, check that the file was saved and that the right file was run.
+\end{itemize}
+\end{pitfall}
+
+\section{Tooling fallback}
+\begin{notebox}
+A group needs only one working laptop. If none is available, trace on paper. Students write a table of \texttt{i}, \texttt{j}, and the action for \texttt{"ab, BA"}, and the stack after each character of \verb|([{}])|. The first table has rows (0, 5) match, (1, 4) match, (2, 3) skip left, then (3, 3) stop. The stack reads \verb|(|, then \verb|([|, \verb|([{|, \verb|([|, \verb|(|, and finally empty.
+\end{notebox}
+
+\end{document}

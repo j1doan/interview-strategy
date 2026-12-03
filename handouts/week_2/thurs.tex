@@ -1,0 +1,165 @@
+% !TeX root = thurs.tex
+% !LW recipe=latexmk (xelatex)
+\input{../preamble}
+\title{Debugging}
+\meeting{Week 2, Thursday}
+\begin{document}
+\maketitle
+Group members \hrulefill
+
+\begin{notebox}[Group work]
+All work is done in class, in pairs or groups of 3 or 4. Switch the typist at each part.
+\end{notebox}
+
+\section*{Warm-up, 5 minutes}
+A program printed this report. File paths are shortened.
+\begin{lstlisting}
+Traceback (most recent call last):
+  File "mean.py", line 5, in <module>
+    report([])
+  File "mean.py", line 4, in report
+    print(mean(ratings))
+  File "mean.py", line 2, in mean
+    return sum(values) / len(values)
+ZeroDivisionError: division by zero
+\end{lstlisting}
+Error type \hrulefill
+
+Line that failed \hrulefill
+
+Line that supplied the bad value \hrulefill
+
+Order of the calls \hrulefill
+
+\section*{Part A. Three tracebacks}
+Time is 10 minutes. Before running each file, predict the error type. After running it, write the error type, the line that failed and the cause. Then fix it.
+
+\par\noindent\begin{minipage}{\linewidth}
+\texttt{t1.py}
+\begin{lstlisting}[language=Python,numbers=left]
+ratings = ["4.0", "3.5", "5.0"]
+print(sum(ratings) / len(ratings))
+\end{lstlisting}
+\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+\end{minipage}
+\par\noindent\begin{minipage}{\linewidth}
+\texttt{t2.py}
+\begin{lstlisting}[language=Python,numbers=left]
+counts = {}
+for genre in ["Drama", "Comedy", "Drama"]:
+    counts[genre] += 1
+print(counts)
+\end{lstlisting}
+\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+\end{minipage}
+\par\noindent\begin{minipage}{\linewidth}
+\texttt{t3.py}
+\begin{lstlisting}[language=Python,numbers=left]
+def last(items):
+    return items[len(items)]
+print(last([10, 20, 30]))
+\end{lstlisting}
+\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+\end{minipage}
+
+\section*{Part B. Debugger}
+Time is 15 minutes. 
+\begin{example}{Second largest value}
+\texttt{second\_largest} should return the largest value that is smaller than the maximum. The input has at least two distinct numbers.
+\end{example}
+ The file \texttt{second.py} contains one bug.
+\begin{lstlisting}[language=Python,numbers=left]
+def second_largest(nums):
+    first = second = float("-inf")
+    for x in nums:
+        if x > first:
+            first = x
+        elif first > x > second:
+            second = x
+    return second
+print(second_largest([3, 1, 4]))
+\end{lstlisting}
+Expected output \hrulefill
+
+Set a breakpoint on line 4 and start debugging. At each pause, record the values. After the third pause, step over twice and record again.
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabularx}{0.9\linewidth}{|l|X|X|X|}
+\hline
+Pause & \texttt{x} & \texttt{first} & \texttt{second}\\ \hline
+1 & & & \\ \hline
+2 & & & \\ \hline
+3 & & & \\ \hline
+after two steps & & & \\ \hline
+\end{tabularx}
+\end{center}
+State the wrong value and write the fix.\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+Test the fixed function on \texttt{[1, 2]}, \texttt{[2, 1]}, \texttt{[5, 5, 3]} and \texttt{[-4, -9, -4]}.\par\vspace{14pt}\hrule\par\vspace{4pt}
+
+\newpage
+\section*{Part C. Minimal example}
+Time is 10 minutes. Run \texttt{report.py}. Cut it down to the shortest program that raises the same error with the same message. Then fix the original.
+\begin{lstlisting}[language=Python,numbers=left]
+import csv
+import io
+DATA = """userId,movieId,rating
+1,5,4.0
+1,6,1.0
+2,5,3.0
+"""
+def load(text):
+    return list(csv.DictReader(io.StringIO(text)))
+def ratings_for(rows, movie):
+    return [float(r["Rating"]) for r in rows if r["movieId"] == movie]
+def main():
+    rows = load(DATA)
+    values = ratings_for(rows, "5")
+    print(sum(values) / len(values))
+main()
+\end{lstlisting}
+Your minimal example\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+
+\newpage
+\section*{Group exercise}
+Time is 15 minutes, in groups of 3 or 4. 
+\begin{example}{Mean rating per movie}
+The file \texttt{average.py} should return the mean rating of each movie. Its output is wrong, and no error appears.
+\end{example}
+\begin{lstlisting}[language=Python,numbers=left]
+def average_by_movie(rows):
+    totals = {}
+    counts = {}
+    for movie, rating in rows:
+        totals[movie] = totals.get(movie, 0) + rating
+        counts[movie] = counts.get(movie, 1) + 1
+    return {m: totals[m] / counts[m] for m in totals}
+print(average_by_movie([("A", 4.0), ("B", 3.0), ("A", 2.0)]))
+\end{lstlisting}
+\begin{itemize}
+  \item The driver runs the debugger.
+  \item The predictor works out the correct result by hand and states expected values.
+  \item The writer drafts a help request with the goal, a minimal example and command, the expected and actual results, and what was tried.
+  \item The checker reads the draft as an outside helper and lists missing facts. In a group of 3, the predictor also checks.
+\end{itemize}
+Spend 4 minutes on the prediction and the draft before fixing anything.
+
+Expected result \hrulefill
+
+Actual result \hrulefill
+
+Help request\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+Trade requests with another group and reply with one question or one suggestion. Then find the bug with a breakpoint on line 7 and write the fix.\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+
+\newpage
+\section*{Optional stretch}
+\begin{taskbox}{Short input lists}
+Change the fixed \texttt{second\_largest} so that it returns \texttt{None} when the list has fewer than two distinct values. Write three assert lines that check this.
+\end{taskbox}\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+
+\section*{Exit questions, 5 minutes}
+\begin{enumerate}
+  \item Which line of a traceback do you read first?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+  \item What is the difference between Step Over and Step Into?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+  \item Name the parts of a useful help request.\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+\end{enumerate}
+\end{document}

@@ -1,0 +1,32 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.pdf
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+
+# Source templates, everything below
+templates/
+
+# Agent notes
+AGENTS.md
+PLAN.md
+
+# Scratch, Python caches
+slides/tmp/
+__pycache__/
+.pytest_cache/
+
+# Attendance exports hold student names and emails; synthetic CSVs are regenerated
+*.csv
+# Term-specific attendance QR code
+slides/qr.png

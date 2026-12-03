@@ -1,0 +1,292 @@
+% !TeX root = 12_sql_joins.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{SQL Keys and Joins}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{Two Tables}
+\centering
+\begin{tikzpicture}
+\node (m) {\begin{tabular}{cl}\hline movieId & title\\\hline 10 & Alpha\\ 20 & Bravo\\ 30 & Cedar\\ 40 & Delta\\\hline\end{tabular}};
+\node[right=12mm of m] (r) {\begin{tabular}{ccc}\hline userId & movieId & rating\\\hline 1 & 10 & 4.0\\ 1 & 20 & 2.5\\ 2 & 10 & 5.0\\ 3 & 20 & 3.5\\ 3 & 30 & 3.0\\\hline\end{tabular}};
+\node[above=1mm of m] {\texttt{movies}};
+\node[above=1mm of r] {\texttt{ratings}};
+\end{tikzpicture}
+\note{These two tables are used on these slides; the worksheet has its own larger tables. Ask for the title behind the rating of 5.0. Answering takes both tables, and a join does the same lookup. Delta has no ratings.}
+\end{frame}
+
+\begin{frame}{Two Tables}
+\begin{itemize}
+  \item One table for each kind of thing
+  \item Each title is stored once
+  \item Ratings refer to movies by number
+  \item A join brings the columns together
+\end{itemize}
+\note{Compare with copying the title into every rating row. Fixing a misspelled title would then mean editing many rows, and some copies could be missed.}
+\end{frame}
+
+\begin{frame}{Primary Keys}
+\centering
+\begin{tikzpicture}
+\node[hot] (k) {\texttt{movieId = 10}};
+\node[box,right=24mm of k] (row) {one row\\\texttt{(10, Alpha)}};
+\draw[arr] (k)--node[above]{identifies} (row);
+\end{tikzpicture}
+
+\bigskip
+Primary key: columns whose value is unique in every row
+\note{A key value picks out at most one row. Two movies can share a title, so a title can fail as a key.}
+\end{frame}
+
+\begin{frame}[fragile]{Primary Keys}
+\begin{lstlisting}[language=SQL]
+CREATE TABLE movies (
+  movieId INTEGER PRIMARY KEY,
+  title TEXT);
+INSERT INTO movies VALUES (10, 'Alpha');
+INSERT INTO movies VALUES (10, 'Echo');
+\end{lstlisting}
+
+\bigskip
+The last line fails with \texttt{UNIQUE constraint failed}
+\note{The database enforces the key. In Python the failure appears as sqlite3.IntegrityError, and the traceback skills from week two apply.}
+\end{frame}
+
+\begin{frame}[fragile]{Primary Keys}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {\texttt{userId}\\1};
+\node[box,right=2mm of a] (b) {\texttt{movieId}\\10};
+\node[box,right=2mm of b] (c) {\texttt{rating}\\4.0};
+\node[hot,below=12mm of b,xshift=-9mm] (k) {composite key};
+\draw[arr] (k)--(a); \draw[arr] (k)--(b);
+\end{tikzpicture}
+
+\bigskip
+\begin{lstlisting}[language=SQL]
+PRIMARY KEY (userId, movieId)
+\end{lstlisting}
+\note{Neither column alone is unique in ratings, since user 1 appears twice and movie 10 appears twice. The pair is unique, so one user holds at most one rating per movie. This is called a composite key.}
+\end{frame}
+
+\begin{frame}{Foreign Keys}
+\centering
+\begin{tikzpicture}
+\node[box] (r) {\texttt{ratings.movieId}\\foreign key};
+\node[hot,right=30mm of r] (m) {\texttt{movies.movieId}\\primary key};
+\draw[arr] (r)--node[above]{refers to} (m);
+\end{tikzpicture}
+
+\bigskip
+Foreign key: column holding key values of another table
+\note{Many rating rows can point at the same movie row. A movie row can also have no rating pointing at it.}
+\end{frame}
+
+\begin{frame}[fragile]{Foreign Keys}
+\begin{lstlisting}[language=SQL]
+PRAGMA foreign_keys = ON;
+CREATE TABLE ratings (
+  userId INTEGER,
+  movieId INTEGER REFERENCES movies(movieId),
+  rating REAL);
+INSERT INTO ratings VALUES (1, 99, 4.0);
+\end{lstlisting}
+
+\bigskip
+Fails with \texttt{FOREIGN KEY constraint failed}
+\note{No movie 99 exists. SQLite checks foreign keys only after the PRAGMA line switches the check on. This slide assumes the movies table from before.}
+\end{frame}
+
+\begin{frame}[fragile]{Inner Join}
+\begin{lstlisting}[language=SQL]
+SELECT m.title, r.userId, r.rating
+FROM movies AS m
+INNER JOIN ratings AS r
+  ON r.movieId = m.movieId;
+\end{lstlisting}
+\note{The letters m and r are short names given by AS. The ON condition says which pairs of rows belong together. The word JOIN alone means INNER JOIN.}
+\end{frame}
+
+\begin{frame}{Inner Join}
+\centering
+\begin{tikzpicture}[scale=0.92,every node/.append style={transform shape}]
+\node[box] (a) at (0,3.6) {10 Alpha};
+\node[box] (b) at (0,2.4) {20 Bravo};
+\node[box] (c) at (0,1.2) {30 Cedar};
+\node[hot] (d) at (0,0) {40 Delta};
+\node[box] (u) at (7,4) {10, 4.0};
+\node[box] (v) at (7,3) {10, 5.0};
+\node[box] (w) at (7,2) {20, 2.5};
+\node[box] (x) at (7,1) {20, 3.5};
+\node[box] (y) at (7,0) {30, 3.0};
+\foreach \p/\q in {a/u,a/v,b/w,b/x,c/y} \draw[arr] (\q.west)--(\p.east);
+\end{tikzpicture}
+\note{Each line is one matching pair and becomes one output row, five in total. Delta has no partner and is absent from an inner join.}
+\end{frame}
+
+\begin{frame}{Left Join}
+\begin{algorithm}[H]
+\caption{Left Join}
+\KwIn{tables $A$, $B$ and a condition $c$}
+\KwOut{left join of $A$ with $B$}
+\ForEach{row $a$ of $A$}{
+  \ForEach{row $b$ of $B$ with $c(a,b)$ true}{
+    output $a$ joined with $b$\;
+  }
+  \If{no $b$ matched $a$}{
+    output $a$ joined with \texttt{NULL}s\;
+  }
+}
+\end{algorithm}
+\note{This is a model of the result, and a database may find matches by a faster method. Dropping the last if block gives the inner join. Trace Delta through both versions.}
+\end{frame}
+
+\begin{frame}[fragile]{Left Join}
+\begin{lstlisting}[language=SQL]
+SELECT m.title, r.userId, r.rating
+FROM movies AS m
+LEFT JOIN ratings AS r
+  ON r.movieId = m.movieId;
+\end{lstlisting}
+
+\bigskip
+One extra row, \texttt{(Delta, NULL, NULL)}
+\note{The left table is the one written before LEFT JOIN. All of its rows survive. The result has six rows, the five inner join rows plus Delta.}
+\end{frame}
+
+\begin{frame}{Left Join}
+\begin{block}{Claim}
+A left join of $A$ with $B$ has at least as many rows as $A$.
+\end{block}
+\begin{proof}
+Each row $a$ of $A$ with a match appears in some output row. An unmatched $a$ appears once, padded. These rows differ for different $a$, hence the bound.
+\end{proof}
+\note{The count refers to the join before any WHERE clause. It can be much larger than A when one row has many matches.}
+\end{frame}
+
+\begin{frame}[fragile]{Unmatched Rows}
+\begin{lstlisting}[language=SQL]
+SELECT m.title
+FROM movies AS m
+LEFT JOIN ratings AS r
+  ON r.movieId = m.movieId
+WHERE r.movieId IS NULL;
+\end{lstlisting}
+
+\bigskip
+Returns \texttt{Delta}
+\note{This pattern lists items with no partner, such as movies nobody rated. Testing the joining column is safe, because a real match can never have NULL there.}
+\end{frame}
+
+\begin{frame}{Unmatched Rows}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {left join\\6 rows};
+\node[box,right=20mm of a] (b) {\texttt{IS NULL}\\test};
+\node[hot,right=20mm of b] (c) {Delta\\1 row};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+\note{First keep everything on the left, then discard every row that found a partner. What remains had none.}
+\end{frame}
+
+\begin{frame}[fragile]{Join Conditions}
+\begin{lstlisting}[language=SQL]
+FROM movies AS m
+LEFT JOIN ratings AS r
+  ON r.movieId = m.movieId
+WHERE r.rating >= 4
+\end{lstlisting}
+
+\bigskip
+\begin{lstlisting}[language=SQL]
+FROM movies AS m
+LEFT JOIN ratings AS r
+  ON r.movieId = m.movieId
+  AND r.rating >= 4
+\end{lstlisting}
+\note{Both fragments follow SELECT m.title, r.rating. The top version returns two rows, both Alpha. The bottom version returns five rows. Alpha appears twice, then Bravo, Cedar and Delta appear with NULL.}
+\end{frame}
+
+\begin{frame}{Join Conditions}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {\texttt{ON}\\decides matches};
+\node[box,right=16mm of a] (b) {pad\\unmatched};
+\node[hot,right=16mm of b] (c) {\texttt{WHERE}\\filters result};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+
+\bigskip
+A later \texttt{WHERE} can remove padded rows.
+\note{NULL >= 4 is not true, so the WHERE version throws away the padded rows and behaves like an inner join. Put conditions on the right table in ON when every left row must stay.}
+\end{frame}
+
+\begin{frame}[fragile]{Joined Aggregates}
+\begin{lstlisting}[language=SQL]
+SELECT m.title, COUNT(*), COUNT(r.userId)
+FROM movies AS m
+LEFT JOIN ratings AS r
+  ON r.movieId = m.movieId
+GROUP BY m.movieId, m.title;
+\end{lstlisting}
+
+\bigskip
+Delta gives \texttt{(Delta, 1, 0)}
+\note{COUNT(*) counts the padded row, so it reports one rating for a movie with none. Counting a column from the right table gives zero. Grouping by the key keeps two movies with equal titles apart.}
+\end{frame}
+
+\begin{frame}{Joined Aggregates}
+\centering
+\begin{tikzpicture}
+\node (t) {\begin{tabular}{lccc}\hline title & rows & ratings & mean\\\hline Alpha & 2 & 2 & 4.5\\ Bravo & 2 & 2 & 3.0\\ Cedar & 1 & 1 & 3.0\\ Delta & 1 & 0 & NULL\\\hline\end{tabular}};
+\end{tikzpicture}
+
+\bigskip
+\begin{itemize}
+  \item \texttt{COUNT(*)} gives the rows column
+  \item \texttt{COUNT(r.userId)} gives the ratings column
+  \item \texttt{AVG(r.rating)} gives the mean column
+\end{itemize}
+\note{Read the Delta line aloud. The three aggregates treat the padded row differently.}
+\end{frame}
+
+\begin{frame}{Join Row Counts}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {\texttt{movies}\\4 rows};
+\node[box,right=6mm of a] (b) {\texttt{ratings}\\5 rows};
+\node[hot,right=22mm of b] (c) {every pair\\20 rows};
+\draw[arr] (b)--node[above]{no \texttt{ON}} (c);
+\end{tikzpicture}
+
+\bigskip
+\begin{itemize}
+  \item One movie row repeats for each of its ratings
+  \item A weak condition multiplies rows
+\end{itemize}
+\note{SELECT COUNT(*) FROM movies CROSS JOIN ratings returns 20, while the inner join on movieId returns 5. A row count far above the larger table is a reason to check the ON condition.}
+\end{frame}
+
+\begin{frame}{Pair Practice}
+\begin{exampleblock}{Ratings per user}
+Input: the \texttt{movies} and \texttt{ratings} tables
+
+Output: each \texttt{userId} with the titles that user rated 3.5 or higher, sorted by user then title
+\end{exampleblock}
+\note{One solution is SELECT r.userId, m.title FROM ratings AS r INNER JOIN movies AS m ON r.movieId = m.movieId WHERE r.rating >= 3.5 ORDER BY r.userId, m.title. The result is (1, Alpha), (2, Alpha), (3, Bravo). Allow about three minutes, then start the worksheet.}
+\end{frame}
+
+%>>> ATTENDANCE-QR-CLOSING (final slide QR section; agents append here)
+\begin{frame}[standout]
+\attendanceblock{IF YOU MISSED ATTENDANCE EARLIER, HERE IS THE QR CODE}{40mm}
+\end{frame}
+%<<< ATTENDANCE-QR-CLOSING
+\end{document}
