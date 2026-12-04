@@ -1,125 +1,169 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\setlist{nosep}
-\title{Mock Behavioral and Tool Questions}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{Mock Interviews on Tools}
 \meeting{Week 10, Thursday}
 \begin{document}
 \maketitle
 
 \begin{objectives}
 By the end of the meeting each student can
-\begin{enumerate}
-\item answer a behavioral question with a true story and two follow-ups;
-\item say what a course tool does and give a command or example;
-\item state a gap in knowledge and name a way to check.
+\begin{enumerate}[nosep]
+\item explain a course tool in under a minute with a command or file;
+\item answer a follow-up with a true detail, or state the limit of what is known;
+\item write one dated next step.
 \end{enumerate}
 \end{objectives}
 
 \tableofcontents
 
-\section{Room Preparation}
-\begin{itemize}
-\item Slides \texttt{D:/course/slides/20\_mock\_behavioral\_tools.pdf}.
-\item Worksheet \texttt{D:/course/handouts/week\_10/thurs.pdf}, one copy per student.
-\item No installs are needed. A laptop with a terminal is optional for checking a command.
-\item A visible timer. Seat groups of 3 far enough apart to talk.
-\item Check attendance records against the 16 of 20 requirement.
+\section{Room preparation}
+\begin{itemize}[nosep]
+\item Project the deck \texttt{slides/20\_mock\_tools.pdf}.
+\item Print the worksheet \texttt{handouts/week\_10/thurs.pdf}, one per student.
+\item In a demonstration copy of \texttt{movie-stats}, rehearse \texttt{cd}, \texttt{source .venv/bin/activate}, \texttt{git log --oneline} and \texttt{python -m pytest}.
+\item The rounds are spoken. Docker, a remote machine and a database are not run.
+\item Bring a visible timer.
 \end{itemize}
-
 \section{Timing}
-\begin{tabularx}{\linewidth}{rlX}
+\begin{tabularx}{\linewidth}{llX}
 \toprule
-Minutes & Block & Content\\
+Minutes & Length & Content \\
 \midrule
-30 & Slides & Plan 1--2, behavioral 3--4, story answers 5--7, tool questions 8--9, answer shape 10--11, samples 12--14, unknowns 15--16, feedback 17, after the course 18--20\\
-7 & Part A & Story warm-up\\
-13 & Part B & Answer drafts, 7 and 6\\
-21 & Part C & Three behavioral rounds of 7\\
-14 & Part D & Three tool rounds of 4 and the next-step card of 2\\
-5 & Part E & Exit questions\\
+0--9 & 9 & Slides 1--4. Example story, analogy, answer shape \\
+9--21 & 12 & Slides 5--10. Docker answer, tool cards \\
+21--31 & 10 & Slide 11. Part 1, guided practice \\
+31--34 & 3 & Slide 12. Part 2, checkpoint \\
+34--39 & 5 & Slides 13--14. Unknown tools, follow-ups \\
+39--51 & 12 & Slide 15. Part 3, round 1 \\
+51--63 & 12 & Slide 16. Part 4, round 2 \\
+63--66 & 3 & Slide 17. Part 5, checkpoint \\
+66--78 & 12 & Slide 18. Part 6, round 3 \\
+78--87 & 9 & Slide 19. Part 7, next-step card and exit questions \\
+87--90 & 3 & Slide 20. Closing \\
+\bottomrule
+\end{tabularx}
+The lengths sum to 90 minutes.
+
+\section{Story and analogy}
+\subsection*{Example story}
+A candidate asked about Docker first answers with a list of Docker words. On a second attempt the candidate explains it with the recipe and meal, names the Dockerfile in a class project and stops for a question. Use the story on slides 1, 4 and 20.
+
+\subsection*{Analogy}
+A mock interview is a dress rehearsal.
+
+For Docker, the comparison is the following. An image is a recipe, a container is the cooked meal.
+
+\section{Teaching notes}
+\begin{itemize}[nosep]
+\item Model one answer to ``What is a commit?'' in three parts and stop visibly.
+\item Remind students to claim only work they did. A student with an unfinished part can describe where it stopped.
+\item Rotate turns at minutes 43 and 47, 55 and 59, and 70 and 74.
+\item Comments from observers concern the answer.
+\end{itemize}
+
+\section{Answer key}
+\subsection*{Part 1}
+\begin{enumerate}[nosep]
+\item The commits are listed newest first, and pytest ends with a summary of passed tests. A project with the eight required tests reports 8 passed. The reference folder reports 9, since it also holds \texttt{test\_sql.py}.
+\item Cards vary. Each has a purpose sentence, a real command or file, and a true experience or none.
+\end{enumerate}
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item A short identifier followed by the message of the newest commit.
+\item A line reporting passed tests and no failures. The count depends on the student's project.
+\end{enumerate}
+\subsection*{Observer notes}
+Entries depend on the turn. Each should point to words that were said.
+\subsection*{Round 1 questions}
+\begin{tabularx}{\linewidth}{p{3.9cm}X}
+\toprule
+Question & A good answer includes \\
 \midrule
-90 & Total & \\
+A terminal & It accepts typed commands and prints results as text. Example \texttt{pwd} or \texttt{ls}. \\[1mm]
+A commit & A recorded snapshot of the project with a message, made with \texttt{git add .} and \texttt{git commit -m}. \\[1mm]
+Kubernetes, Spark, Tableau & A statement that the tool is unfamiliar, or a true account of use, then the closest known tool and a next check. \\[1mm]
+Git and GitHub & Git records commits on the computer. GitHub is a website holding a copy, updated by \texttt{git push}. \\[1mm]
+pytest & Finds and runs tests and reports failures. Command \texttt{python -m pytest}. \\[1mm]
+Empty table test & It checks the limit case, where \texttt{mean\_rating} raises \texttt{ValueError}. \\[1mm]
+Edit to GitHub & Save, \texttt{git add .}, \texttt{git commit -m} with a message, \texttt{git push}. \\[1mm]
 \bottomrule
 \end{tabularx}
 
-The optional stretch has no time of its own.
-
-\newpage
-\section{Teaching Notes}
-\subsection*{Behavioral Slides, slides 3--7}
-Answer one question yourself with a true, small event and let the room ask follow-ups. Students without internships may think they have no material; point at class, job and family examples.
-
-\subsection*{Tool Slides, slides 8--14}
-Take two answers to the same question and compare what each lets a listener check. Students may recite a command without saying what it is for.
-
-\subsection*{Unknowns and Closing, slides 15--20}
-Ask a volunteer about a tool outside the course and let them follow slide 16. On the spring project course, add only details the department has published.
-
-\subsection*{Facilitation}
-Call each rotation. Sit in on as many groups as time allows. Redirect feedback about personality to the answer itself. A student may pass on any question and pick another. Allow invented practice stories in the room, and remind students that a real interview needs true ones.
-
-\newpage
-\section{Answer Key}
-\subsection*{Part A and B1}
-Answers are personal. Accept an event with an action the student took and an outcome that can be described. An invented sample for B1 follows.
-\begin{itemize}
-\item Situation. A class script reported a wrong average.
-\item Task. Find the cause before the lab ended.
-\item Action. Built a three-row input, compared the hand result with the output, found that the loop skipped the last row, fixed the range, added a test.
-\item Result. The test and the hand result agreed.
-\end{itemize}
-
-\subsection*{B2}
-\begin{tabularx}{\linewidth}{p{2.6cm}XX}
+\subsection*{Round 2 questions}
+\begin{tabularx}{\linewidth}{p{3.9cm}X}
 \toprule
-Topic & What it does & Command or example\\
+Question & A good answer includes \\
 \midrule
-Commit & Saves a snapshot of staged changes with a message & \texttt{git add stats.py}, then \texttt{git commit -m "fix mean"}\\
-Search & Prints matching lines from files in a folder & \texttt{grep -rn word folder}\\
-Virtual environment & Keeps the packages of one project separate from others & \texttt{python3 -m venv .venv}\\
-Image and container & An image packages a program and its dependencies; a container is a run of an image & \texttt{docker build -t stats .}, then \texttt{docker run stats}\\
+Docker & The program that builds images and runs images. Command \texttt{docker build} or \texttt{docker run}. \\[1mm]
+SSH & Opens a terminal on a remote machine over an encrypted connection. Command \texttt{ssh}. \\[1mm]
+Image and container & An image is the packaged file, the recipe. A container is one running copy, the cooked meal. \\[1mm]
+tmux & The session keeps running on the remote machine after the laptop disconnects. \\[1mm]
+Data outside the image & The Dockerfile copies only \texttt{requirements.txt} and \texttt{stats.py}. The folder is mounted with \texttt{-v} when the container starts. \\[1mm]
+Remote file to laptop & \texttt{scp}, run from the laptop. \\[1mm]
 \bottomrule
 \end{tabularx}
 
-\subsection*{Part C and Observer Table}
-Stories differ. A strong answer addresses the chosen question, spends most time on actions, states a result and gives detail under follow-ups. For question 4, accept a mistake with a repair or a changed habit. Table entries and the keep and change lines are personal; a usable change names one action, such as giving the result before the first follow-up.
+\subsection*{Round 3 questions}
+\begin{tabularx}{\linewidth}{p{3.9cm}X}
+\toprule
+Question & A good answer includes \\
+\midrule
+Virtual environment & Keeps the packages of one project separate from other projects. \\[1mm]
+GROUP BY & Collects rows with the same value into groups so that each group can be counted or averaged. \\[1mm]
+Join & Combines rows of two tables by matching keys. Titles are in \texttt{movies} and ratings in \texttt{ratings}, matched on the movie ID. \\[1mm]
+AI-written code & Run tests written beforehand with \texttt{python -m pytest} and read \texttt{git diff}. \\[1mm]
+Same packages & Create and activate an environment, then \texttt{pip install -r requirements.txt}. \\[1mm]
+Undo before commit & \texttt{git restore} with the file name, which discards the edit that was not staged. \\[1mm]
+\bottomrule
+\end{tabularx}
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item Any of the three follow-ups, or a related one.
+\end{enumerate}
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item Any sentence that stated a purpose, command or true experience.
+\end{enumerate}
+\subsection*{Part 5}
+\begin{enumerate}[nosep]
+\item One sentence of purpose.
+\item A command or file that exists.
+\item A real moment, or the word none.
+\end{enumerate}
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item A claim tied to something the student did.
+\end{enumerate}
+\subsection*{Part 7}
+\begin{enumerate}[nosep]
+\item One skill, such as explaining joins.
+\item An action that fits in about an hour.
+\item A specific date.
+\item A named person or role, such as a classmate.
+\item An image is a packaged file with the program and what it needs. A container is one running copy of the image.
+\item That the tool is unfamiliar, the closest tool known and a next check.
+\item The pause lets the listener choose the follow-up.
+\end{enumerate}
+\subsection*{Stretch item}
+Answers vary. One example asks what must happen after \texttt{stats.py} changes before a container shows the change. The image must be built again.
 
-\subsection*{Part D}
-\begin{itemize}
-\item Card 1. \texttt{tmux} keeps a terminal session running on a remote machine after the connection drops, which suits a long job. \texttt{LEFT JOIN} keeps all rows of the left table and fills unmatched right columns with \texttt{NULL}.
-\item Card 2. \texttt{pytest} finds and runs test functions and reports failures; an empty list is one edge case. A merge conflict arises when Git cannot combine changes, often to the same lines. Edit the file, remove the markers, run the tests, \texttt{git add}, \texttt{git commit}.
-\item Card 3. Read the code, run it on small inputs with known results, add edge cases. It stays unused when the interview or class rules forbid it. For the password, change or revoke it first and tell the owner of the account or repository. Deleting the file in a new commit leaves the password in history.
-\item Card 4. \texttt{PATH} lists the folders the shell searches for programs; it matters when a command is reported as missing or the wrong version runs. \texttt{scp} copies files over SSH. The side written as \texttt{user@host:path} is remote.
-\end{itemize}
-
-\subsection*{Feedback Notes and Next-step Card}
-Entries are personal. A usable card has a small action and a date.
-
-\subsection*{Stretch}
-S1 sample. ``I have not used Kubernetes. I have run a Docker container. I would read the official introduction and try one small example.'' Each sentence must be true for the speaker.
-
-S2. The kept sentences should name the problem, the main action and the result.
-
-\subsection*{Exit Questions}
-E1. The action.
-
-E2. Say it is unfamiliar, name the closest known thing and propose a way to check.
-
-E3. Personal; accept any change tied to a specific moment.
-
-\subsection*{Common Errors}
+\section{Common errors}
 \begin{pitfall}
-\begin{itemize}
-\item The answer uses ``we'' throughout and the speaker's action stays unclear.
-\item The setting takes most of the time and the result is missing.
-\item A commit is described as an upload; \texttt{git push} is the separate step that sends commits to a remote repository.
-\item A tool answer claims experience the speaker cannot describe.
+\begin{itemize}[nosep]
+\item For \texttt{No module named pytest}, run \texttt{source .venv/bin/activate} inside \texttt{movie-stats}.
+\item For \texttt{fatal: not a git repository}, check the folder with \texttt{pwd}.
+\item A viewer that stays open after \texttt{git log} closes with \texttt{q}.
+\item Spoken slips include swapping Git with GitHub, and build with run.
+\item An answer longer than a minute usually starts with history. Ask for the purpose sentence first.
+\item The claim that tmux keeps the laptop connected is wrong. The session continues on the remote machine.
 \end{itemize}
 \end{pitfall}
 
-\subsection*{Tooling Fallback}
+\subsection*{Tooling fallback}
 \begin{notebox}
-The session works without computers. If printing fails, show the question lists on the projector and have students write on blank paper. If a group has two members, merge the interviewer and observer roles.
+A student without a working project reads a partner's output in Part 1 and answers from the steps the student completed.
 \end{notebox}
 \end{document}

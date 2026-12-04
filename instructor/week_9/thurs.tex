@@ -1,152 +1,132 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\setlist{nosep}
-\lstset{basicstyle=\ttfamily\footnotesize}
-\title{Explaining Technical Work}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{Behavioral and Technical Explanation}
 \meeting{Week 9, Thursday}
 \begin{document}
-\setlength{\parskip}{3pt}
 \maketitle
 
 \begin{objectives}
 By the end of the meeting each student can
-\begin{enumerate}
-\item describe a program in one sentence, then in thirty seconds;
-\item give a debugging account that names the symptom, a guess, a check and the cause;
-\item narrate a short function aloud and say where their knowledge of a topic ends.
+\begin{enumerate}[nosep]
+\item tell a true event in situation, task, action, result (STAR) order;
+\item explain \texttt{movie-stats} in one sentence and in thirty seconds;
+\item narrate \texttt{mean\_rating} and say where personal knowledge stops.
 \end{enumerate}
 \end{objectives}
 
 \tableofcontents
 
 \section{Room preparation}
-\begin{itemize}
-\item Slides \texttt{18\_explaining\_technical\_work.pdf}.
-\item Worksheet \texttt{D:/course/handouts/week\_9/thurs.pdf}, one printed copy per student.
-\item Python 3 on laptops. The script uses only the standard library (\texttt{sqlite3}).
-\item Save the worksheet Part B script as \texttt{report.py} and post it where students can copy it, or let pairs type it. Check it with \texttt{python3 report.py} (or \texttt{python}, depending on the machine).
-\item A visible timer.
+\begin{itemize}[nosep]
+\item Project the deck \texttt{slides/18\_behavioral\_explaining.pdf}.
+\item Print the worksheet \texttt{handouts/week\_9/thurs.pdf}, one per student.
+\item Open the reference \texttt{stats.py} and \texttt{top\_movies.py} in a large font.
+\item Arrange chairs for groups of three and keep a visible timer.
+\item No installs or data files are needed.
 \end{itemize}
 
 \section{Timing}
-\begin{tabularx}{\linewidth}{rlX}
+\begin{tabularx}{\linewidth}{llX}
 \toprule
-Minutes & Block & Content\\
+Minutes & Length & Content \\
 \midrule
-30 & Slides & Opening 1--2, audience 3--4, layers 5--7, overview and decisions 8--11, debugging 12--13, jargon 14--15, unknowns 16--17, narration 18--19, round setup 20\\
-5 & Part A & Warm-up sentence and restatement\\
-12 & Part B & Bug investigation\\
-10 & Part C & Wording and tracing\\
-10 & Part D & Layered explanation notes\\
-18 & Part E & Three interview rounds of 6\\
-5 & Exit & Exit questions\\
-\midrule
-90 & Total &\\
+0--11 & 11 & Slides 1--5. Example story, questions, STAR, analogy, time target \\
+11--18 & 7 & Slides 6--8. Debugger hunt as an example, action statements \\
+18--24 & 6 & Slide 9. Part 1, STAR parts \\
+24--34 & 10 & Slide 10. Part 2, story draft \\
+34--37 & 3 & Slide 11. Part 3, checkpoint \\
+37--49 & 12 & Slides 12--16. Layers, code narration, unknown answers \\
+49--61 & 12 & Slide 17. Part 4, technical explanation \\
+61--64 & 3 & Slide 18. Part 5, checkpoint \\
+64--87 & 23 & Slide 19. Part 6, interview rounds \\
+87--90 & 3 & Slide 20. Recap and preview of Week 10 \\
 \bottomrule
 \end{tabularx}
 
-The optional stretch has no time of its own.
+\section{Story and analogy}
+\subsection*{Example story}
+A student answers \textit{tell me about a bug} with the Week 2 debugger hunt. The top movie list in \texttt{top\_movies.py} was wrong, a breakpoint showed the smallest counts first, and one changed argument fixed the sort. Use the story on slide 1 and return to it on slides 6, 7 and 20.
+
+\subsection*{Analogy}
+STAR is a short story with a beginning, middle and end.
+
+Situation and task form the beginning, the actions form the middle, and the result is the end.
 
 \section{Teaching notes}
-\subsection*{Audience, slides 3--4}
-Explain the same script to an imagined recruiter and then to an imagined engineer. Students may hear ``simpler'' as ``less accurate''; point out that both versions stay true and differ in what they select.
-
-\subsection*{Layers, slides 5--7}
-Time yourself on the one-sentence version. Then let the room choose which part to expand, and follow the algorithm on slide 7. Watch for openings made of library names; ask what the program is for.
-
-\subsection*{Overview and decisions, slides 8--11}
-Draw the data flow by hand while talking. For the join decision, compare a full catalogue listing with a ``top rated'' page. Some students may conclude that LEFT JOIN is always better.
-
-\subsection*{Debugging, slides 12--13}
-Slide 13 walks through a header-row bug as a model account. Part B holds a different bug, so avoid hinting at joins while pairs investigate.
-
-\subsection*{Jargon, slides 14--15}
-SQL terms may be shaky. Draw two tiny tables and point at the movie ID column in both.
-
-\subsection*{Unknowns, slides 16--17}
-Ask a harder question, such as how a hash map handles collisions, and have a volunteer practice the four steps. Acknowledge a stated boundary.
-
-\subsection*{Narration, slides 18--19}
-Narrate the function once in symbols (``totals bracket movie'') and once by purpose. Then trace the list on the board in two columns, totals and counts.
-
-\subsection*{Group exercise}
-Require each interviewer to restate the explanation in one sentence. Call each rotation at 6 minutes. In a group of 4, give the fourth member a turn during stretch time.
+\begin{itemize}[nosep]
+\item Stories must be true. A student whose hunt went differently tells that version. Nobody has to share a private story.
+\item The bug is on the \texttt{sort\_values} line, line 9 of the reference \texttt{top\_movies.py} and line 8 of the student copy.
+\item Redirect invented percentages toward something observed.
+\item The remarks on listener types, second tries and forgotten pauses are unverified [sorry].
+\end{itemize}
 
 \section{Answer key}
-\subsection*{Part A}
-Answers are personal. A sample is ``A Python script that reports the average rating of each movie.'' A matching restatement is ``It tells you how well each movie was rated on average.''
-
-\subsection*{Part B}
-The script as given prints
-\begin{lstlisting}
-('Movie A', 2, 4.5)
-('Movie B', 1, 3.0)
-\end{lstlisting}
-\texttt{JOIN} keeps only movies with a matching rating, and Movie C has none. Replace \texttt{JOIN ratings r} with \texttt{LEFT JOIN ratings r}. The fixed script prints
-\begin{lstlisting}
-('Movie A', 2, 4.5)
-('Movie B', 1, 3.0)
-('Movie C', 0, None)
-\end{lstlisting}
-As a check, \texttt{SELECT COUNT(*) FROM movies} gives 3, while \texttt{SELECT COUNT(DISTINCT movieId) FROM ratings} gives 2. A model account is ``I expected three titles and saw two. I first guessed Movie C was never inserted, but the movies table had three rows. The ratings covered only two movies, so the join was dropping the third. A left join kept it, with count 0 and no average.''
-
-\subsection*{Part C}
-\begin{enumerate}
-\item ``I matched movies to ratings by movie ID, kept movies with no ratings, and showed their average as empty.''
-\item ``I loaded the file once into a lookup table, so each row can be found by its unique ID.''
-\end{enumerate}
-The three results are \texttt{\{'C': 2.5, 'D': 1.0\}}, \texttt{\{\}} and \texttt{\{'E': 0.0\}}. A sample narration is ``The goal is an average per movie. I keep a running total and a count for each one in two dictionaries, go through the pairs once, and divide at the end.''
-
-\subsection*{Part D}
-Answers vary. A sample for the Part B script follows.
-\begin{itemize}
-\item As one sentence, ``A Python script that reports the number of ratings and the average rating of each movie.''
-\item In thirty seconds, ``It loads two tables into SQLite, joins them on movie ID, and prints a count and an average per title.''
-\item The decision made is to keep unrated movies with a left join.
-\item The rejected option is an inner join.
-\item The reason is that every title is listed; the cost is that unrated movies have an empty average.
-\end{itemize}
-
-\subsection*{Part E}
-\begin{itemize}
-\item A database index is an extra structure that speeds up finding rows, at the cost of storage and extra work on writes [sorry].
-\item In a hash collision, two different keys land in the same slot, and the table needs a rule for keeping both [sorry].
-\item A Docker image is a packaged filesystem and settings from which containers are started [sorry].
-\end{itemize}
-A partial answer with a stated boundary is acceptable. The restatement and feedback lines have no fixed answer.
-
-\subsection*{Optional stretch}
-\begin{enumerate}
-\item Movie C shows \texttt{('Movie C', 1, None)}, because \texttt{COUNT(*)} counts the joined row with empty rating values.
-\item The query below returns \texttt{[('Movie C',)]}.
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.title FROM movies m
-LEFT JOIN ratings r ON r.movieId = m.movieId
-WHERE r.movieId IS NULL
-\end{lstlisting}
-\item The report is unchanged. The left join starts from the movies table, and no movie there has ID 4.
+\subsection*{Part 1}
+\begin{enumerate}[nosep]
+\item In order R, S, A, T, A.
+\item Example, \textit{I read the traceback, added a check for empty input, and the script finished.} The event must be true for the student.
+\item Example, \textit{I wrote a test for a table with zero rows, and it passed.}
 \end{enumerate}
 
-\subsection*{Exit questions}
-\begin{enumerate}
-\item A one-sentence version of what it is for, then more detail on request.
-\item The inner join dropped the movie with no matching rating.
-\item Say what you know, mark the boundary, reason from there, and say how you would check.
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item A course exercise supplied \texttt{top\_movies.py} with a planted bug.
+\item Find why the list of most rated movies was wrong.
+\item Set a breakpoint after the sort, inspected \texttt{ordered}, changed \texttt{ascending=True} to \texttt{ascending=False}.
+\item The largest counts came first, and \texttt{NOTES.md} records the line.
+\item \textit{How was the fix checked?} Run on a tiny table whose correct order is known.
 \end{enumerate}
+Other true stories are equally correct.
+
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item Example, the top list is now correct.
+\end{enumerate}
+
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item \texttt{movie-stats} reports statistics on movie ratings.
+\item Python and pandas read a ratings file, the program prints row count, columns and mean, and pytest checks the functions. Add Docker, DSMLP or SQLite only if done.
+\item A restatement with the same purpose.
+\item The goal is the mean of the rating column. Three ratings give 4.0. Zero rows raise \texttt{ValueError} with the message \texttt{no ratings}.
+\item Example, a database index. The student states a belief that it speeds lookups, says no index was built, and names the SQLite documentation as the check.
+\end{enumerate}
+
+\subsection*{Part 5}
+\begin{enumerate}[nosep]
+\item Any stated difference, or none.
+\end{enumerate}
+
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item Yes or no, from the round observed.
+\item A verb such as set, compared or changed.
+\item Yes when something is stated as different afterward.
+\item Yes when the first sentence says what the program does.
+\item One specific strength.
+\item One specific change.
+\item A revised line that addresses item 6.
+\end{enumerate}
+
+\subsection*{Stretch item}
+Example, \textit{I am a first-year data science student. I built a program that reports statistics on movie ratings. I want to practice that kind of work on a team.}
 
 \section{Common errors}
 \begin{pitfall}
-\begin{itemize}
-\item Adding \texttt{WHERE r.rating > 0} to the fixed query removes Movie C again.
-\item For an account that jumps from symptom to fix, ask ``How did you know?''
-\item In Part C, predicting an error for the empty list. The function returns an empty dictionary.
-\item Explanations that open with library names. Ask what the program is for.
+\begin{itemize}[nosep]
+\item Task and action get swapped. The task is the goal, and the actions are the steps.
+\item For a long setup, ask for two sentences.
+\item For a story told only as \textit{we}, ask which part was the student's.
+\item For a missing ending, ask what was different afterward.
+\item For a list of tool names, ask what the program does.
 \end{itemize}
 \end{pitfall}
 
-\section{Fallbacks}
+\subsection*{Fallback}
 \begin{notebox}
-If Python fails on a laptop, pair with a working one, or project the script and its first output and reason from the \texttt{INSERT} lines. Without a projector, draw the two tables on the board. Without printed worksheets, project the PDF and let students write on blank paper. With very small attendance, run Part E in pairs with the interviewer writing the feedback.
+Without a projector, draw the four STAR boxes on the board. In very small groups, drop the observer role. A student who prefers not to speak in a group works with the instructor.
 \end{notebox}
 \end{document}

@@ -1,17 +1,19 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{Command Line Basics}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{Search and Statistics}
 \meeting{Week 1, Thursday}
 \begin{document}
 \maketitle
 
 \begin{objectives}
-By the end of the meeting, each student can
+By the end of the meeting each student can
 \begin{enumerate}[nosep]
-  \item move between folders and create, copy, rename and delete files from a terminal;
-  \item answer a question about a text file with \lstinline|grep|, a pipe and redirection;
-  \item run a Python script that takes a file name on the command line and counts matching lines.
+\item read and search files with \texttt{cat}, \texttt{head} and \texttt{grep};
+\item look up a command with \texttt{--help} or \texttt{man} and a Python function with \texttt{help()};
+\item write \texttt{stats.py} and run it with the data file path as a command-line argument.
 \end{enumerate}
 \end{objectives}
 
@@ -19,151 +21,119 @@ By the end of the meeting, each student can
 
 \section{Room preparation}
 \begin{itemize}[nosep]
-  \item Use WSL2 on Windows and a terminal on macOS or Linux. Python runs as \lstinline|python3|.
-  \item Share \lstinline|instructor/data/make_data.py| through the course page or a USB drive. It writes invented data into a \lstinline|synthetic| folder beside itself.
-  \item In WSL2, copy a Windows download with a command such as this one, replacing \lstinline|NAME| [sorry].\\ \lstinline|cp /mnt/c/Users/NAME/Downloads/make_data.py ~|
-  \item On the projected machine, make a folder \lstinline|demo| holding a copy of \lstinline|movies.csv| and two files.
-\begin{lstlisting}
-printf 'the cat sat\ndog\nconcatenate\nCat cat\n' > words.txt
-echo hello > notes.txt
-\end{lstlisting}
-  \item Print one worksheet per student from \lstinline|handouts/week_1/thurs.tex|. Bring Tuesday's list of unfinished installs.
+\item Project the deck \texttt{slides/02\_search\_stats\_script.pdf}.
+\item Print the worksheet \texttt{handouts/week\_1/thurs.pdf}, one per student.
+\item Keep a working demonstration folder \texttt{movie-stats} with the two data files.
+\item Copy \texttt{instructor/movie-stats/stats\_week1.py} to the demonstration folder as \texttt{stats.py}.
+\item Create the two-line \texttt{args.py} from slide 13 for the demonstration.
+\item Bring the offline copy of the dataset for students who missed Tuesday.
+\item Rehearse \texttt{grep --help}, \texttt{head --help} and \texttt{man} on macOS and WSL2 [sorry].
 \end{itemize}
 
 \section{Timing}
 \begin{tabularx}{\linewidth}{llX}
 \toprule
-Minutes & Block & Content \\
+Minutes & Length & Content \\
 \midrule
-0--7 & Slides 1--5 & Terminal, shell, files, paths \\
-7--19 & Slides 6--13 & File commands, text search, pipes, redirection \\
-19--23 & Slides 14--16 & Search path, program documentation \\
-23--30 & Slides 17--20 & Line counting \\
-30--40 & Part A (10) & Warm-up on terminal and data \\
-40--50 & Part B (10) & Files and paths \\
-50--65 & Part C (15) & Text search and pipes \\
-65--85 & Part D (20) & Group script with roles, keyboard swap at 75, stretch \\
-85--90 & Part E (5) & Exit questions \\
+0--10 & 10 & Slide 1. Part 1, ungraded warm-up \\
+10--21 & 11 & Slides 2--6. Analogy, example story, \texttt{cat}, \texttt{head}, \texttt{grep} \\
+21--26 & 5 & Slide 7. Part 2, reading and searching \\
+26--28 & 2 & Slide 8. Part 3, checkpoint \\
+28--33 & 5 & Slides 9--10. \texttt{--help}, \texttt{man}, \texttt{help()}, documentation website \\
+33--40 & 7 & Slide 11. Part 4, documentation \\
+40--51 & 11 & Slides 12--16. \texttt{sys.argv}, \texttt{csv}, three printed lines \\
+51--68 & 17 & Slide 17. Part 5, program \\
+68--71 & 3 & Slide 18. Part 6, checkpoint \\
+71--87 & 16 & Slide 19. Part 7, errors and explanation \\
+87--90 & 3 & Slide 20. Recap \\
 \bottomrule
 \end{tabularx}
 
-The slides take 30 minutes and the exercises 60.
+\section{Story and analogy}
+\subsection*{Example story}
+A student wants the average of about 100,000 ratings. Scrolling and adding by hand is out of the question. After writing a short Python program once, the student gets the answer with one typed line, \texttt{python3 stats.py data/ratings.csv}. Use the story on slide 3 and return to it on slide 20.
+
+\subsection*{Analogy}
+A terminal is texting the computer.
+
+A typed line corresponds to a sent message and the printed output to the reply. Unlike a friend, the shell does not guess the meaning of a misspelled message.
 
 \section{Teaching notes}
-\subsection*{Terminal and shell}
-Show the prompt and say that a leading \lstinline|$| in tutorials is not typed. Watch for students typing it.
-
-\subsection*{Files and paths}
-Run \lstinline|pwd| and open the same folder in the graphical file browser so both views are visible. A possible confusion is that a leading \lstinline|/| turns \lstinline|data/movies.csv| into a different location.
-
-\subsection*{File commands}
-In \lstinline|demo|, type the sequence on slide 7 and run \lstinline|ls| after each line. Delete only files created for the demonstration. Silence after a command usually means success, so say this aloud.
-
-\subsection*{Text search}
-Run \lstinline|grep cat words.txt|, then try \lstinline|-w|, \lstinline|-i| and \lstinline|-c| one at a time and ask for a prediction first. The plain search counts 3 lines, \lstinline|-w| 2, \lstinline|-i| 3.
-
-\subsection*{Pipes and redirection}
-Build a pipeline one stage at a time. Redirect twice with a single \lstinline|>| to show that the first result disappears. Contrast \lstinline|>| (to a file) with \lstinline!|! (to a program).
-
-\subsection*{Search path}
-Run \lstinline|echo $PATH| and \lstinline|which python3|. Mistype a command to produce \lstinline|command not found|. Do not edit \lstinline|PATH| in this meeting.
-
-\subsection*{Program documentation}
-In a manual page, search with \lstinline|/| followed by a word and quit with \lstinline|q| [sorry]. Show how to leave \lstinline|man| and the Python prompt.
-
-\subsection*{Line counting}
-Show the difference between counting lines and counting occurrences with the line \lstinline|Cat cat|. Run the script and \lstinline|grep -c| side by side.
-
-\section{Facilitation notes}
-\subsection*{Parts A and B}
-Check \lstinline|python3 --version| as groups start, and pair anyone still blocked with a working laptop. Ask for a predicted result before each command.
-
-\subsection*{Part C}
-A group that falls behind can skip questions 4 and 10 and return later. Ask one group to show how a pipeline was built one stage at a time.
-
-\subsection*{Part D}
-Hold typing until the navigator has stated the plan. Announce the keyboard swap at minute 75. Offer the stretch once all five table rows agree.
+\begin{itemize}[nosep]
+\item The student workflow is \texttt{cat}, \texttt{head}, \texttt{grep} and \texttt{python3 stats.py data/ratings.csv}, with \texttt{--help} and \texttt{man} for looking up.
+\item Pipes, redirection and \texttt{PATH} are outside this meeting.
+\item The \texttt{args.py} file is an instructor demonstration.
+\item Ask students to type the program instead of pasting it.
+\item Anyone without three correct output lines at minute 71 finishes Part 5 before Part 7.
+\end{itemize}
 
 \section{Answer key}
-\subsection*{Part A}
-In table order the paths are \lstinline|/home/maria/movie-stats/data|, \lstinline|/home/maria/movie-stats|, \lstinline|/home/maria/movie-stats/stats.py|, \lstinline|/home/maria/movie-stats/data/movies.csv| and \lstinline|/home/maria|. The script prints \lstinline|ok|, and \lstinline|ls data| lists \lstinline|movies.csv| and \lstinline|ratings.csv|.
-
-\subsection*{Part B}
-Both printed paths end as shown in the comments. In question 4, \lstinline|ls ../data| lists the two CSV files.
-\begin{lstlisting}
-pwd                      # ends in /movie-stats
-cd data
-pwd                      # ends in /movie-stats/data
-cd ..
-cp data/movies.csv backup.csv
-mv backup.csv old.csv
-rm old.csv
-mkdir scratch
-cd scratch
-ls ../data               # movies.csv  ratings.csv
-cd ..
-\end{lstlisting}
-
-\newpage
-\subsection*{Part C}
-The spacing of \lstinline|wc| output can differ between systems [sorry]. Indented lines are output.
-\begin{lstlisting}
-head -n 3 data/movies.csv
-    movieId,title,genres
-    1,Movie 01 (2010),Sci-Fi
-    2,Movie 02 (2009),Horror
-wc -l data/movies.csv data/ratings.csv   # 41, 501; data rows 40, 500
-grep -c Comedy data/movies.csv           # 4
-grep -c comedy data/movies.csv           # 0
-grep -c -i comedy data/movies.csv        # 4
-grep -n "Movie 07" data/movies.csv       # 8:7,Movie 07 (2000),Drama|Sci-Fi
-grep -c -F ",5.0," data/ratings.csv      # 57
-grep Comedy data/movies.csv | head -n 3
-    10,Movie 10 (2014),Comedy|Horror
-    12,Movie 12 (1987),Comedy
-    22,Movie 22 (2012),Comedy|Action
-grep Drama data/movies.csv | grep -c Sci-Fi     # 2
-grep Horror data/movies.csv > picks.txt
-wc -l picks.txt                          # 9 picks.txt
-grep Action data/movies.csv >> picks.txt
-wc -l picks.txt                          # 23 picks.txt
-\end{lstlisting}
-The commas restrict the match to a whole middle field. One line contains both Horror and Action, so it appears twice in \lstinline|picks.txt|. The output of \lstinline|PATH| and \lstinline|which| varies by laptop; the folder part of the \lstinline|which| result appears in \lstinline|PATH|. The option \lstinline|-v| keeps the lines that do not match.
-
-\subsection*{Part D}
-\begin{lstlisting}[language=Python,numbers=left]
-import sys
-
-def count_lines(path, word):
-    count = 0
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            if word in line:
-                count += 1
-    return count
-
-if __name__ == "__main__":
-    print(count_lines(sys.argv[2], sys.argv[1]))
-\end{lstlisting}
-In table order, expected value, script and \lstinline|grep| all give 4, 9, 3, 0 and 0. A sample plan is to start a counter at zero, add one for each line containing the word, and print the counter. Each line is read once. A script without the \lstinline|__name__| test is also acceptable today.
-
-\subsection*{Stretch}
-To ignore case, change the test to \lstinline|word.lower() in line.lower()|; the word \lstinline|cat| in \lstinline|words.txt| still gives 3. To count occurrences, start from zero and use \lstinline|count += line.count(word)|. Without the case change, the result on \lstinline|words.txt| is 3, matching \lstinline!grep -o cat words.txt | wc -l!.
-
-\subsection*{Part E}
+\subsection*{Part 1}
 \begin{enumerate}[nosep]
-  \item \lstinline|cd ..|
-  \item The first replaces the file contents and the second appends.
-  \item One, since \lstinline|grep -c| counts matching lines.
+\item The absolute path of the current folder.
+\item Relative \texttt{movie-stats/data/ratings.csv}. The absolute path is\newline \texttt{/home/maria/movie-stats/data/ratings.csv}.
+\item \texttt{cp note.txt backup/}
 \end{enumerate}
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item No written answer. The two typed lines are printed.
+\item \texttt{userId,movieId,rating,timestamp}
+\item \texttt{movieId,title,genres}
+\item The number of lines in \texttt{movies.csv} that contain \texttt{Comedy}.
+\item Only the header line, \texttt{userId,movieId,rating,timestamp}.
+\end{enumerate}
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item Four.
+\end{enumerate}
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item \texttt{-i}
+\item \texttt{-n}
+\item The number of decimal digits kept.
+\item Any item on the page, such as \texttt{csv.DictReader}.
+\end{enumerate}
+\subsection*{Part 5}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item \texttt{rows: 100836}, then \texttt{columns: userId, movieId, rating, timestamp}, then \texttt{mean rating:} followed by a number with at most two decimal places.
+\item \texttt{data/ratings.csv}
+\item Every value read by \texttt{csv.DictReader} is a string, and the sum needs numbers.
+\end{enumerate}
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item \texttt{columns: userId, movieId, rating, timestamp}
+\end{enumerate}
+\subsection*{Part 7}
+\begin{enumerate}[nosep]
+\item \texttt{rows: 9742} and \texttt{columns: movieId, title, genres} are printed. The last error line is \texttt{KeyError: 'rating'}, since the movie file has no rating column.
+\item \texttt{IndexError: list index out of range}. No path was typed, so \texttt{sys.argv[1]} does not exist.
+\item \texttt{FileNotFoundError}, with the misspelled path \texttt{data/rating.csv} in the line.
+\item The folder \texttt{data} holds no \texttt{stats.py}. \texttt{python3} reports that it cannot open the file.
+\item It turns each line after the header into a dictionary whose keys are the column names.
+\end{enumerate}
+\subsection*{Stretch items}
+One solution is below.
+\begin{lstlisting}[language=Python]
+print("largest rating:", max(float(row["rating"]) for row in rows))
+\end{lstlisting}
+
 
 \section{Common errors}
 \begin{pitfall}
-\lstinline|No such file or directory| or \lstinline|FileNotFoundError| can mean a wrong current folder (check with \lstinline|pwd|). \lstinline|IndexError| on \lstinline|sys.argv| means a missing argument. Other errors are arguments in the wrong order and using \lstinline|line.count(word)| in the core task, which counts occurrences. A pattern ending in \lstinline|$| (end of line) can find nothing in these files, because the generator ends each line with a carriage return and a newline.
+\begin{itemize}[nosep]
+\item \texttt{IndentationError} follows a missing or uneven indent under \texttt{with}.
+\item \texttt{SyntaxError} often follows a missing colon, bracket or quotation mark. Check the reported line and the line above.
+\item \texttt{NameError} follows two spellings of one name.
+\item \texttt{can't open file} means the terminal is in another folder or the script was saved elsewhere.
+\item A terminal that waits after \texttt{grep} lacks a file path. Press Ctrl-C.
+\item A flood of text after \texttt{cat} on a large file stops with Ctrl-C.
+\item A manual page closes with \texttt{q}. The Python prompt closes with \texttt{quit()}.
+\end{itemize}
 \end{pitfall}
 
-\section{Tooling fallback}
+\subsection*{Tooling fallback}
 \begin{notebox}
-Without WSL2, use Git Bash if installed (Python may be \lstinline|python| there) or share a partner's laptop and take turns typing. If \lstinline|make_data.py| cannot be transferred, create \lstinline|words.txt| with the \lstinline|printf| line from room preparation and do the searches and Part D on it. If \lstinline|man| is unavailable, use \lstinline|--help|.
+A student whose laptop cannot run Python works beside a partner and alternates typing. The student repeats Part 5 on the student's own laptop before the next meeting.
 \end{notebox}
 \end{document}

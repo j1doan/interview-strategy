@@ -1,0 +1,433 @@
+% !TeX root = 19_mock_functions.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{Mock Interviews on Functions}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{Dress Rehearsal}
+\centering
+\begin{tikzpicture}
+  \node[box] (a) {silent\\coding};
+  \node[hot,right=36mm of a] (b) {coding\\aloud};
+  \draw[arr] (a)--node[above]{retry} (b);
+\end{tikzpicture}
+
+\bigskip
+An example story about a quiet candidate
+\note{Minutes 0 to 3.
+Here is an example story. A candidate in a practice interview is asked to write a function that returns the mean rating in a table. The candidate reads the question, nods, and starts typing. The room goes quiet. The candidate deletes a line, types it again, and stares at the screen. The interviewer waits and has no idea what is happening. Is the candidate stuck? Is the plan sound? Did the candidate notice that the table could be empty? Nothing on the outside answers those questions, so the interviewer cannot offer a useful hint. From the other side of the table, planning, confusion and panic all look the same.
+
+Then the two of them start the same question again. This time the candidate talks. ``The input is a table of ratings. The output is one decimal number. An empty table has no mean, so the function should raise an error.'' Halfway through, the candidate forgets how to select a column and says so. The interviewer can now help with that one detail, and the work moves forward.
+
+The code in the two attempts can be nearly the same. The difference is that the second attempt lets another person follow it.
+
+Question for the room. When you get stuck alone at your desk, what do you usually do first? Think for ten seconds.
+
+Today you practice speaking while you code, using functions you already wrote in \texttt{movie-stats}. Nothing today is scored. The next slide gives the picture to hold on to during every round.}
+\end{frame}
+
+\begin{frame}{Dress Rehearsal}
+\centering
+\begin{tikzpicture}[node distance=14mm]
+  \node[box] (a) {rehearse};
+  \node[box,right=of a] (b) {notice\\a problem};
+  \node[hot,right=of b] (c) {fix it before\\opening night};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+
+\bigskip
+A mock interview is a dress rehearsal.
+\note{Minutes 3 to 5.
+Here is the analogy for both meetings this week. A mock interview is a dress rehearsal.
+
+Think about a school play. At the dress rehearsal the actors wear the costumes, stand on the stage and run the whole show from start to end. Someone forgets a line. A prop is on the wrong side. Those problems are the point of the evening, because each one found now can be fixed before an audience arrives. Nobody judges the play from the rehearsal.
+
+A mock interview works the same way. You sit across from a classmate, read a real question, speak and type as you would with a stranger, and run to the end of the time. When you freeze or skip the empty case, you have found something to fix while it costs nothing.
+
+Two habits make a rehearsal useful. The first is playing it fully. Stopping to say that you would normally know this skips the practice. The second is writing down what went wrong while it is fresh.
+
+Question for the room. What is one thing a rehearsal can show you that reading notes cannot? Possible answers include how long you stay quiet and which words you cannot find.
+
+Next comes the shape of a round, so that every group runs it the same way.}
+\end{frame}
+
+\begin{frame}{Round Format}
+\begin{itemize}
+  \item Groups of 3 with rotating roles
+  \item Candidate speaks and types
+  \item Interviewer reads the packet
+  \item Observer records the minutes
+\end{itemize}
+\note{Minutes 5 to 7.
+You will work in groups of three, and each person takes each role once. The candidate answers the question, speaking and typing on the candidate's own laptop. The interviewer holds the packet, reads the question aloud, answers clarifying questions and gives hints. The observer keeps time and writes down the minute when useful things happen.
+
+If your group has four people, two of them share the observer role in the first two rounds and share the candidate role in the third.
+
+A packet is one printed page of the worksheet. It holds the question, the answers to likely clarifying questions, a few hints in order and the tests with their expected results. The candidate does not read a packet before that round. The interviewer needs no special preparation, since everything needed is on the page.
+
+Every function today comes from your course project, or from the file with the planted bug. The data is a table of six invented rows that you type into a file, so you can check every answer by counting on your fingers.
+
+One rule for feedback. Comments are about what the candidate said and typed. A comment about the person has no place on the sheet.
+
+Question for the room. Which of the three roles sounds least comfortable to you? That role is worth full effort when it comes around. The next slide shows how the twelve minutes of one round divide.}
+\end{frame}
+
+\begin{frame}{Round Format}
+\centering
+\begin{tikzpicture}[x=9mm]
+  \foreach \a/\b/\l/\s in {0/2/Open/box,2/9/Code and test/hot,9/12/Feedback/box}{
+    \node[\s,anchor=west,minimum width=9mm*(\b-\a),inner sep=0pt] at (\a,0) {\l};
+    \node[below=7mm] at (\a,0) {\a};}
+  \node[below=7mm] at (12,0) {12};
+\end{tikzpicture}
+
+\bigskip
+Minutes in one round
+\note{Minutes 7 to 9.
+Every round lasts twelve minutes and has three parts.
+
+Minutes zero to two are the opening. The interviewer reads the question aloud once. The candidate repeats it in the candidate's own words, asks clarifying questions and gives one small example with the expected answer. No code is typed yet.
+
+Minutes two to nine are for the plan, the code and the tests. The candidate says the plan, types it, and says each expected result before running anything. The interviewer stays mostly quiet and offers a hint only after about a minute without progress.
+
+Minute nine is a stop, even if the function is unfinished. An unfinished function with a clear spoken plan still gives plenty to discuss.
+
+Minutes nine to twelve are feedback. The observer speaks first, then the interviewer, and the candidate finishes by naming one change for next time.
+
+The observer watches the clock and calls out minute two and minute nine. A phone timer set to twelve minutes works well.
+
+A likely problem is an opening that runs long because the group starts chatting about the question. The observer can end it by saying the minute. Another is feedback that gets cut off because coding ran past minute nine.
+
+Question for the room. Why say an expected result before running the code? Hold your answer for a moment. It shows that you know what correct looks like. Now look closely at the opening.}
+\end{frame}
+
+\begin{frame}{Candidate Opening}
+\centering
+\begin{tikzpicture}[node distance=14mm]
+  \node[box] (a) {Restate};
+  \node[box,right=of a] (b) {Ask};
+  \node[box,right=of b] (c) {Example};
+  \node[hot,right=of c] (d) {Plan};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\end{tikzpicture}
+
+\bigskip
+Four spoken steps before typing
+\note{Minutes 9 to 11.
+The opening has four steps, and you say all of them out loud.
+
+First, restate. Put the question in your own words, naming the input and the output. For example, ``The function takes the ratings table and returns the number of rows as a whole number.''
+
+Second, ask. Useful questions for table functions are these. Can the table be empty? What type should come back? If two movies tie, does the order matter? Should the input table stay unchanged? Write each answer down as an assumption.
+
+Third, give an example. Use a table small enough to check by hand. With three ratings of 4, 5 and 3, the mean is 4. You will compare your code against that number later.
+
+Fourth, plan. Say in one or two sentences how you will get from the input to the output. ``Check for zero rows first, then average the rating column.'' A short plan spoken now lets the interviewer correct a misreading before you spend minutes typing.
+
+A common slip is restating the question word for word. Using different words shows that you understood it. Another slip is asking questions and then ignoring the answers.
+
+Question for the room. For a function that counts ratings per movie, what is one question worth asking? One good choice is what should come back for a movie that has no ratings. The next slide puts the whole round into one procedure.}
+\end{frame}
+
+\begin{frame}{Candidate Opening}
+\begin{algorithm}[H]
+\caption{Spoken Mock Answer}
+\KwIn{a question about one function}
+\KwOut{a tested function and a spoken account}
+restate the input and the output\;
+ask clarifying questions\;
+say one small example and its answer\;
+say the plan\;
+type the code while describing each step\;
+\ForEach{test}{
+  say the expected result, then run\;
+  \lIf{the result differs}{say why and fix}
+}
+\end{algorithm}
+\note{Minutes 11 to 13.
+This procedure is the whole candidate role on one slide, and it is printed on your worksheet as a checklist.
+
+Read it from the top. The input is a question about one function. The output is a function that has been tested, together with the account you gave while writing it. The first four lines are the opening you saw a moment ago. Restate, ask, give an example and plan.
+
+Then type, describing each step as you go. You do not need to read punctuation aloud. Say the purpose of a line, such as ``this stops the function when the table is empty.''
+
+Last comes testing. For each test, say what you expect before you run it. If the screen agrees, move on. If it differs, say so, give your best explanation and fix the code. A failed test in a rehearsal is useful material, because you get to practice recovering in front of someone.
+
+The commands stay the same in every round. You run your file with \texttt{python3 practice.py}. In the last round you also run \texttt{python -m pytest test\_practice.py}.
+
+Question for the room. Which line of this procedure do you expect to skip when you feel rushed? Write that line on the top of your worksheet.
+
+Next, watch the procedure applied to a function you know well, which is \texttt{mean\_rating}.}
+\end{frame}
+
+\begin{frame}{Worked Mock}
+\begin{exampleblock}{Question}
+Input: a DataFrame of ratings
+
+Output: the mean of the \texttt{rating} column as a decimal number
+\end{exampleblock}
+
+\bigskip
+\centering Ratings 4, 5 and 3
+\note{Minutes 13 to 15.
+Here is a worked mock. The instructor plays the candidate, and one volunteer from the room plays the interviewer by reading the question on the slide.
+
+Listen for the restatement. ``The function receives a table of movie ratings and gives back one number, the average of the rating column.''
+
+Next, the questions. ``Can the table be empty?'' The volunteer answers yes. ``What should happen then?'' The answer is that the function raises a \texttt{ValueError}, because a table with no rows has no mean. ``Should the result be rounded?'' No, since rounding belongs to the printing step in \texttt{main}.
+
+Then the example. ``With ratings 4, 5 and 3, the sum is 12 and there are three rows, so the answer is 4.0.''
+
+Then the plan. ``First check the number of rows. If it is zero, raise the error. Otherwise take the mean of the column and convert it to a plain Python float.''
+
+Notice that nothing has been typed yet, and the interviewer already knows the whole approach. If the candidate had planned to return zero for an empty table, the volunteer could have corrected that now.
+
+Question for the room. Which of the clarifying questions changed the code that will be written? The empty table question did, because it adds a branch. The next slide shows the code.}
+\end{frame}
+
+\begin{frame}[fragile]{Worked Mock}
+\begin{lstlisting}[language=Python]
+def mean_rating(ratings):
+    if len(ratings) == 0:
+        raise ValueError("no ratings")
+    return float(ratings["rating"].mean())
+\end{lstlisting}
+\note{Minutes 15 to 18.
+This is the function from the course project, shown without its docstring. Listen to how a candidate could describe it while typing.
+
+``The function is called \texttt{mean\_rating} and takes the table. The first line of the body checks the length, which for a DataFrame is the number of rows. If there are none, it raises a \texttt{ValueError} with a short message, so the caller learns what went wrong. After that check there is at least one row. The last line picks the column named \texttt{rating}, takes its mean and converts the result to a plain float.''
+
+That description takes under half a minute. It names the purpose of each line and skips brackets and colons.
+
+Here are two likely errors and their fixes. If you write \texttt{ratings["Rating"]} with a capital letter, Python stops with a \texttt{KeyError}, because column names must match exactly. Read the last line of the traceback, then correct the spelling. If you forget the word \texttt{return}, the call gives back \texttt{None}. The fix is to add it.
+
+A candidate who hits either error in a mock can say, ``The last line of the traceback names a missing key, so the column name is the first thing to check.'' That sentence shows a method.
+
+An interviewer might follow up by asking why the function raises an error and does not return zero. A mean of zero would look like a real answer even though no rating exists.
+
+Question for the room. What would you test first? The next slide lists the tests.}
+\end{frame}
+
+\begin{frame}{Worked Mock}
+\centering
+\begin{tikzpicture}[node distance=4mm]
+  \node[box,minimum width=40mm] (a) {ratings 4, 5, 3};
+  \node[box,minimum width=40mm,below=of a] (b) {one rating of 4};
+  \node[box,minimum width=40mm,below=of b] (c) {zero rows};
+  \node[hot,minimum width=32mm,right=24mm of a] (x) {4.0};
+  \node[hot,minimum width=32mm,right=24mm of b] (y) {4.0};
+  \node[hot,minimum width=32mm,right=24mm of c] (z) {\ttfamily ValueError};
+  \draw[arr] (a)--(x); \draw[arr] (b)--(y); \draw[arr] (c)--(z);
+\end{tikzpicture}
+\note{Minutes 18 to 20.
+Three tests cover this function, and each one has its expected result decided in advance.
+
+The first is the ordinary case. Ratings of 4, 5 and 3 give 4.0. The candidate says ``expecting four point zero'' and then runs the file.
+
+The second is the smallest table that still has a mean. One rating of 4 gives 4.0. An input like this at the limit of what a function accepts is called an edge case.
+
+The third is the empty table. The expected result is that the call stops with \texttt{ValueError: no ratings}. A traceback here is a pass, since the function did what the plan said. In practice you try this one last, because the error stops the script and later lines do not run.
+
+On a DataFrame, \texttt{ratings.head(1)} gives the first row only, and \texttt{ratings.head(0)} gives a table with the same columns and no rows. Both are quick ways to build these tests from a table you already have.
+
+A common slip is running the code first and then agreeing that the number looks right. Decide first, then run.
+
+Question for the room. Which of the three tests would catch a function that returns the first rating and ignores the rest? The first test misses it, because the first rating is 4 and the mean is also 4. Reordering the ratings to 5, 4, 3 would catch it. Now you practice the opening yourself.}
+\end{frame}
+
+\begin{frame}{Guided Practice}
+\begin{itemize}
+  \item Worksheet Part 1
+  \item Create \texttt{practice.py}
+  \item Open aloud for two functions
+  \item Run with \texttt{python3}
+\end{itemize}
+\note{Minutes 20 to 28.
+Work in pairs through Part 1 of the worksheet. Make the folder with \texttt{mkdir \textasciitilde/mock}, move there with \texttt{cd \textasciitilde/mock}, and activate the project environment with \texttt{source \textasciitilde/movie-stats/.venv/bin/activate}. Type the six invented rows into \texttt{practice.py}. Then one partner gives the spoken opening for \texttt{row\_count}, writes it and runs \texttt{python3 practice.py}. Swap for \texttt{column\_names}.
+
+While circulating, listen for silent typing and for pairs that skip the example. Check that the file is saved before it is run. If pandas is missing, the usual cause is an inactive environment. A student without a working \texttt{.venv} shares a partner's laptop and takes turns typing.}
+\end{frame}
+
+\begin{frame}{Interviewer Role}
+\begin{itemize}
+  \item Read the question once
+  \item Answer from the packet
+  \item Allow silent thought
+  \item Give hints in order
+\end{itemize}
+\note{Minutes 28 to 30.
+Now the interviewer role. You do not need to know the solution in advance, because the packet holds what you need.
+
+Read the question aloud once, at a calm pace. When the candidate asks a clarifying question, answer from the list on the packet. If the question is missing from the list, make a reasonable choice, say it clearly and keep it for the rest of the round.
+
+Allow silent thought. About a minute without progress is the signal for a hint. Before that, let the candidate work. Many new interviewers fill every pause, and then the candidate never gets to recover alone.
+
+Hints are numbered. Start with the first, which is the lightest. Give one, wait again, and give the next only if needed. Mark on the packet which hints you used, since that tells the candidate where help was needed.
+
+One gentle prompt is always allowed, and it uses no hint. Ask, ``What are you thinking right now?'' This is exactly what the candidate in the opening story needed.
+
+Keep your verdict to yourself during the coding minutes. Faces and sighs count too.
+
+A likely problem is an interviewer who explains the answer. If that happens, the observer can remind the interviewer to return to the numbered hints.
+
+Question for the room. Why start with the lightest hint? It leaves the candidate the most work to do. Next, the candidate's side of being stuck.}
+\end{frame}
+
+\begin{frame}{Stuck Moments}
+\centering
+\begin{tikzpicture}[node distance=9mm]
+  \node[hot] (a) {Say what\\is unclear};
+  \node[box,right=of a] (b) {Work one\\example};
+  \node[box,right=of b] (c) {Check one\\line};
+  \node[box,right=of c] (d) {Ask for\\a hint};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\end{tikzpicture}
+\note{Minutes 30 to 32.
+Everyone gets stuck in a rehearsal. Have a routine ready so that being stuck still produces something the interviewer can follow.
+
+First, say what is unclear, as precisely as you can. ``The counting is planned, and the missing piece is the pandas method that groups rows.'' That is far more useful than ``I am lost.''
+
+Second, work a tiny case by hand. Write three rows on paper and produce the answer yourself. The steps your hand takes often suggest the code.
+
+Third, check one line. Print the value you have so far, such as the grouped counts, and compare it with your paper answer. You can also type \texttt{print(RATINGS)} to see the table again.
+
+Fourth, ask for a hint. Asking is allowed. State what you tried first, so the hint can be small.
+
+If you cannot remember an exact method name, say what you want it to do and write a plain loop instead. A loop with a dictionary that adds one for each \texttt{movieId} is a correct way to count, and you can mention that pandas has a shorter form.
+
+A common error under pressure is changing several lines at once and running again. Change one thing, say what you expect, and run.
+
+Question for the room. Which of these four steps could the candidate in the story have taken first? Saying what was unclear. Next is a silent checkpoint on your own screen.}
+\end{frame}
+
+\begin{frame}{Checkpoint}
+\begin{itemize}
+  \item Worksheet Part 2
+  \item Run \texttt{python3 practice.py}
+  \item Compare with your predictions
+\end{itemize}
+\note{Minutes 32 to 35.
+Pause here in silence. Each student runs \texttt{python3 practice.py} on a screen that holds the practice file and answers Part 2 of the worksheet.
+
+The screen should show \texttt{6} for the row count and the list \texttt{['userId', 'movieId', 'rating', 'timestamp']} for the column names.
+
+The most common failure is a run that prints nothing. The function was defined and never called inside a \texttt{print}. Add the two print lines at the end of the file and save. The next most common is \texttt{ModuleNotFoundError} for pandas, fixed by activating the project environment again.}
+\end{frame}
+
+\begin{frame}{Feedback Sheet}
+\centering
+\begin{tikzpicture}
+  \foreach \t [count=\i] in {Restated the question,Gave an example,Planned before typing,Predicted a test result}{
+    \node[draw,minimum width=60mm,minimum height=8mm] at (0,-\i*0.8) {\t};
+    \node[draw,fill=black!10,minimum width=24mm,minimum height=8mm] at (4.2,-\i*0.8) {};}
+  \node at (4.2,0) {minute seen};
+\end{tikzpicture}
+\note{Minutes 35 to 37.
+The observer fills this table during the round. Write the minute when each behavior first appears. If it never appears, leave the box empty. An empty box is information for the feedback and is no score.
+
+After minute nine, feedback follows a fixed order. Name one thing that worked. Name one thing to change next time. Tie both to a minute on the sheet or to a line of code. Then the candidate repeats the change in the candidate's own words.
+
+Here is an example. ``At minute one you asked about the empty table, which saved a bug later. At minute eight you ran the code without saying what you expected, so next time say the number first.'' Both comments point to a moment the candidate can remember.
+
+Compare that with ``good job'' or ``be more confident.'' Neither one tells the candidate what to do in the next round.
+
+If you are the candidate, listen without defending your choices. You can ask for the minute or the line if a comment is unclear. Then write the change on your own worksheet.
+
+Question for the room. How would you rewrite the comment ``your code was messy'' so that it points to something? One answer names a variable that was hard to follow and suggests a clearer name.
+
+You are ready for the first full round. Form your groups and decide who is candidate first.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Round 1, worksheet Part 3
+  \item Function \texttt{ratings\_per\_movie}
+  \item Member 1 is candidate
+\end{itemize}
+\note{Minutes 37 to 49.
+Round 1 uses Packet 1. Member 1 is the candidate and turns the worksheet face down, typing in \texttt{practice.py}. Member 2 interviews and member 3 observes. Call minute 2, minute 9 and minute 12 aloud for the room.
+
+While circulating, check that candidates cannot read the packet and that interviewers use hints one at a time. Listen for an opening that includes an example. Stop all coding at minute 9. A group that finishes early discusses the follow-up question on the packet. Expect questions about what \texttt{groupby} returns, and let the interviewer handle them with the hints.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Round 2, worksheet Part 4
+  \item Function \texttt{top\_movies}
+  \item Member 2 is candidate
+\end{itemize}
+\note{Minutes 49 to 61.
+Rotate the roles. Member 2 is the candidate, member 3 interviews and member 1 observes. Packet 2 asks for the movies with the most ratings. Candidates may reuse the idea from Round 1.
+
+While circulating, watch the sort direction. The project file for the debugger lab sorted from smallest to largest, and the same slip is likely here. Let the test catch it, and listen to how the candidate explains the wrong result. Remind observers to write minutes during the round. Call minutes 2, 9 and 12.}
+\end{frame}
+
+\begin{frame}{Checkpoint}
+\begin{itemize}
+  \item Worksheet Part 5
+  \item Read your feedback silently
+  \item Rerun your latest function
+\end{itemize}
+\note{Minutes 61 to 64.
+Pause in silence. Everyone completes Part 5 alone and runs \texttt{python3 practice.py}.
+
+A student who has been candidate should see the output of that function. For Round 1 the printed counts show movie 10 with 2, movie 20 with 1 and movie 30 with 3. For Round 2 with two movies, movie 30 with 3 comes first and movie 10 with 2 second. Member 3 sees the Part 1 output.
+
+The most common failure is movie 20 listed first in Round 2, caused by an ascending sort. The fix is \texttt{ascending=False}.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Round 3, worksheet Part 6
+  \item Tests for \texttt{mean\_rating}
+  \item Member 3 is candidate
+\end{itemize}
+\note{Minutes 64 to 76.
+Member 3 is the candidate, member 1 interviews and member 2 observes. Packet 3 asks for \texttt{mean\_rating} in \texttt{practice.py} and three tests in \texttt{test\_practice.py}, run with \texttt{python -m pytest test\_practice.py}.
+
+While circulating, check that the test file name starts with \texttt{test\_} and that each test function does too. A passing run reports three passed tests. If an import fails, look for an unsaved file or a terminal outside the \texttt{mock} folder. Call minutes 2, 9 and 12.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Second attempt, worksheet Part 7
+  \item Repeat your own round
+  \item Apply your one change
+\end{itemize}
+\note{Minutes 76 to 87.
+Everyone gets a second attempt. In each group, every member takes about three minutes to repeat the opening and the plan for the function from that member's round, applying the change named in feedback. A listener checks only that change. Then each student writes the exit answers.
+
+While circulating, ask candidates which change they are practicing. If a group finishes early, offer the stretch item on the worksheet. A group of four shortens each turn to about two minutes.}
+\end{frame}
+
+\begin{frame}{Dress Rehearsal}
+\centering
+\begin{tikzpicture}[node distance=14mm]
+  \node[box] (a) {Today\\functions};
+  \node[hot,right=of a] (b) {Write one\\change};
+  \node[box,right=of b] (c) {Thursday\\tools};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+\note{Minutes 87 to 90.
+Think back to the candidate in the example story. The first attempt was silent, and the interviewer could not help. The second attempt was spoken, and one missing detail could be filled in. Today you ran that second attempt several times with functions from your own project.
+
+A mock interview is a dress rehearsal. What you found today is your list of things to fix. Maybe you skipped the example, forgot to predict a result or went quiet when a method name escaped you. Each of those has a concrete action for next time.
+
+Here is the short version of the procedure. Restate, ask, give an example, plan, type while describing, and predict every test before running it. When stuck, say what is unclear, work a tiny case, check one line and ask for a hint.
+
+If you want to practice on your own, pick any function in \texttt{stats.py}, set a timer for twelve minutes and record yourself explaining it. Listening back once shows you where the pauses are. This is optional.
+
+Question for the room. What is the one change written on your worksheet? Two or three volunteers can share.
+
+On Thursday the questions move from functions to tools. You will explain Git, Docker, SSH and the rest in your own words. Bring your laptop with \texttt{movie-stats} on it, since you will run two commands in it. Thank you for rehearsing out loud today, including all the parts that felt awkward the first time through.}
+\end{frame}
+
+\end{document}

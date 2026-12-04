@@ -1,171 +1,119 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\setlist{nosep}
-\lstset{basicstyle=\ttfamily\scriptsize,aboveskip=3pt,belowskip=2pt}
-\setlength{\parskip}{3pt}
-\title{AI Coding Assistants}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{Docker Images}
 \meeting{Week 5, Thursday}
 \begin{document}
 \maketitle
 
-Group members \hrulefill\ \hrulefill\ \hrulefill\ \hrulefill
+Name \hrulefill
 
-\begin{notebox}[Group work]
-Work in pairs or in groups of three or four. All parts are done in class, and the sheet is yours to keep.
-\end{notebox}
+\begin{keyidea}[Analogy]
+An image is a recipe, a container is the cooked meal.
+\end{keyidea}
 
-The functions marked as attempts were written for this course as example assistant answers and may hold defects. Paste only course code and the synthetic rows into any assistant.
+\subsection*{Terms defined in Week 5}
+An image is a single file that holds a program together with the Python version, the packages and the operating system libraries the program needs. Docker is the program that builds images and runs images.
 
-The instructor gives each group a folder with the invented files \texttt{ratings.csv} and \texttt{movies.csv}. Work in that folder, with the testing environment from week 4 active (\texttt{source \textasciitilde/week4/.venv/bin/activate}).
+A container is one running copy of an image.
 
-\section*{Warm-up}
-\emph{6 minutes.} The request is \emph{Write a function that counts ratings.} Circle the parts it lacks.
+A Dockerfile is a text file that lists the steps Docker follows to build an image.
 
-goal \qquad files \qquad interface \qquad test
+A mount makes a folder on the laptop appear as a folder inside a container.
 
-For each situation write \emph{use within limits}, \emph{do not use}, or \emph{ask first}.
+\section*{1. Warm up (10 min)}
+Ungraded. Answer alone, then compare with a neighbor.
+\begin{enumerate}
+\item One difference between an image and a container \wl
+\item The command that starts Python in a container, and the way to leave \wl
+\item A file is written inside a container. Is it in a new container from the same image? Reason \wl
+\end{enumerate}
 
-\begin{tabularx}{\textwidth}{|X|p{4cm}|}
-\hline
-A timed assessment whose instructions say nothing about assistants & \\[5mm] \hline
-A class whose syllabus forbids assistants on this exercise & \\[5mm] \hline
-A live interview where the interviewer says an assistant may explain errors, and a traceback appears & \\[5mm] \hline
-\end{tabularx}
-
-\section*{A. Ratings per movie}
-\emph{10 minutes.} \begin{example}{Ratings per movie}
-The function returns a dictionary from movie to number of ratings. Rows are \texttt{(user, movie, rating)}. This is an attempt.
-\begin{lstlisting}[language=Python,numbers=left]
-def ratings_per_movie(rows):
-    counts = {}
-    for user, movie, rating in rows:
-        if movie not in counts:
-            counts[movie] = 0
-        else:
-            counts[movie] += 1
-    return counts
+\section*{2. Dockerfile (8 min)}
+In VS Code, create the file \texttt{Dockerfile} directly inside \texttt{movie-stats} and save these five lines.
+\begin{lstlisting}
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt stats.py ./
+RUN pip install -r requirements.txt
+CMD ["python", "stats.py", "data/ratings.csv"]
 \end{lstlisting}
-\end{example}
-
-Expected result for \texttt{[(1,7,4.0), (2,7,3.5), (1,9,5.0)]} \hrulefill
-
-Result found by hand trace \hrulefill
-
-Defect in one sentence \hrulefill
-
-Save the function in \texttt{movies.py}, write a test in \texttt{test\_movies.py}, run \texttt{python -m pytest -q}, fix the function, and run the test again.
+\begin{enumerate}
+\item Line that picks the Python version \hrulefill
+\item Line that installs the packages \hrulefill
+\item Line that runs each time a container starts \hrulefill
+\item Is the \texttt{data} folder copied into the image? \hrulefill
+\item Run \texttt{ls} in \texttt{movie-stats}. Confirm that \texttt{Dockerfile}, \texttt{requirements.txt} and \texttt{stats.py} are listed. \hrulefill
+\end{enumerate}
 
 \newpage
-\section*{B. Most rated movies}
-\emph{14 minutes.} \begin{example}{Most rated movies}
-The function returns the \texttt{k} movies with the most ratings, as a list of \texttt{(movie, count)}, ties by smaller movie id. This is an attempt.
-\begin{lstlisting}[language=Python,numbers=left]
-def top_movies(rows, k):
-    counts = ratings_per_movie(rows)    # your fixed version
-    return sorted(counts, key=counts.get)[:k]
+\section*{3. Image build (10 min)}
+Check with \texttt{pwd} that the terminal is in \texttt{movie-stats}. The final dot is part of the command.
+\begin{lstlisting}
+docker build -t movie-stats:week5 .
 \end{lstlisting}
-\end{example}
+\begin{enumerate}
+\item Meaning of the final dot \hrulefill
+\item Name and tag given to the image \hrulefill
+\item First error message, if any, and the fix \wl\wl
+\end{enumerate}
 
-Test input
-\begin{lstlisting}[language=Python,numbers=left]
-TINY = [(1, 5, 1.0), (2, 5, 1.0), (3, 8, 1.0),
-        (1, 2, 1.0), (2, 2, 1.0), (3, 2, 1.0)]
+\section*{4. Checkpoint (4 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{docker images}. Copy the entry for \texttt{movie-stats}. \wl
+\end{enumerate}
+
+\section*{5. Mounted data (12 min)}
+\begin{enumerate}
+\item Run the image without a mount. Last line of the traceback \wl
+\begin{lstlisting}
+docker run movie-stats:week5
 \end{lstlisting}
-
-Expected result for \texttt{k = 2} \hrulefill
-
-Defects found
-
-\vspace{5mm}\hrulefill
-
-\vspace{5mm}\hrulefill
-
-\vspace{5mm}\hrulefill
-
-
-Write a test, fix the function, then run it on the synthetic file with \texttt{k = 3}.
-\begin{lstlisting}[language=Python,numbers=left]
-import csv
-def load_rows(path):
-    with open(path, newline="") as f:
-        return [(int(r["userId"]), int(r["movieId"]), float(r["rating"]))
-                for r in csv.DictReader(f)]
-rows = load_rows("ratings.csv")
+\item Run it with the \texttt{data} folder mounted. Write the three lines. \wl\wl\wl
+\begin{lstlisting}
+docker run -v "$(pwd)/data:/app/data" movie-stats:week5
 \end{lstlisting}
+\item Activate the virtual environment and run \texttt{python3 stats.py data/ratings.csv} on the laptop. Any difference? \wl
+\item Laptop path and container path in the mount \wl
+\end{enumerate}
 
-Result on the file \hrulefill
+\section*{6. Checkpoint (4 min)}
+Work silently.
+\begin{enumerate}
+\item Run the mounted command once more. First line of the output \hrulefill
+\end{enumerate}
 
 \newpage
-\section*{C. Group round}
-\emph{12 minutes.}
-\begin{itemize}
-  \item Reader \hrulefill\ says what each line does.
-  \item Tester \hrulefill\ picks a small input and works the expected result by hand.
-  \item Narrator \hrulefill\ states the plan, the reason, and one ruled-out option.
-  \item Rules checker \hrulefill\ confirms what may be pasted into an assistant. In groups of three, the narrator also does this.
-\end{itemize}
+\section*{7. Image rebuild (8 min)}
+\begin{enumerate}
+\item In \texttt{stats.py}, change the label \texttt{rows:} to \texttt{row count:} and save. Predict the first line from the mounted run, then run it.\par
+Prediction \hrulefill\ Output \hrulefill
+\item Build again, then run again. First line of the output \hrulefill
+\item Reason for the difference \wl\wl
+\item Change the label back to \texttt{rows:}, save, build and run. First line of the output \hrulefill
+\end{enumerate}
 
-\begin{example}{Mean rating per movie}
-The function returns a dictionary from movie to mean rating. Ratings can be half points. This is an attempt.
-\begin{lstlisting}[language=Python,numbers=left]
-def average_rating(rows):
-    total, counts = {}, {}
-    for user, movie, rating in rows:
-        total[movie] = total.get(movie, 0) + int(rating)
-        counts[movie] = counts.get(movie, 0) + 1
-    return {m: total[m] / counts[m] for m in total}
+\section*{8. Project commit (6 min)}
+\begin{enumerate}
+\item Add the build command and the mounted run command to \texttt{README.md} and save.
+\item Run \texttt{git status}. Files listed. No file from \texttt{data/} may appear. \wl
+\item Run the commands in order.
+\begin{lstlisting}
+git add .
+git commit -m "Add Dockerfile"
+git push
 \end{lstlisting}
-\end{example}
+\item A friend clones the repository. Two things the friend needs besides the repository \wl
+\item Why does the data stay outside the image? \wl\wl
+\end{enumerate}
 
-Small input and expected result \hrulefill
-
-Returned result \hrulefill
-
-Defect \hrulefill
-
-Fix the function and print the mean for movie 3 in the file \underline{\hspace{3cm}}
-
-If an assistant is available, write a four-part request for this function, send it, and check the answer the same way.
-
-\begin{tabularx}{\textwidth}{|p{2.5cm}|X|}
-\hline
-goal & \\[7mm] \hline
-files & \\[7mm] \hline
-interface & \\[7mm] \hline
-test & \\[7mm] \hline
-\end{tabularx}
-
-\newpage
-\section*{D. Unassisted writing}
-\emph{8 minutes.} \begin{example}{Ratings per user}
-Close every assistant and turn off code completion. Write \texttt{ratings\_per\_user(rows)}, which returns a dictionary from user to number of ratings. Say the plan aloud while typing.
-\end{example}
-
-Number of users in the file \underline{\hspace{2cm}} \quad Distinct rating counts per user \underline{\hspace{2cm}}
-
-\section*{Stretch}
-\emph{5 minutes.} Groups still working on part D use this time to finish. \begin{taskbox}{Movie counts}
-The file \texttt{movies.csv} lists every movie, and some have no ratings. Write \texttt{all\_counts(movie\_ids, rows)}, which returns a count for every id, including 0. Read the ids from the column \texttt{movieId}.
+\begin{taskbox}{Stretch item}
+Run the command below. List the files in the working folder of the image. \wl
+\begin{lstlisting}
+docker run movie-stats:week5 ls /app
+\end{lstlisting}
 \end{taskbox}
-
-Number of movies \underline{\hspace{2cm}} \quad Ids with no ratings \hrulefill
-
-\section*{Exit questions}
-\emph{5 minutes.}
-
-1. Name the four parts of a request.
-
-\vspace{5mm}\hrulefill
-
-
-2. A test of the empty input passes. What does that show about other inputs?
-
-\vspace{5mm}\hrulefill
-
-
-3. The instructions of an assessment say nothing about assistants. State the next step.
-
-\vspace{5mm}\hrulefill
-
 \end{document}

@@ -3,6 +3,9 @@
 \usetheme{metropolis}
 \usepackage{pgfpages}
 \setbeameroption{show notes on second screen=right}
+% Note pages hold read-aloud scripts, so they drop the thumbnail and use a smaller font.
+\setbeamertemplate{note page}[plain]
+\setbeamerfont{note page}{size=\footnotesize}
 \metroset{block=fill,progressbar=frametitle}
 % MiKTeX resolves the family name "Fira Mono" to the oblique face; load files by name.
 \setmonofont{FiraMono-Regular.otf}[BoldFont=FiraMono-Bold.otf]

@@ -1,205 +1,147 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{Big-O, Hash Maps, and Sets}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{Docker Containers}
 \meeting{Week 5, Tuesday}
-\usepackage{multicol}
-\geometry{margin=0.7in}
-\setlist{nosep}
-\lstset{basicstyle=\ttfamily\scriptsize,aboveskip=4pt,belowskip=2pt}
-\setlength{\parskip}{2pt}
-\sloppy
 \begin{document}
 \maketitle
 
 \begin{objectives}
 By the end of the meeting each student can
-\begin{enumerate}
-  \item name the Big-O time of a short function with one or two loops and say why;
-  \item use a dictionary or a set to replace a repeated scan of a list;
-  \item write two sum and valid anagram in Python and state the time and memory cost aloud.
+\begin{enumerate}[nosep]
+\item run the test image and start Python in a container;
+\item tell an image from a container;
+\item list images and containers with \texttt{docker images} and \texttt{docker ps}.
 \end{enumerate}
 \end{objectives}
 
 \tableofcontents
 
 \section{Room preparation}
-\begin{itemize}
-  \item Python 3 and an editor on every laptop. Nothing else needs installing.
-  \item Empty folder \texttt{week5} with a file \texttt{practice.py}.
-  \item Instructor terminal with a large font. Test both timing commands beforehand.
-\end{itemize}
-\begin{lstlisting}
-python3 -m timeit -s "d = list(range(100000))" "99999 in d"
-python3 -m timeit -s "d = set(range(100000))" "99999 in d"
-\end{lstlisting}
-\begin{itemize}
-  \item Print the worksheet \texttt{handouts/week\_5/tues.pdf}, one per student.
+\begin{itemize}[nosep]
+\item Project the deck \texttt{slides/09\_docker\_containers.pdf}.
+\item Print the worksheet \texttt{handouts/week\_5/tues.pdf}, one per student.
+\item Ask students beforehand to install Docker Desktop, since the download in class competes for the wireless network. Check the installation steps for macOS, Windows with WSL2 and Linux [sorry].
+\item On the instructor machine, run \texttt{docker run hello-world} and \texttt{docker run -it python} once.
+\item Before the meeting, remove the instructor copy of the \texttt{python} image with \texttt{docker rmi python} if the \texttt{pull} demonstration should show a download. Remove containers made from it first.
+\item Prepare a practice folder that holds only \texttt{hello.txt} for the mount demonstration.
+\item Remove any old container named \texttt{web} with \texttt{docker rm -f web}.
+\item Set up GitHub Codespaces for laptops that cannot run Docker [sorry].
 \end{itemize}
 
 \section{Timing}
-\begin{tabularx}{\textwidth}{lXl}
+\begin{tabularx}{\linewidth}{llX}
 \toprule
-Minutes & Content & Slides or worksheet part \\
+Minutes & Length & Content \\
 \midrule
-0--30 (30) & Big-O, hash maps, sets, two sum, valid anagram, practice setup & Slides 1--20 \\
-30--36 (6) & Counting looks & Warm-up \\
-36--45 (9) & Cost classes & Part A \\
-45--59 (14) & Trace and code & Part B \\
-59--69 (10) & Predict and code & Part C \\
-69--80 (11) & Group round with roles & Part D \\
-80--85 (5) & Extensions, or finishing part D & Stretch \\
-85--90 (5) & Written answers, then a read-out & Exit questions \\
+0--6 & 6 & Slides 1--3. Example story, term image, installation \\
+6--16 & 10 & Slide 4. Part 1, Docker install \\
+16--20 & 4 & Slide 5. Part 2, checkpoint \\
+20--28 & 8 & Slides 6--8. Analogy, term container, image list, \texttt{pull} demonstration \\
+28--37 & 9 & Slide 9. Part 3, images \\
+37--45 & 8 & Slides 10--12. Python in a container, two prompts, container list \\
+45--55 & 10 & Slide 13. Part 4, running containers \\
+55--63 & 8 & Slides 14--16. Cleanup demonstration, term mount, mount demonstration \\
+63--71 & 8 & Slide 17. Part 5, files in a container \\
+71--75 & 4 & Slide 18. Part 6, checkpoint \\
+75--87 & 12 & Slide 19. Part 7, guided practice \\
+87--90 & 3 & Slide 20. Recap and preview of Thursday \\
 \midrule
-90 & Total, 30 of slides and 60 of exercises & \\
+Total & 90 & \\
 \bottomrule
 \end{tabularx}
 
-\section{Teaching and facilitation notes}
-\subsection*{Running time (slides 1--2)}
-Call \texttt{contains} on a short list with a \texttt{print} inside the loop, once for the first item and once for a missing one. Students may answer in seconds; steer toward counts.
+\section{Story and analogy}
+\subsection*{Example story}
+A student runs a program successfully and sends it to a project partner, who gets an error. The student answers, ``Works on my machine.'' The code is the same, and the Python version, packages or operating system differ. Use the story on slides 1, 2 and 20.
 
-\subsection*{Big-O notation (slides 3--6)}
-On the board, count the steps of one loop and of two nested loops for $n=4$. Students may believe that two loops always mean $O(n^2)$, or miss the scan hidden in \texttt{x in some\_list} or \texttt{list.count}.
+\subsection*{Analogy}
+An image is a recipe, a container is the cooked meal.
 
-\subsection*{Hash maps (slides 7--9)}
-In the REPL, show \texttt{d["x"]} raising \texttt{KeyError}, then \texttt{d.get("x", 0)}, then \texttt{\{[1, 2]: 0\}} raising \texttt{TypeError} because a list is unhashable. Students may think \texttt{in} on a dictionary searches the values; it searches the keys.
+The recipe stays as written while each cooked meal is separate. Changing one meal changes neither the recipe nor the other meals.
 
-\subsection*{Sets (slides 10--11)}
-Run the two timing commands. Ask for a prediction first. Printed times differ between laptops; compare only their sizes. Note that \texttt{\{\}} makes an empty dictionary and \texttt{set()} an empty set.
-
-\subsection*{Two sum (slides 12--17)}
-Have four students hold the cards 8, 3, 11, 5 and play the dictionary at the board. Watch for inserting before looking up, which lets a value pair with itself; returning values where positions are asked; storing position as key. For the proof, ask where the earlier element of a pair is when the later one is reached.
-
-\subsection*{Valid anagram (slides 18--19)}
-Ask what goes wrong without the length check (\texttt{"abc"} against \texttt{"ab"} would pass). Students may propose comparing sets; use \texttt{"aab"} and \texttt{"abb"} to refute it.
-
-\subsection*{Pair practice (slide 20)}
-Form groups and open the worksheet.
-
-\subsection*{Warm-up and part A}
-Have groups say each count aloud before writing it. In part A, ask a group that answers $O(n)$ for Q4 to point at the second scan.
-
-\subsection*{Parts B and C}
-Check that the trace table is filled before anyone types. Swap who types between B and C.
-
-\subsection*{Part D and stretch}
-Assign roles within the first minute. Interrupt once to ask each tester for the expected result of the empty string. Send groups to the stretch only after all four inputs are checked.
-
-\subsection*{Exit questions}
-Collect nothing. Read the answers aloud and let groups correct their own sheets.
-
-
-\newpage
-\section{Answer key}
-\begin{multicols}{2}
-\small
-\subsection*{Warm-up}
-Value 8 takes 1 look, value 6 takes 8 looks, and absent value 7 takes 8 looks. The sorted search for 14 looks at 6, 9, 11, and 14, which is 4 looks.
-
-\subsection*{Part A}
-Q1 $O(1)$. Q2 $O(n)$. Q3 $O(n^2)$ in the worst case (no duplicate), since about $n(n-1)/2$ pairs are compared. Q4 $O(n^2)$, since each \texttt{in} scans the list; turning \texttt{known} into a set once gives expected $O(n)$.
-
-\subsection*{Part B}
-Needed values and dictionaries for target 14 are listed by position.
-\begin{itemize}
-  \item 0, needs 6, \texttt{\{\}}
-  \item 1, needs 11, \texttt{\{8: 0\}}
-  \item 2, needs 3, \texttt{\{8: 0, 3: 1\}}, returns \texttt{(1, 2)}
-  \item 3 is never reached
+\section{Teaching notes}
+\begin{itemize}[nosep]
+\item The student workflow is \texttt{docker --version}, \texttt{docker run hello-world}, \texttt{docker run -it python}, \texttt{docker ps} and \texttt{docker images}.
+\item The commands \texttt{docker pull}, \texttt{docker logs}, \texttt{docker stop}, \texttt{docker rm} and the \texttt{-v} mount are instructor demonstrations, with stretch items on the worksheet.
+\item Demonstration commands are below. Run the last one from the practice folder, then repeat it without the \texttt{-v} part.
 \end{itemize}
-The three calls give \texttt{(1, 3)}, \texttt{(0, 1)}, and \texttt{None}. Time is expected $O(n)$ and extra memory $O(n)$.
-
-\subsection*{Parts C and D}
-Anagram results in table order are \texttt{True}, \texttt{False}, \texttt{False}, \texttt{False}, \texttt{True}. First unique positions are 2 for \texttt{"level"}, 1 for \texttt{"swiss"}, $-1$ for \texttt{"aabb"}, and $-1$ for the empty string. Both functions run in expected $O(n)$ time (anagram strings of equal length $n$). Observer notes vary.
-
-\begin{lstlisting}[language=Python,numbers=left]
-def two_sum(nums, target):
-    seen = {}
-    for j, value in enumerate(nums):
-        need = target - value
-        if need in seen:
-            return (seen[need], j)
-        seen[value] = j
-    return None
-
-def is_anagram(a, b):
-    if len(a) != len(b):
-        return False
-    counts = {}
-    for ch in a:
-        counts[ch] = counts.get(ch, 0) + 1
-    for ch in b:
-        if counts.get(ch, 0) == 0:
-            return False
-        counts[ch] -= 1
-    return True
-
-def first_unique(s):
-    counts = {}
-    for ch in s:
-        counts[ch] = counts.get(ch, 0) + 1
-    for i, ch in enumerate(s):
-        if counts[ch] == 1:
-            return i
-    return -1
+\begin{lstlisting}
+docker pull python
+docker run -d --name web python python -u -m http.server
+docker logs web
+docker stop web
+docker rm web
+docker run -v "$(pwd):/work" python ls /work
 \end{lstlisting}
-Paste these checks below the functions.
-\begin{lstlisting}[language=Python,numbers=left]
-assert two_sum([8, 3, 11, 5], 8) == (1, 3)
-assert two_sum([3, 3], 6) == (0, 1)
-assert two_sum([3, 4], 6) is None
-assert is_anagram("listen", "silent")
-assert not is_anagram("aab", "abb")
-assert not is_anagram("ab", "abc")
-assert first_unique("level") == 2
-assert first_unique("data") == 0
-assert first_unique("aabb") == -1
-assert first_unique("") == -1
-print("all pass")
-\end{lstlisting}
-The run prints \texttt{all pass}.
 
-\subsection*{Stretch}
-\begin{lstlisting}[language=Python,numbers=left]
-def has_duplicate(items):
-    seen = set()
-    for x in items:
-        if x in seen:
-            return True
-        seen.add(x)
-    return False
-\end{lstlisting}
-\begin{lstlisting}[language=Python,numbers=left]
-def group_anagrams(words):
-    groups = {}
-    for w in words:
-        key = "".join(sorted(w))
-        groups.setdefault(key, []).append(w)
-    return list(groups.values())
-\end{lstlisting}
-The sample returns \texttt{[['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]}. For $w$ words of length at most $m$, sorting each key gives expected $O(w\,m\log m)$ time.
-
-\subsection*{Exit questions}
-\begin{enumerate}
-  \item Expected $O(1)$ for the set, $O(n)$ for the list.
-  \item A position then cannot pair with itself.
-  \item $O(n)$.
+\section{Answer key}
+\subsection*{Part 1}
+\begin{enumerate}[nosep]
+\item \texttt{Docker version} followed by numbers that differ between laptops.
+\item \texttt{Hello from Docker!}
+\item Blank if no error occurred.
+\end{enumerate}
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item No download, since the image is already on the laptop.
+\end{enumerate}
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item At least \texttt{hello-world}. Laptops used before may list more.
+\item One entry. A second run adds a container and no image.
+\item The stored download is the recipe. One run is a meal.
+\item An image is the stored file, and a container is one running copy of it.
+\item Any one of Python version, installed packages, package versions or operating system.
+\end{enumerate}
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item A version line starting with \texttt{Python 3}. The output of \texttt{2 + 2} is \texttt{4}.
+\item \texttt{python}
+\item The Python container is no longer listed.
+\item \texttt{Exited}
+\item It connects the keyboard and terminal to the program in the container.
+\item The line went to Python. Type \texttt{exit()} or use the other window.
+\end{enumerate}
+\subsection*{Part 5}
+\begin{enumerate}[nosep]
+\item \texttt{True}. The \texttt{write} line also prints \texttt{2}, the number of characters.
+\item No written answer.
+\item It does not exist, since the new container starts from the image, which never received the file.
+\end{enumerate}
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item \texttt{False}
+\end{enumerate}
+\subsection*{Part 7}
+\begin{enumerate}[nosep]
+\item \texttt{docker run -it python}
+\item \texttt{3.0}
+\item \texttt{ModuleNotFoundError: No module named 'pandas'}
+\item The two versions may differ or match. The container uses the version in the image.
+\item \texttt{docker run hello-world} runs a test container. \texttt{docker images} lists stored images. \texttt{docker ps} lists running containers.
+\item Both people run the program from one image and share the Python version, packages and libraries.
 \end{enumerate}
 
-\subsection*{Common errors}
+\subsection*{Stretch items}
+The mount command prints \texttt{hello.txt} and any other file in the folder. After \texttt{docker rm web}, the list under \texttt{-a} holds no entry named \texttt{web}.
+
+\section{Common errors}
 \begin{pitfall}
-\begin{itemize}
-  \item \texttt{KeyError} from \texttt{counts[ch] += 1} on a new key. Use \texttt{get} with default 0.
-  \item \texttt{return None} indented inside the loop, so that only the first element is examined.
-  \item \texttt{first\_unique} looping over the dictionary and returning a character where a position is asked.
-  \item Calling \texttt{s.count(ch)} inside a loop gives correct results in $O(n^2)$ worst-case time.
+\begin{itemize}[nosep]
+\item For a message that Docker cannot connect to the daemon, open Docker Desktop and wait until it is running.
+\item For \texttt{docker} not found in Ubuntu on Windows, turn on WSL integration in the Docker Desktop settings [sorry].
+\item For a permission error on Linux, follow the official instructions for running Docker as a regular user [sorry].
+\item A \texttt{SyntaxError} at the Python prompt after a \texttt{docker} command calls for \texttt{exit()} first.
+\item \texttt{docker run python} without \texttt{-it} returns at once. Add the option.
+\item A name conflict for \texttt{web} calls for \texttt{docker rm -f web}.
 \end{itemize}
 \end{pitfall}
 
-\subsection*{Fallback}
+\subsection*{Tooling fallback}
 \begin{notebox}
-A student without working Python joins a neighbouring group. Without any machine or projector, groups trace parts B to D on paper with a two-column table (key, value). If \texttt{timeit} fails, count the looks at the board.
+A student whose laptop cannot run Docker uses GitHub Codespaces [sorry] or works beside a partner and alternates typing.
 \end{notebox}
-\end{multicols}
 \end{document}

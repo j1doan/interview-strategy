@@ -1,209 +1,145 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{AI Coding Assistants}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{Docker Images}
 \meeting{Week 5, Thursday}
-\usepackage{multicol}
-\geometry{margin=0.8in}
-\setlist{nosep}
-\lstset{basicstyle=\ttfamily\scriptsize,aboveskip=4pt,belowskip=2pt}
-\setlength{\parskip}{3pt}
-\sloppy
-\emergencystretch=2em
 \begin{document}
 \maketitle
 
 \begin{objectives}
 By the end of the meeting each student can
-\begin{enumerate}
-  \item write a request that states the goal, the files, the interface, and a test;
-  \item find a defect in generated code by tracing and testing, then fix or reject the code;
-  \item say what to do when the rules on assistant use are allowed, forbidden, or unclear.
+\begin{enumerate}[nosep]
+\item write a five-line \texttt{Dockerfile} for \texttt{movie-stats};
+\item build the image and run it with the \texttt{data} folder mounted;
+\item rebuild after a code change and push the \texttt{Dockerfile} to GitHub.
 \end{enumerate}
 \end{objectives}
 
 \tableofcontents
 
 \section{Room preparation}
-\begin{itemize}
-  \item Python 3 and pytest (set up in the testing meeting). Activate it with \texttt{source \textasciitilde/week4/.venv/bin/activate}, then check with \texttt{python -m pytest --version}. On a laptop without that environment, create it with the warm-up commands in \texttt{handouts/week\_4/thurs.tex}.
-  \item Print the worksheet \texttt{handouts/week\_5/thurs.pdf}, one per student.
-  \item Each group gets a folder with copies of \texttt{ratings.csv} and \texttt{movies.csv} from \texttt{instructor/data/synthetic/}. The data is invented.
-  \item Any AI assistant a student can already use. Nobody is required to create an account or pay. One working assistant per group is enough, and the handout works with none.
-  \item Before class, put \texttt{ratings\_per\_movie} from slide 8 in \texttt{movies.py} and the two tests from slide 11 in \texttt{test\_movies.py}, with \texttt{from movies import ratings\_per\_movie} on top. Commit both files with git.
-  \item Tell students to paste only course code and synthetic rows into an assistant.
+\begin{itemize}[nosep]
+\item Project the deck \texttt{slides/10\_docker\_images.pdf}.
+\item Print the worksheet \texttt{handouts/week\_5/thurs.pdf}, one per student.
+\item Build the reference project in \texttt{instructor/movie-stats/} beforehand, so that the \texttt{python:3.12-slim} download and the package install are rehearsed. The instructor run needs a \texttt{data} folder with the course dataset.
+\item Rehearse the quoted \texttt{-v} path on WSL2 and macOS [sorry].
+\item Prepare a starter folder with \texttt{stats.py}, \texttt{requirements.txt} and \texttt{.gitignore} from the reference project for students without a working copy. Each student supplies the \texttt{data} folder from earlier weeks.
+\item Remind students to open Docker Desktop on arrival.
 \end{itemize}
 
 \section{Timing}
-\begin{tabularx}{\textwidth}{lXl}
+\begin{tabularx}{\linewidth}{llX}
 \toprule
-Minutes & Content & Slides or worksheet part \\
+Minutes & Length & Content \\
 \midrule
-0--30 (30) & Assistants, requests, a planted defect, testing, rules, narration & Slides 1--20 \\
-30--36 (6) & Requests and rules & Warm-up \\
-36--46 (10) & Trace, test, fix & Part A \\
-46--60 (14) & Test and fix on synthetic data & Part B \\
-60--72 (12) & Group round with roles & Part C \\
-72--80 (8) & No assistant & Part D \\
-80--85 (5) & Movies without ratings, or finishing part D & Stretch \\
-85--90 (5) & Written answers, then a read-out & Exit questions \\
+0--10 & 10 & Slide 1. Part 1, warm up \\
+10--21 & 11 & Slides 2--6. Example story, analogy, five lines of the \texttt{Dockerfile} \\
+21--29 & 8 & Slide 7. Part 2, Dockerfile \\
+29--34 & 5 & Slides 8--9. Build command and build repair \\
+34--44 & 10 & Slide 10. Part 3, image build \\
+44--48 & 4 & Slide 11. Part 4, checkpoint \\
+48--53 & 5 & Slides 12--13. Mounted data and expected output \\
+53--65 & 12 & Slide 14. Part 5, lab with mounted data \\
+65--69 & 4 & Slide 15. Part 6, checkpoint \\
+69--71 & 2 & Slide 16. Rebuild after a change \\
+71--79 & 8 & Slide 17. Part 7, lab with rebuild \\
+79--81 & 2 & Slide 18. Commit and push \\
+81--87 & 6 & Slide 19. Part 8, lab with commit \\
+87--90 & 3 & Slide 20. Recap and preview of Week 6 \\
 \midrule
-90 & Total, 30 of slides and 60 of exercises & \\
+Total & 90 & \\
 \bottomrule
 \end{tabularx}
 
-\section{Teaching and facilitation notes}
-\subsection*{Assistants (slides 1--3)}
-Keep the poll free of judgment. Ask for one time an answer was wrong. Students may assume that anything pasted stays on their laptop.
+\section{Story and analogy}
+\subsection*{Example story}
+A student explains a soup to a friend from memory and forgets a step. After the student writes the recipe down, the friend follows the page in another kitchen and cooks the same dish. Use the story on slides 2, 18 and 20.
 
-\subsection*{Prompt contents (slides 4--5)}
-If an assistant is on the projector, send the weak request and then the stronger one and compare what each answer assumed. Do not promise any particular answer.
+\subsection*{Analogy}
+An image is a recipe, a container is the cooked meal.
 
-\subsection*{Ratings per movie (slides 6--8)}
-Have the room vote to keep or reject the code on slide 8 before revealing anything. Students may accept it because the branch structure looks familiar.
+The \texttt{Dockerfile} is the written page from which Docker produces the image. Each run of the image gives a new container.
 
-\subsection*{Code reading (slides 9--10)}
-Trace the three rows on the board with a two-column table. Edit a line of the committed \texttt{movies.py}, show \texttt{git diff}, then \texttt{git restore movies.py}, and warn that \texttt{restore} discards uncommitted edits without asking.
+\section{Teaching notes}
+\begin{itemize}[nosep]
+\item The student Docker workflow is \texttt{docker build}, \texttt{docker run -v} and \texttt{docker images}, followed by the Git commands from Week 3.
+\item The reference file is \texttt{instructor/movie-stats/Dockerfile}.
+\item The data folder is never copied into the image. Check every \texttt{git status} list before the commit.
+\end{itemize}
 
-\subsection*{Testing (slides 11--14)}
-Run \texttt{python -m pytest -q} before and after the fix. The summary reads \texttt{1 failed, 1 passed} before the fix and \texttt{2 passed} after it. The empty-list test passes on the broken code too. Students may edit the expected value to match the output; ask where that value came from.
-
-\subsection*{Procedure and rules (slides 15--17)}
-Discuss a timed assessment whose instructions are silent, a live interview where completion pops up in the editor, and a class assignment. Students may read silence as permission.
-
-\subsection*{Narration (slide 18)}
-Model thirty seconds of narration while rejecting an answer, naming the failing input.
-
-\subsection*{Pair practice (slides 19--20)}
-Form groups and open the worksheet.
-
-\subsection*{Warm-up and part A}
-Ask two groups with different answers to the interview row to explain them. In part A, require the written expected result before any run.
-
-\subsection*{Part B}
-A group that adds only \texttt{reverse=True} should compare the returned shape with the requirement.
-
-\subsection*{Parts C and D}
-Assign roles in the first minute. Check that no real names or personal data go into an assistant. In part D, walk the room and check that chat panels and completion are off.
-
-\subsection*{Stretch and exit questions}
-Hand the stretch only to groups with a finished part D. Read the exit answers aloud.
-
-
-\newpage
 \section{Answer key}
-\begin{multicols}{2}
-\subsection*{Warm-up}
-The request has a goal and lacks files, interface, and test. The three rows are \emph{ask first}, \emph{do not use}, and \emph{use within limits} (explaining the traceback).
-
-\subsection*{Part A}
-Expected \texttt{\{7: 2, 9: 1\}}, actual \texttt{\{7: 1, 9: 0\}}. The first rating of each movie is stored as 0.
-\begin{lstlisting}[language=Python,numbers=left]
-def ratings_per_movie(rows):
-    counts = {}
-    for user, movie, rating in rows:
-        counts[movie] = counts.get(movie, 0) + 1
-    return counts
-\end{lstlisting}
-
-\subsection*{Part B}
-Expected \texttt{[(2, 3), (5, 2)]}. The attempt returns \texttt{[8, 5]}. It sorts from fewest to most, returns ids without counts, and leaves ties to dictionary order.
-\begin{lstlisting}[language=Python,numbers=left]
-def top_movies(rows, k):
-    counts = ratings_per_movie(rows)
-    order = sorted(counts, key=lambda m: (-counts[m], m))
-    return [(m, counts[m]) for m in order[:k]]
-\end{lstlisting}
-On the file the result is \texttt{[(3, 20), (23, 19), (8, 18)]}. Cost is expected $O(n)$ counting plus $O(m\log m)$ sorting for $n$ rows and $m$ distinct movies.
-
-\subsection*{Part C}
-\texttt{int(rating)} drops the half point. On \texttt{[(1,7,4.0), (2,7,3.5), (1,9,5.0)]} the expected result is \texttt{\{7: 3.75, 9: 5.0\}} and the attempt returns \texttt{\{7: 3.5, 9: 5.0\}}. Other small inputs are acceptable. For movie 3 the correct mean is 2.95 (the attempt gives 2.7).
-\begin{lstlisting}[language=Python,numbers=left]
-def average_rating(rows):
-    total, counts = {}, {}
-    for user, movie, rating in rows:
-        total[movie] = total.get(movie, 0) + rating
-        counts[movie] = counts.get(movie, 0) + 1
-    return {m: total[m] / counts[m] for m in total}
-\end{lstlisting}
-A sample request reads as follows. Goal, mean rating per movie. Files, \texttt{movies.py} only. Interface, \texttt{average\_rating(rows)} returns a dictionary. Test, the small input above. Only the code and synthetic rows may be pasted.
-
-\subsection*{Part D}
-\begin{lstlisting}[language=Python,numbers=left]
-def ratings_per_user(rows):
-    counts = {}
-    for user, movie, rating in rows:
-        counts[user] = counts.get(user, 0) + 1
-    return counts
-\end{lstlisting}
-The file has 25 users, and the only count is 20.
-
-\subsection*{Stretch}
-\begin{lstlisting}[language=Python,numbers=left]
-def all_counts(movie_ids, rows):
-    counts = ratings_per_movie(rows)
-    return {m: counts.get(m, 0) for m in movie_ids}
-\end{lstlisting}
-With the loader from part B, append
-\begin{lstlisting}[language=Python,numbers=left]
-with open("movies.csv", newline="") as f:
-    ids = [int(r["movieId"]) for r in csv.DictReader(f)]
-full = all_counts(ids, rows)
-print(len(full), [m for m in full if full[m] == 0])
-\end{lstlisting}
-The output is \texttt{40 [36, 37, 38, 39, 40]}.
-
-\subsection*{Exit questions}
-\begin{enumerate}
-  \item Goal, files, interface, test.
-  \item Very little. The attempt in part A returns \texttt{\{\}} for an empty list and is wrong.
-  \item Ask, and work without an assistant until permission is given.
+\subsection*{Part 1}
+\begin{enumerate}[nosep]
+\item An image is the stored file, and a container is one running copy of it.
+\item \texttt{docker run -it python}, left with \texttt{exit()}.
+\item No. The new container starts from the image, which never received the file.
+\end{enumerate}
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item \texttt{FROM python:3.12-slim}
+\item \texttt{RUN pip install -r requirements.txt}
+\item \texttt{CMD ["python", "stats.py", "data/ratings.csv"]}
+\item No.
+\item All three are listed.
+\end{enumerate}
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item The current folder, which Docker reads for the build.
+\item Name \texttt{movie-stats}, tag \texttt{week5}.
+\item Depends on the laptop. See the common errors.
+\end{enumerate}
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item An entry with \texttt{movie-stats} and \texttt{week5}. The identifier, size and column layout vary [sorry].
+\end{enumerate}
+\subsection*{Part 5}
+\begin{enumerate}[nosep]
+\item A \texttt{FileNotFoundError} naming \texttt{data/ratings.csv}.
+\item \texttt{rows: 100836}, then \texttt{columns: userId, movieId, rating, timestamp}, then \texttt{mean rating:} with a two-decimal value [sorry].
+\item The two outputs agree.
+\item The laptop path is the \texttt{data} folder in \texttt{movie-stats}. The container path is \texttt{/app/data}.
+\end{enumerate}
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item \texttt{rows: 100836}
+\end{enumerate}
+\subsection*{Part 7}
+\begin{enumerate}[nosep]
+\item The old image prints \texttt{rows: 100836}.
+\item \texttt{row count: 100836}
+\item The image keeps the copy of the file made at build time.
+\item \texttt{rows: 100836}
+\end{enumerate}
+\subsection*{Part 8}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item \texttt{Dockerfile} as new and \texttt{README.md} as modified.
+\item No written answer.
+\item Docker and a \texttt{data} folder with the dataset.
+\item The image stays smaller, the data is not passed to everyone who gets the image, and each person mounts a local copy.
 \end{enumerate}
 
-\subsection*{Complete check}
-Put the loader, \texttt{TINY} from part B, and the fixed functions in one file, followed by
-\begin{lstlisting}[language=Python,numbers=left]
-SMALL = [(1, 7, 4.0), (2, 7, 3.5), (1, 9, 5.0)]
+\subsection*{Stretch item}
+The folder holds \texttt{requirements.txt} and \texttt{stats.py}.
 
-def test_counts():
-    assert ratings_per_movie(SMALL) == {7: 2, 9: 1}
-    assert ratings_per_movie([]) == {}
-
-def test_top():
-    assert top_movies(TINY, 2) == [(2, 3), (5, 2)]
-    assert top_movies([], 2) == []
-
-def test_average():
-    assert average_rating(SMALL) == {7: 3.75, 9: 5.0}
-    assert average_rating([]) == {}
-\end{lstlisting}
-Run with \texttt{python -m pytest -q FILE.py}. The summary reports \texttt{3 passed}. To check the file results, append
-\begin{lstlisting}[language=Python,numbers=left]
-print(top_movies(rows, 3))
-print(round(average_rating(rows)[3], 3))
-u = ratings_per_user(rows)
-print(len(u), set(u.values()))
-\end{lstlisting}
-and run with \texttt{python FILE.py}. The output follows.
-\begin{lstlisting}
-[(3, 20), (23, 19), (8, 18)]
-2.95
-25 {20}
-\end{lstlisting}
-
-\subsection*{Common errors}
+\section{Common errors}
 \begin{pitfall}
-\begin{itemize}
-  \item \texttt{FileNotFoundError}, raised when the terminal is outside the folder that holds the file.
-  \item Reading ids from the file without \texttt{int}, so that \texttt{"10"} sorts before \texttt{"2"}.
-  \item Expected values copied from the program output.
-  \item Using \texttt{reverse=True} on the key \texttt{(counts[m], m)}, which puts the larger id first on ties.
+\begin{itemize}[nosep]
+\item A message that \texttt{docker build} requires one argument means the final dot is missing.
+\item A failure to read the Dockerfile means a wrong folder or a name such as \texttt{Dockerfile.txt}.
+\item For \texttt{No matching distribution found}, set the tag in \texttt{FROM} to the Python version of the laptop, such as \texttt{3.13-slim}, and build again.
+\item For \texttt{FileNotFoundError} with the mount, check the folder with \texttt{pwd}, run \texttt{ls data} and check \texttt{/app/data}.
+\item Options such as \texttt{-v} go before the image name.
+\item Unchanged output after an edit means the file was not saved or the image was not rebuilt.
+\item For \texttt{ModuleNotFoundError} naming a student file, add the file to the \texttt{COPY} line. For a package, add it to \texttt{requirements.txt}. Build again.
+\item For a rejected push, run \texttt{git pull}, then \texttt{git push} [sorry].
 \end{itemize}
 \end{pitfall}
 
-\subsection*{Fallback}
+\subsection*{Tooling fallback}
 \begin{notebox}
-Without an assistant or a network, the printed attempts replace live answers, and a group member can play the assistant by answering a written four-part request. Without pytest, call each test function at the bottom of the file and run with \texttt{python}. Without a laptop, trace parts A to C on paper.
+A student whose laptop cannot run Docker uses GitHub Codespaces [sorry] with a copy of the data, or works beside a partner and writes the \texttt{Dockerfile} on the student's own laptop.
 \end{notebox}
-\end{multicols}
 \end{document}

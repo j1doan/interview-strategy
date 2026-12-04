@@ -1,83 +1,60 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\setlist{nosep}
-\title{Mock Coding and SQL Interviews}
+\lstset{aboveskip=4pt,belowskip=4pt}
+\setlist{itemsep=2pt}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{5.5mm}\hrule}
+\title{Mock Interviews on Functions}
 \meeting{Week 10, Tuesday}
 \begin{document}
 \maketitle
-Names \hrulefill
 
-\begin{notebox}[Group work]
-All work is done in class, in groups of 3. Parts A to D take 60 minutes.
+Name \hrulefill
+
+\begin{keyidea}[Analogy]
+A mock interview is a dress rehearsal.
+\end{keyidea}
+
+\begin{notebox}[Packets]
+The last three pages are interviewer packets. Read a packet only when you are the interviewer for that round.
 \end{notebox}
 
-\section*{Part A. Pattern Warm-up}
-Time 7 minutes.
+\section*{Candidate checklist}
+Restate the input and output. Ask clarifying questions. Say a small example and its answer. Say the plan. Type while describing each step. Say each expected result, then run. When stuck, say what is unclear, work a tiny case, check one line and ask for a hint.
 
-Name a pattern (hash map, two pointers, stack or join) and the first step for each task.
+\section*{1. Guided practice (8 min)}
+\begin{enumerate}
+\item Run the lines one at a time.
+\begin{lstlisting}
+mkdir ~/mock
+cd ~/mock
+source ~/movie-stats/.venv/bin/activate
+\end{lstlisting}
+\item In VS Code, create \texttt{practice.py} in the \texttt{mock} folder with these invented rows, then save.
+\begin{lstlisting}[language=Python]
+import pandas as pd
 
-\begin{tabularx}{\linewidth}{Xp{3cm}p{4.5cm}}
-\toprule
-Task & Pattern & First step\\
-\midrule
-Count how often each word appears. & & \\[2mm]
-In a sorted list, compare the smallest and largest remaining values. & & \\[2mm]
-Undo the latest edit in a text editor. & & \\[2mm]
-List every product with its number of orders, including products with none. & & \\[2mm]
-\bottomrule
-\end{tabularx}
-
-\section*{Part B. SQL in Pairs}
-Time 12 minutes.
-
-In a group of 3, one member reviews. Save this script as \texttt{gear.py} and run \texttt{python3 gear.py}. Replace the query for each task. The member typing changes after B1.
-
-\begin{lstlisting}[language=Python,numbers=left]
-import sqlite3
-db = sqlite3.connect(":memory:")
-db.executescript("""
-CREATE TABLE members(mid INTEGER PRIMARY KEY, name TEXT);
-CREATE TABLE loans(mid INTEGER, item TEXT, days INTEGER);
-INSERT INTO members VALUES (1,'Ana'),(2,'Ben'),(3,'Chi'),(4,'Dee');
-INSERT INTO loans VALUES (1,'tent',3),(1,'stove',1),(2,'tent',6),
-  (1,'lamp',2),(3,'lamp',4);
-""")
-query = """SELECT * FROM members;"""
-for row in db.execute(query): print(row)
+RATINGS = pd.DataFrame({
+    "userId": [1, 1, 2, 2, 3, 4],
+    "movieId": [10, 20, 10, 30, 30, 30],
+    "rating": [4.0, 5.0, 3.0, 2.0, 4.0, 3.0],
+    "timestamp": [1, 2, 3, 4, 5, 6],
+})
 \end{lstlisting}
 
-\newpage
-\begin{example}{Loans per member}
-\textbf{B1.} Show each member's name and number of loans, including members with none. Order by the number from largest to smallest, then by name.
-\end{example}
+\item Give the spoken opening for \texttt{row\_count(ratings)}, which returns the number of rows. Write your example and its answer.\wl
+\item Write the function below the table, add a \texttt{print} call on \texttt{RATINGS}, predict the output, save and run \texttt{python3 practice.py}. Predicted output \wl
+\item Swap partners' roles. Repeat for \texttt{column\_names(ratings)}, which returns the column names as a list. Predicted output \wl
+\end{enumerate}
 
-Predicted rows \hrulefill
+\section*{2. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{python3 practice.py}. Copy the two output lines.\wl\wl
+\end{enumerate}
 
-Query
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-
-\begin{example}{Largest loan totals}
-\textbf{B2.} Count only loans longer than 1 day. Show the two members with the largest total of days, with the name and the total. Break ties by name.
-\end{example}
-
-Predicted rows \hrulefill
-
-Query
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-
-
-\section*{Part C. Mock Coding Rounds}
-Time 36 minutes.
-
-Three rounds of 12 minutes. Do not read a packet before its round. The candidate turns this worksheet face down and types in an empty file.
-
+\section*{Roles and observer sheet}
 \begin{tabularx}{\linewidth}{lXXX}
 \toprule
 Round & Candidate & Interviewer & Observer\\
@@ -90,131 +67,135 @@ Round & Candidate & Interviewer & Observer\\
 
 In a group of 4, members 3 and 4 share the candidate role in round 3, and member 4 helps observe rounds 1 and 2.
 
-\begin{tabularx}{\linewidth}{lX}
+Each round lasts 12 minutes. Minutes 0 to 2 are the opening, minutes 2 to 9 are code and tests, and minutes 9 to 12 are feedback. The candidate turns the worksheet face down. The observer writes on the sheet below, on the candidate's worksheet.
+
+\begin{tabularx}{\linewidth}{Xp{4cm}}
 \toprule
-Round minutes & Step\\
+Behavior seen in your candidate round & Minute\\
 \midrule
-0 to 2 & Interviewer reads the prompt aloud; candidate asks questions and gives an example\\
-2 to 9 & Candidate plans, codes, tests and states the cost\\
-9 to 12 & Observer and interviewer give feedback; pass this worksheet on\\
+Restated the question & \\[3mm]
+Gave an example & \\[3mm]
+Planned before typing & \\[3mm]
+Predicted a test result & \\[3mm]
 \bottomrule
 \end{tabularx}
 
-The interviewer answers questions from the packet and gives no verdict during the coding minutes.
+One thing that worked \wl\wl
 
-\begin{minipage}{\linewidth}
-Observer sheet (write the minute each behavior appears, then tell the candidate one thing that worked and one to change)
+One thing to change \wl\wl
 
-\begin{tabularx}{\linewidth}{Xp{2.2cm}p{2.2cm}p{2.2cm}}
-\toprule
-Behavior & Round 1 & Round 2 & Round 3\\
-\midrule
-Restated the problem & & & \\[3mm]
-Gave an example & & & \\[3mm]
-Planned before code & & & \\[3mm]
-Tested an edge case & & & \\[3mm]
-Stated the cost & & & \\[3mm]
-Worked well & & & \\[8mm]
-To change & & & \\[8mm]
-\bottomrule
-\end{tabularx}
-\end{minipage}
-\medskip
-
-\begin{example}{Packet 1. Sorted Squares}
-\textbf{Prompt.} Write \texttt{sorted\_squares(nums)}. The list \texttt{nums} holds integers sorted from small to large. Return a new list of their squares, also sorted from small to large. For example, \texttt{[-2, 1, 3]} gives \texttt{[1, 4, 9]}. Aim for one pass without calling a sort.
-
-Answers to clarifying questions
-\begin{itemize}
-\item Values can be negative or repeated.
-\item The list can be empty.
-\item The input list stays unchanged.
-\end{itemize}
-Hints, one at a time, after about a minute without progress
+\section*{3. Round 1 (12 min)}
+Member 1 is the candidate, with Packet 1. All candidates type in \texttt{practice.py}.
 \begin{enumerate}
-\item Where in the input can the largest square be?
-\item Put one index at each end.
-\item Fill the result from its last position backward.
+\item Candidate or observer, write one clarifying question that was asked.\wl
 \end{enumerate}
-Test inputs (the candidate states each expected result before running) \texttt{[-4, -1, 0, 3, 10]}, \texttt{[]}, \texttt{[-5, -3, -2]}, \texttt{[-2, 2]}.
-\end{example}
 
+\section*{4. Round 2 (12 min)}
+Member 2 is the candidate, with Packet 2.
+\begin{enumerate}
+\item Write the first test result that was predicted aloud.\wl
+\end{enumerate}
 
+\section*{5. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{python3 practice.py}. Copy the last line of output.\wl
+\item Write the change from your feedback. Before your candidate round, write one thing seen in another round.\wl\wl
+\end{enumerate}
+
+\section*{6. Round 3 (12 min)}
+Member 3 is the candidate, with Packet 3. The tests go in a new file, \texttt{test\_practice.py}, and run with the command below.
+\begin{lstlisting}
+python -m pytest test_practice.py
+\end{lstlisting}
+\begin{enumerate}
+\item Last line of the pytest output \wl
+\end{enumerate}
+
+\section*{7. Second attempt (11 min)}
+\begin{enumerate}
+\item Each member takes about 3 minutes to repeat the opening and plan from that member's round, applying one change. The change practiced \wl
+\item The listener's note on whether the change appeared \wl
+\item Name two things to do after getting stuck.\wl\wl
+\item Why is a result predicted before the code runs?\wl\wl
+\item A candidate has typed in silence for a minute. What can the interviewer ask without using a hint?\wl
+\end{enumerate}
+
+\begin{taskbox}{Stretch item}
+Write a test for \texttt{ratings\_per\_movie} that checks the sum of all the counts for \texttt{RATINGS}. State the expected sum first.\wl\wl
+\end{taskbox}
 \newpage
-\begin{example}{Packet 2. Backspace Text}
-\textbf{Prompt.} Write \texttt{typed(keys)}. The string \texttt{keys} records key presses, and the character \texttt{\#} means backspace. Return the text left on the screen. For example, \texttt{"ho\#i"} gives \texttt{"hi"}.
+\begin{example}{Packet 1. Ratings per movie}
+\textbf{Question to read aloud.} Write \texttt{ratings\_per\_movie(ratings)}, which returns the number of ratings for each \texttt{movieId}.
 
 Answers to clarifying questions
-\begin{itemize}
-\item A backspace on empty text does nothing.
-\item The input can be empty.
-\item No other character is special.
+\begin{itemize}[nosep]
+\item The result is a pandas Series with \texttt{movieId} as the index.
+\item The table can be empty, and the result is then empty.
+\item A movie with no rows does not appear.
+\item The input table stays unchanged.
 \end{itemize}
 Hints, one at a time, after about a minute without progress
-\begin{enumerate}
-\item Which character does a backspace remove?
-\item Keep the characters in a list used as a stack.
-\item Check that the list has an item before popping.
+\begin{enumerate}[nosep]
+\item Which column identifies a movie?
+\item Which pandas method puts rows with the same value into one group?
+\item Group with \texttt{groupby} and count with \texttt{size()}.
 \end{enumerate}
-Test inputs (the candidate states each expected result before running) \texttt{"cat\#r"}, \texttt{"ab\#\#"}, \texttt{"\#a"}, \texttt{""}, \texttt{"abc\#\#\#d"}.
+Tests and expected results. The candidate predicts each result before running.
+\begin{itemize}[nosep]
+\item \texttt{ratings\_per\_movie(RATINGS)} shows 2 for movie 10, 1 for movie 20 and 3 for movie 30.
+\item \texttt{ratings\_per\_movie(RATINGS)[30]} is 3.
+\item \texttt{len(ratings\_per\_movie(RATINGS.head(0)))} is 0.
+\end{itemize}
+Follow-up question. How could the total of the counts check the result?
 \end{example}
-
-
 \newpage
-\begin{example}{Packet 3. First Repeat}
-\textbf{Prompt.} Write \texttt{first\_repeat(items)}. Read the list from left to right and return the first value that has already appeared earlier. Return \texttt{None} if all values differ. For example, \texttt{[5, 7, 7, 5]} gives \texttt{7}.
+\begin{example}{Packet 2. Most rated movies}
+\textbf{Question to read aloud.} Write \texttt{top\_movies(ratings, n)}, which returns the rating counts of the \texttt{n} movies with the most ratings, largest count first.
 
 Answers to clarifying questions
-\begin{itemize}
-\item The values are strings or integers.
-\item The list can be empty.
-\item The second appearance decides which value is first.
+\begin{itemize}[nosep]
+\item The result is a pandas Series with \texttt{movieId} as the index.
+\item The order among tied movies does not matter.
+\item When \texttt{n} exceeds the number of movies, every movie is returned.
+\item \texttt{n} is zero or larger.
 \end{itemize}
 Hints, one at a time, after about a minute without progress
-\begin{enumerate}
-\item What must be remembered about the values already read?
-\item Which structure answers a membership question quickly?
-\item Use a set, and check before adding.
+\begin{enumerate}[nosep]
+\item What has to be counted before anything can be ordered?
+\item Which end of the order should come first?
+\item Use \texttt{sort\_values(ascending=False)}, then \texttt{head(n)}.
 \end{enumerate}
-Test inputs (the candidate states each expected result before running) \texttt{["b", "a", "c", "a", "b"]}, \texttt{["a", "b"]}, \texttt{[]}, \texttt{["z", "z"]}.
+Tests and expected results. The candidate predicts each result before running.
+\begin{itemize}[nosep]
+\item \texttt{top\_movies(RATINGS, 2)} shows movie 30 with 3, then movie 10 with 2.
+\item \texttt{len(top\_movies(RATINGS, 10))} is 3.
+\item \texttt{len(top\_movies(RATINGS, 0))} is 0.
+\end{itemize}
+Follow-up question. Which test would catch a sort in the wrong direction?
 \end{example}
+\newpage
+\begin{example}{Packet 3. Mean rating with tests}
+\textbf{Question to read aloud.} Write \texttt{mean\_rating(ratings)} in \texttt{practice.py}, which returns the mean of the \texttt{rating} column as a float. Then write three tests in \texttt{test\_practice.py}.
 
-
-\section*{Optional Stretch}
-For groups that finish a round or Part B early.
-
-\begin{taskbox}{Stretch task}
-\textbf{S1.} In \texttt{gear.py}, list the names of members with no loans.
-\end{taskbox}
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-
-\begin{taskbox}{Stretch task}
-\textbf{S2.} Write \texttt{same\_text(a, b)}, which is \texttt{True} when two key strings from Packet 2 leave the same text.
-\end{taskbox}
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-
-\begin{taskbox}{Stretch task}
-\textbf{S3.} Change Packet 3 to return the pair of positions of the first repeat, or \texttt{None}.
-\end{taskbox}
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-
-
-\section*{Part D. Exit Questions}
-Time 5 minutes.
-
-\textbf{D1.} When do \texttt{LEFT JOIN} and \texttt{INNER JOIN} return different rows?
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-
-\textbf{D2.} Name two things to do after getting stuck in an interview.
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-
-\textbf{D3.} State the expected running time of your group's best \texttt{first\_repeat} for a list of $n$ values, with a reason.
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-
+Answers to clarifying questions
+\begin{itemize}[nosep]
+\item A table with zero rows raises \texttt{ValueError}.
+\item The result is not rounded.
+\item The test file imports from \texttt{practice}.
+\end{itemize}
+Hints, one at a time, after about a minute without progress
+\begin{enumerate}[nosep]
+\item What should happen before any average is taken?
+\item \texttt{ratings.head(1)} and \texttt{ratings.head(0)} build small tables.
+\item \texttt{with pytest.raises(ValueError):} checks for the error.
+\end{enumerate}
+Tests and expected results. The candidate predicts each result before running.
+\begin{itemize}[nosep]
+\item \texttt{mean\_rating(RATINGS)} is 3.5.
+\item \texttt{mean\_rating(RATINGS.head(1))} is 4.0.
+\item \texttt{mean\_rating(RATINGS.head(0))} raises \texttt{ValueError}.
+\end{itemize}
+Follow-up question. Why raise an error for an empty table when zero could be returned?
+\end{example}
 \end{document}

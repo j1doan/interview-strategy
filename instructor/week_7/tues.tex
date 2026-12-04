@@ -1,19 +1,19 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=0pt}
-\setlength{\parskip}{3pt}
-\usepackage{multicol}
-\title{Two Pointers and Stacks}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{SQLite Queries}
 \meeting{Week 7, Tuesday}
-\begin{document}\maketitle
+\begin{document}
+\maketitle
 
 \begin{objectives}
 By the end of the meeting each student can
 \begin{enumerate}[nosep]
-  \item write a palindrome check that uses two indices and no copy of the string;
-  \item write a bracket matcher that uses a list as a stack;
-  \item state the time and extra memory of both functions and give one reason for each.
+\item load the two course files into a SQLite database with the supplied script;
+\item select, filter, sort and limit rows with SQL;
+\item compute aggregates for a whole table and for groups.
 \end{enumerate}
 \end{objectives}
 
@@ -21,173 +21,140 @@ By the end of the meeting each student can
 
 \section{Room preparation}
 \begin{itemize}[nosep]
-  \item Slide file \texttt{slides/13\_two\_pointers\_stacks.pdf}.
-  \item Each pair needs one laptop with Python 3 in a terminal and an editor. No packages are needed.
-  \item Print the worksheet \texttt{handouts/week\_7/tues.tex}, one per student. Names go at the top.
-  \item Form groups of 3 to 4, or pairs. One laptop per group is enough.
-  \item The Docker Desktop download page should be reachable on the room network, since Thursday needs Docker.
+\item Project the deck \texttt{slides/13\_sqlite\_queries.pdf}.
+\item Print the worksheet \texttt{handouts/week\_7/tues.pdf}, one per student.
+\item Distribute \texttt{load\_db.py} and \texttt{run\_sql.py} from \texttt{instructor/movie-stats/} on the course page or a USB drive.
+\item Each student needs \texttt{movie-stats} with \texttt{data/movies.csv}, \texttt{data/ratings.csv} and a \texttt{.venv} that holds pandas.
+\item Check that \texttt{.gitignore} in the demonstration folder lists \texttt{movies.db}.
+\item Rehearse all commands of the worksheet on the presenting laptop. The module \texttt{sqlite3} comes with Python, so no database server is installed.
 \end{itemize}
-The setup commands are at the top of the worksheet.
 
 \section{Timing}
-\begin{tabularx}{\textwidth}{llX}
+\begin{tabularx}{\linewidth}{llX}
 \toprule
-Minutes & Block (length) & Content \\
+Minutes & Length & Content \\
 \midrule
-0--30 & Slides (30) & Warm-up question and slide 1; palindrome, slides 2--4; two pointers, slides 5--10; stacks, slides 11--12; brackets, slides 13--18; choice and groups, slides 19--20 \\
-30--38 & Part 1 (8) & Paper warm-up \\
-38--50 & Part 2 (12) & Palindrome check \\
-50--64 & Part 3 (14) & Bracket matching \\
-64--85 & Part 4 (21) & Group interview rounds, three of 7 minutes \\
-85--90 & Part 5 (5) & Exit questions \\
+0--10 & 10 & Slides 1--4. Example story, terms, schema, loading script \\
+10--17 & 7 & Slide 5. Part 1, database setup \\
+17--20 & 3 & Slide 6. Part 2, checkpoint \\
+20--31 & 11 & Slides 7--11. Selection, query cycle, filters, sort order \\
+31--52 & 21 & Slide 12. Part 3, row selection \\
+52--55 & 3 & Slide 13. Part 4, checkpoint \\
+55--66 & 11 & Slides 14--17. Aggregates, analogy, grouped counts \\
+66--84 & 18 & Slide 18. Part 5, lab \\
+84--87 & 3 & Slide 19. Part 6, checkpoint \\
+87--90 & 3 & Slide 20. Recap and preview of Thursday \\
 \bottomrule
 \end{tabularx}
 
-The warm-up question to ask aloud on slide 1 is ``Is \texttt{racecar} the same backwards? How did your eyes check it?''
+\section{Story and analogy}
+\subsection*{Example story}
+A club officer asks which movie got the most ratings. The ratings file holds 100836 rows, and counting by hand is out of the question. Use the story on slide 1 and return to it on slides 16, 17 and 20.
+
+\subsection*{Analogy}
+\texttt{GROUP BY} sorts cards into piles and counts each pile.
+
+Each rating is one card. The grouped column decides the pile, and the aggregate describes each pile.
 
 \section{Teaching notes}
-\subsection*{Palindrome problem, slides 2--4}
- Type the three-line version live and run it on \texttt{"Never odd or even"} and \texttt{"0P"}. Watch for a missing \texttt{lower()} or a filter that removes spaces only.
+\begin{itemize}[nosep]
+\item The student workflow is \texttt{source .venv/bin/activate}, \texttt{python load\_db.py} and \texttt{python run\_sql.py sql/queries.sql}.
+\item The terms \texttt{PRIMARY KEY} and \texttt{REFERENCES} are typed today and explained on Thursday.
+\item Demonstrate one query in the file before Part 3.
+\item The script \texttt{run\_sql.py} splits the file at each semicolon.
+\end{itemize}
 
-\subsection*{Two pointers, slides 5--10}
- Put five letters on the board and move two fingers inward. For a live demonstration, add \texttt{print(i, j)} as the first line of the loop and run on \texttt{"ab, BA"}. Watch for a nested \texttt{while} that skips characters and runs past the end; one branch per pass avoids this. If asked about the condition \texttt{i < j}, point out that a single middle character needs no partner. On slide 10 only sketch the pair-sum idea, since round 1 asks for it.
-
-\subsection*{Stacks, slides 11--12}
- Act out push and pop with a pile of books. Type \texttt{[].pop()} live and read the \texttt{IndexError} aloud.
-
-\subsection*{Bracket matching, slides 13--18}
- Ask for a counting solution first, then let \texttt{([)]} break it. Trace \verb|{[()]}| on the board with the room calling out push or pop. Check for two bugs, popping an empty stack on input \texttt{")"} and returning \texttt{True} on input \texttt{"(("}.
-
-\subsection*{Pattern choice, slides 19--20}
-Show the roles for part 4 on slide 20 and hand out the worksheet. Allow about two minutes of the slide block for forming groups.
-
-\subsection*{Group facilitation}
-During the setup, check that one member of each group without Docker Desktop has started the download (Windows users on top of the WSL2 setup from week one). Unfinished installs continue during part 1 on Thursday.
-
-In parts 1 to 3, walk the room and ask each group what the indices or the stack hold at this moment. Move a group on when its time ends, using the answer key for a short hint. In part 4, announce each rotation at 7 minutes and check that the tester writes expected results before the run. Offer the stretch only to groups with all three rounds done.
-
-\newpage
 \section{Answer key}
-\subsection*{Part 1, paper warm-up}
-\texttt{"Taco cat"} compares t with t, a with a, c with c, leaving o, and is a palindrome. \texttt{"ab, BA!"} compares a with A and b with B and is a palindrome. \texttt{"abca"} compares a with a, then b with c, and is no palindrome.
+\subsection*{Part 1}
+No written answers. The folder holds the two scripts, \texttt{sql/schema.sql}, \texttt{sql/check.sql} and a new \texttt{movies.db}.
 
-For \verb|{[()]}(| the stack reads \verb|{|, \verb|{[|, \verb|{[(|, \verb|{[|, \verb|{|, empty, \verb|(|. The string is invalid because one opener is left over.
-
-\subsection*{Parts 2 to 4, code}
-\begin{multicols}{2}
 \subsection*{Part 2}
-\begin{lstlisting}[language=Python,numbers=left]
-def is_palindrome(s):
-    i, j = 0, len(s) - 1
-    while i < j:
-        if not s[i].isalnum():
-            i += 1
-        elif not s[j].isalnum():
-            j -= 1
-        elif s[i].lower() != s[j].lower():
-            return False
-        else:
-            i, j = i + 1, j - 1
-    return True
-\end{lstlisting}
-The four lines print \texttt{True}, \texttt{False}, \texttt{True}, \texttt{False}. Time $O(n)$, extra memory $O(1)$.
+\begin{enumerate}[nosep]
+\item \texttt{(9742,)}
+\item \texttt{(100836,)}
+\end{enumerate}
 
 \subsection*{Part 3}
-\begin{lstlisting}[language=Python,numbers=left]
-def is_valid(s):
-    opener = {")": "(", "]": "[", "}": "{"}
-    stack = []
-    for c in s:
-        if c not in opener:
-            stack.append(c)
-        elif not stack or stack.pop() != opener[c]:
-            return False
-    return not stack
-\end{lstlisting}
-The four lines print \texttt{True}, \texttt{False}, \texttt{False}, \texttt{False}. Time $O(n)$, extra memory $O(n)$. The input \texttt{")"} exposes a pop from an empty stack. The input \texttt{"(("} exposes a missing final empty-stack test.
-
-\subsection*{Round 1}
-\begin{lstlisting}[language=Python,numbers=left]
-def pair_with_sum(nums, target):
-    i, j = 0, len(nums) - 1
-    while i < j:
-        total = nums[i] + nums[j]
-        if total == target:
-            return (i, j)
-        if total < target:
-            i += 1
-        else:
-            j -= 1
-    return None
-\end{lstlisting}
-The three lines print \texttt{(0, 4)}, \texttt{None}, \texttt{(0, 1)}. A move is safe because, if the sum is too small, \texttt{nums[i]} is too small even with the largest remaining partner, so position \texttt{i} can be dropped. The other case mirrors it. Time $O(n)$, extra memory $O(1)$.
-
-\subsection*{Round 2}
-\begin{lstlisting}[language=Python,numbers=left]
-def remove_pairs(s):
-    stack = []
-    for c in s:
-        if stack and stack[-1] == c:
-            stack.pop()
-        else:
-            stack.append(c)
-    return "".join(stack)
-\end{lstlisting}
-The two lines print \texttt{ca} and \texttt{a}. Time $O(n)$, extra memory $O(n)$.
-
-\subsection*{Round 3}
-\begin{lstlisting}[language=Python,numbers=left]
-def reverse_letters(s):
-    t = list(s)
-    i, j = 0, len(t) - 1
-    while i < j:
-        if not t[i].isalpha():
-            i += 1
-        elif not t[j].isalpha():
-            j -= 1
-        else:
-            t[i], t[j] = t[j], t[i]
-            i, j = i + 1, j - 1
-    return "".join(t)
-\end{lstlisting}
-The two lines print \texttt{E-dC-ba} and \texttt{12!}. Time $O(n)$, extra memory $O(n)$ for the list.
-
-\subsection*{Stretch}
-\begin{lstlisting}[language=Python,numbers=left]
-def first_error(s):
-    pair = {")": "(", "]": "[", "}": "{"}
-    stack = []
-    for k, c in enumerate(s):
-        if c not in pair:
-            stack.append((c, k))
-        elif not stack or stack.pop()[0] != pair[c]:
-            return k
-    return stack[0][1] if stack else -1
-\end{lstlisting}
-On \texttt{"()"}, \texttt{"(]"}, \texttt{"())"}, \texttt{"(()"} the results are \texttt{-1}, \texttt{1}, \texttt{2}, \texttt{0}.
-
-\end{multicols}
-\subsection*{Exit questions}
 \begin{enumerate}[nosep]
-  \item The two-index check stores two integers, while the reversed copy grows with the string.
-  \item In \texttt{([)]} the counts match and the pairs cross.
-  \item The stack holds the openers not yet closed, newest on top.
+\item \texttt{(1, 10)} and \texttt{(2, 10)}.
+\item \texttt{(2, 10, 4.0, 3)}.
+\item Four values in each of ten rows.
+\begin{lstlisting}[language=SQL]
+-- 2 Ten newest ratings
+SELECT * FROM ratings ORDER BY rating_time DESC LIMIT 10;
+\end{lstlisting}
+\item No written answer.
+\item The query is below.
+\begin{lstlisting}[language=SQL]
+-- 7 Comedy titles in alphabetical order
+SELECT title FROM movies WHERE genres = 'Comedy' ORDER BY title LIMIT 20;
+\end{lstlisting}
+\item \texttt{sqlite3.OperationalError: no such column: Comedy}
+\item \texttt{SELECT title, genres FROM movies LIMIT 3;}
+\end{enumerate}
+
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item Yes.
+\item The title depends on the dataset. It is the first of the printed titles in sorted order.
+\end{enumerate}
+
+\subsection*{Part 5}
+\begin{enumerate}[nosep]
+\item 100836.
+\item Query 3 is in the listing below.
+\item The first digits agree. The program rounds to two decimal places.
+\item Query 5 is in the listing below.
+\item Query 6 is in the listing below.
+\item The officer's query is the last one in the listing.
+\begin{lstlisting}[language=SQL]
+-- 1 Number of rows in ratings
+SELECT COUNT(*) FROM ratings;
+-- 3 Number of ratings equal to 5.0
+SELECT COUNT(*) FROM ratings WHERE rating = 5.0;
+-- 4 Mean rating
+SELECT AVG(rating) FROM ratings;
+-- 5 Rows for each rating value
+SELECT rating, COUNT(*) FROM ratings GROUP BY rating ORDER BY rating;
+-- 6 Ten users with the most ratings
+SELECT user_id, COUNT(*) AS n FROM ratings GROUP BY user_id ORDER BY n DESC LIMIT 10;
+-- officer, goes in sql/check.sql
+SELECT movie_id, COUNT(*) AS n FROM ratings GROUP BY movie_id ORDER BY n DESC LIMIT 1;
+\end{lstlisting}
+\item \texttt{(10, 2)} and \texttt{(20, 1)}, in either order.
+\item 12.0, 3.0 and 5.0.
+\item Any sentence stating that rows with the same value form one pile and the aggregate is computed for each pile.
+\end{enumerate}
+
+\subsection*{Stretch item}
+\begin{lstlisting}[language=SQL]
+SELECT movie_id, AVG(rating) FROM ratings WHERE rating >= 4 GROUP BY movie_id;
+\end{lstlisting}
+On the practice rows the result is \texttt{(10, 4.5)}.
+
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item Seven.
+\item Ten.
 \end{enumerate}
 
 \section{Common errors}
 \begin{pitfall}
 \begin{itemize}[nosep]
-  \item A loop that never ends points to an index left unmoved after a successful comparison.
-  \item \texttt{IndexError: pop from empty list} means the empty-stack test is missing or comes after \texttt{pop}.
-  \item If \texttt{"(("} returns \texttt{True}, the function ends with \texttt{return True} instead of \texttt{return not stack}.
-  \item If the pair sum returns one position twice, the loop uses \texttt{i <= j}.
-  \item If nothing is printed, check that the file was saved and that the right file was run.
+\item For \texttt{No module named 'pandas'}, run \texttt{source .venv/bin/activate}.
+\item A \texttt{FileNotFoundError} means a missing or misplaced file. Check \texttt{sql/} and \texttt{data/}.
+\item For \texttt{no such table}, correct any error in \texttt{schema.sql} and run \texttt{python load\_db.py} again.
+\item Counts of zero follow a load that stopped after creating the tables. Run the loading script again and read its error.
+\item For \texttt{no such column: movieId}, use \texttt{movie\_id}.
+\item A syntax error near a second \texttt{SELECT} points to a missing semicolon.
+\item A syntax error near \texttt{ORDER} or \texttt{WHERE} points to clauses in the wrong order.
+\item A single row for a grouped question means \texttt{GROUP BY} is missing.
+\item A terminal that keeps printing rows stops with Ctrl-C.
 \end{itemize}
 \end{pitfall}
 
-\section{Tooling fallback}
+\subsection*{Tooling fallback}
 \begin{notebox}
-A group needs only one working laptop. If none is available, trace on paper. Students write a table of \texttt{i}, \texttt{j}, and the action for \texttt{"ab, BA"}, and the stack after each character of \verb|([{}])|. The first table has rows (0, 5) match, (1, 4) match, (2, 3) skip left, then (3, 3) stop. The stack reads \verb|(|, then \verb|([|, \verb|([{|, \verb|([|, \verb|(|, and finally empty.
+A student whose laptop cannot load the database works beside a partner and alternates typing. The paper items on the practice rows need no laptop.
 \end{notebox}
-
 \end{document}

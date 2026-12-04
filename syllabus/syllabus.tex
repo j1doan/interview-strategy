@@ -5,7 +5,7 @@
 \usepackage{longtable,colortbl}
 \renewcommand\coursename{UC San Diego}
 \newcommand\lnth[1]{\textcolor{lnblue}{\sffamily\bfseries\small #1}}
-\title{Data Science and Engineering Internship Interview Preparation}
+\title{Data Science Tools and Skills}
 \meeting{Winter 2027}
 \renewcommand\bannerterm{}
 \begin{document}
@@ -15,85 +15,72 @@
 \renewcommand\arraystretch{1.15}
 \begin{tabularx}{\linewidth}{@{}>{\bfseries}l>{\raggedright\arraybackslash}X@{}}
 Instructor & [Instructor name and contact] \\
-Meetings & Tuesday and Thursday, 3:30 to 5:00 p.m., January 5 to March 11, 2027 \\
-Location & [Location] \\
-Audience & Freshman and sophomore data science and engineering students looking for a first internship \\
-Prerequisite & Python programming \\
-Credit and grading & No credit. Pass or no pass \\
-Homework & None required. Practice happens in class, and you can take worksheets home \\
+Meetings & Planned for Tuesday and Thursday, 3:30 to 5:00 p.m., January 5 to March 11, 2027. Time to be confirmed \\
+Location & To be confirmed \\
+Prerequisite & None \\
+Format & Informal seminar with no grade \\
 \end{tabularx}
 \end{objectives}
 
-\section*{Course description}
-This course gets you ready for first internship interviews. You work with the terminal, Git, testing, SQL, Docker, remote machines and AI coding assistants, solve short beginner algorithm problems and practice talking about your own work. If you have a file ending in \texttt{\_final\_FINALv2}, the early meetings on Git are for you.
+\section*{Course overview}
+This course prepares students to use the software tools that Data Science classes at UC San Diego require. One project, movie statistics on the MovieLens ml-latest-small dataset, grows through the first seven weeks so that the tools are used together. The final two weeks cover internship interviews.
 
 \section*{Learning outcomes}
-By the end of the quarter you should be able to
+After the course, a student can
 \begin{itemize}[nosep]
-  \item solve a short coding problem out loud, test it and say how its cost grows;
-  \item save and share work with Git and GitHub;
-  \item write basic tests and SQL queries, and check code that an AI assistant wrote;
-  \item explain what the terminal, Docker and a remote machine are for;
-  \item answer behavioral questions and describe a piece of your technical work.
+  \item run a Python program from the terminal and find a bug in it;
+  \item save a project with Git and GitHub;
+  \item test a function and check AI-written code against the tests;
+  \item run a program in a Docker container and a long job on DSMLP;
+  \item answer questions about data with SQL queries.
 \end{itemize}
 
 \section*{Meeting format}
-Each meeting lasts 90 minutes. The first 30 are slides with live demonstrations. In the other 60 you work through a printed worksheet in pairs or small groups.
+Meetings last 90 minutes. In Weeks 1 to 7, Meeting 1 is instruction in short blocks with guided steps on the student laptop. Meeting 2 opens with an ungraded 10-minute warm-up, followed by instruction and a lab. About one hour per week outside class goes to repeating the steps and finishing the lab. A student who misses a week completes its lab before the next Meeting 1. Students are asked to commit to attending the meetings regularly. Attendance is not graded, and the sign-in code on the first slide is optional.
 
 \newpage
 \section*{Schedule}
-\begin{longtable}{@{}rrl>{\raggedright\arraybackslash}p{6.1cm}>{\raggedright\arraybackslash}p{4cm}@{}}
+\begin{longtable}{@{}rrl>{\raggedright\arraybackslash}p{9cm}@{}}
 \toprule
 \rowcolor{lnbluebg}
-\lnth{No.} & \lnth{Week} & \lnth{Date} & \lnth{Topic} & \lnth{Coding practice} \\
+\lnth{No.} & \lnth{Week} & \lnth{Date} & \lnth{Topic} \\
 \midrule
 \endhead
-1 & 1 & Tu Jan 5 & First internship interviews & Most common genre \\
-2 & 1 & Th Jan 7 & Command line, files, paths, search & Count matching lines \\
-3 & 2 & Tu Jan 12 & Python scripts and virtual environments & Remove duplicates \\
-4 & 2 & Th Jan 14 & Tracebacks, debugger, asking for help & Second largest value \\
-5 & 3 & Tu Jan 19 & Git local history & None \\
-6 & 3 & Th Jan 21 & GitHub branches and pull requests & Merge two sorted lists \\
-7 & 4 & Tu Jan 26 & GitHub profile and resume & None \\
-8 & 4 & Th Jan 28 & Testing with pytest & Median with edge cases \\
-9 & 5 & Tu Feb 2 & Big-O, hash maps and sets & Two sum, anagram \\
-10 & 5 & Th Feb 4 & AI coding assistants & Ratings per movie \\
-11 & 6 & Tu Feb 9 & SQL filtering and aggregates & Query practice \\
-12 & 6 & Th Feb 11 & SQL keys and joins & Query practice \\
-13 & 7 & Tu Feb 16 & Two pointers and stacks & Palindrome, parentheses \\
-14 & 7 & Th Feb 18 & Docker images and containers & None \\
-15 & 8 & Tu Feb 23 & Remote machines with SSH and tmux & None \\
-16 & 8 & Th Feb 25 & pandas and notebooks & Group and average \\
-17 & 9 & Tu Mar 2 & Behavioral interviews & None \\
-18 & 9 & Th Mar 4 & Explaining technical work & None \\
-19 & 10 & Tu Mar 9 & Mock coding and SQL interviews & Mixed review \\
-20 & 10 & Th Mar 11 & Mock behavioral and tool interviews & None \\
+1 & 1 & Tu Jan 5 & Files and folders \\
+2 & 1 & Th Jan 7 & File search and a first script \\
+3 & 2 & Tu Jan 12 & VS Code, virtual environments and scripts \\
+4 & 2 & Th Jan 14 & Tracebacks, debugger and notebooks \\
+5 & 3 & Tu Jan 19 & Git local history \\
+6 & 3 & Th Jan 21 & GitHub and README files \\
+7 & 4 & Tu Jan 26 & Tests and docstrings \\
+8 & 4 & Th Jan 28 & AI coding assistants \\
+9 & 5 & Tu Feb 2 & Docker containers \\
+10 & 5 & Th Feb 4 & Docker images \\
+11 & 6 & Tu Feb 9 & SSH, file copies and tmux \\
+12 & 6 & Th Feb 11 & Jobs on DSMLP \\
+13 & 7 & Tu Feb 16 & SQL selection and aggregates \\
+14 & 7 & Th Feb 18 & SQL joins and Python queries \\
+15 & 8 & Tu Feb 23 & Fresh clone with a partner \\
+16 & 8 & Th Feb 25 & Fixes and final submission \\
+17 & 9 & Tu Mar 2 & Internship interviews, profile and resume \\
+18 & 9 & Th Mar 4 & Behavioral and technical explanation \\
+19 & 10 & Tu Mar 9 & Mock interviews on project code \\
+20 & 10 & Th Mar 11 & Mock interviews on project tools \\
 \bottomrule
 \end{longtable}
 
-Martin Luther King, Jr. Day (January 18) and Presidents' Day (February 15) are Mondays, so no meeting is lost. Dates follow the UC San Diego academic calendar for 2026 to 2027.
-
-\section*{Passing the course}
-\begin{keyidea}[To pass]
-Attend at least 80\% of meetings, which is 16 of 20. If you need to miss more than four, you must tell the instructor.
-\end{keyidea}
+\section*{Course project}
+The weekly requirements are listed in the Course Project document.
 
 \section*{Equipment}
-Bring a laptop running Windows, macOS or Linux, and its charger. Software gets installed in class, starting with Python and a terminal in week 1.
+A laptop running Windows, macOS or Linux, and its charger. Software is installed in class.
 
 \section*{AI assistants}
-AI coding assistants become a course topic in week 5. Keep them closed during mock interviews and timed coding practice unless the exercise says otherwise. Your other UC San Diego courses set their own rules on AI use.
+An AI coding assistant is permitted in the project from Meeting 2 of Week 4. Each UC San Diego course sets its own rule on AI-written submissions.
 
 \section*{Policies}
 \subsection*{Academic integrity}
 The UC San Diego Policy on Integrity of Scholarship applies.
-
 \subsection*{Accessibility}
-If you need accommodations, contact the Office for Students with Disabilities and share your authorization letter with the instructor early in the quarter.
-
-\subsection*{Illness}
-Stay home when you are ill. The attendance allowance covers those absences.
-
-\section*{After this course}
-A separate spring course is built around a project. AI does much of the project work while you apply these tools, and the focus is your engineering skill.
+Students who need accommodations can contact the Office for Students with Disabilities and share the authorization letter with the instructor early in the quarter.
 \end{document}

@@ -1,165 +1,140 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{Debugging}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{Debugging and Notebooks}
 \meeting{Week 2, Thursday}
 \begin{document}
 \maketitle
-Group members \hrulefill
 
-\begin{notebox}[Group work]
-All work is done in class, in pairs or groups of 3 or 4. Switch the typist at each part.
-\end{notebox}
+Name \hrulefill
 
-\section*{Warm-up, 5 minutes}
-A program printed this report. File paths are shortened.
-\begin{lstlisting}
-Traceback (most recent call last):
-  File "mean.py", line 5, in <module>
-    report([])
-  File "mean.py", line 4, in report
-    print(mean(ratings))
-  File "mean.py", line 2, in mean
-    return sum(values) / len(values)
-ZeroDivisionError: division by zero
-\end{lstlisting}
-Error type \hrulefill
+\begin{keyidea}[Analogy]
+The debugger is pausing a movie, the last traceback line is the headline.
+\end{keyidea}
 
-Line that failed \hrulefill
-
-Line that supplied the bad value \hrulefill
-
-Order of the calls \hrulefill
-
-\section*{Part A. Three tracebacks}
-Time is 10 minutes. Before running each file, predict the error type. After running it, write the error type, the line that failed and the cause. Then fix it.
-
-\par\noindent\begin{minipage}{\linewidth}
-\texttt{t1.py}
-\begin{lstlisting}[language=Python,numbers=left]
-ratings = ["4.0", "3.5", "5.0"]
-print(sum(ratings) / len(ratings))
-\end{lstlisting}
-\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-\end{minipage}
-\par\noindent\begin{minipage}{\linewidth}
-\texttt{t2.py}
-\begin{lstlisting}[language=Python,numbers=left]
-counts = {}
-for genre in ["Drama", "Comedy", "Drama"]:
-    counts[genre] += 1
-print(counts)
-\end{lstlisting}
-\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-\end{minipage}
-\par\noindent\begin{minipage}{\linewidth}
-\texttt{t3.py}
-\begin{lstlisting}[language=Python,numbers=left]
-def last(items):
-    return items[len(items)]
-print(last([10, 20, 30]))
-\end{lstlisting}
-\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-\end{minipage}
-
-\section*{Part B. Debugger}
-Time is 15 minutes. 
-\begin{example}{Second largest value}
-\texttt{second\_largest} should return the largest value that is smaller than the maximum. The input has at least two distinct numbers.
-\end{example}
- The file \texttt{second.py} contains one bug.
-\begin{lstlisting}[language=Python,numbers=left]
-def second_largest(nums):
-    first = second = float("-inf")
-    for x in nums:
-        if x > first:
-            first = x
-        elif first > x > second:
-            second = x
-    return second
-print(second_largest([3, 1, 4]))
-\end{lstlisting}
-Expected output \hrulefill
-
-Set a breakpoint on line 4 and start debugging. At each pause, record the values. After the third pause, step over twice and record again.
-\begin{center}
-\renewcommand{\arraystretch}{1.6}
-\begin{tabularx}{0.9\linewidth}{|l|X|X|X|}
-\hline
-Pause & \texttt{x} & \texttt{first} & \texttt{second}\\ \hline
-1 & & & \\ \hline
-2 & & & \\ \hline
-3 & & & \\ \hline
-after two steps & & & \\ \hline
-\end{tabularx}
-\end{center}
-State the wrong value and write the fix.\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-Test the fixed function on \texttt{[1, 2]}, \texttt{[2, 1]}, \texttt{[5, 5, 3]} and \texttt{[-4, -9, -4]}.\par\vspace{14pt}\hrule\par\vspace{4pt}
-
-\newpage
-\section*{Part C. Minimal example}
-Time is 10 minutes. Run \texttt{report.py}. Cut it down to the shortest program that raises the same error with the same message. Then fix the original.
-\begin{lstlisting}[language=Python,numbers=left]
-import csv
-import io
-DATA = """userId,movieId,rating
-1,5,4.0
-1,6,1.0
-2,5,3.0
-"""
-def load(text):
-    return list(csv.DictReader(io.StringIO(text)))
-def ratings_for(rows, movie):
-    return [float(r["Rating"]) for r in rows if r["movieId"] == movie]
-def main():
-    rows = load(DATA)
-    values = ratings_for(rows, "5")
-    print(sum(values) / len(values))
-main()
-\end{lstlisting}
-Your minimal example\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-
-\newpage
-\section*{Group exercise}
-Time is 15 minutes, in groups of 3 or 4. 
-\begin{example}{Mean rating per movie}
-The file \texttt{average.py} should return the mean rating of each movie. Its output is wrong, and no error appears.
-\end{example}
-\begin{lstlisting}[language=Python,numbers=left]
-def average_by_movie(rows):
-    totals = {}
-    counts = {}
-    for movie, rating in rows:
-        totals[movie] = totals.get(movie, 0) + rating
-        counts[movie] = counts.get(movie, 1) + 1
-    return {m: totals[m] / counts[m] for m in totals}
-print(average_by_movie([("A", 4.0), ("B", 3.0), ("A", 2.0)]))
-\end{lstlisting}
-\begin{itemize}
-  \item The driver runs the debugger.
-  \item The predictor works out the correct result by hand and states expected values.
-  \item The writer drafts a help request with the goal, a minimal example and command, the expected and actual results, and what was tried.
-  \item The checker reads the draft as an outside helper and lists missing facts. In a group of 3, the predictor also checks.
-\end{itemize}
-Spend 4 minutes on the prediction and the draft before fixing anything.
-
-Expected result \hrulefill
-
-Actual result \hrulefill
-
-Help request\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-Trade requests with another group and reply with one question or one suggestion. Then find the bug with a breakpoint on line 7 and write the fix.\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-
-\newpage
-\section*{Optional stretch}
-\begin{taskbox}{Short input lists}
-Change the fixed \texttt{second\_largest} so that it returns \texttt{None} when the list has fewer than two distinct values. Write three assert lines that check this.
-\end{taskbox}\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-
-\section*{Exit questions, 5 minutes}
+\section*{1. Warm up (10 min)}
+Answer alone with the laptop closed. This part is ungraded.
 \begin{enumerate}
-  \item Which line of a traceback do you read first?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-  \item What is the difference between Step Over and Step Into?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-  \item Name the parts of a useful help request.\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+\item Write the command that creates \texttt{.venv} and the command that activates it.\wl\wl
+\item What does \texttt{requirements.txt} hold, and which command writes it?\wl\wl
+\item Another file runs \texttt{from stats import row\_count}. Why does \texttt{main} not run?\wl\wl
 \end{enumerate}
+
+\subsection*{Terms defined in Week 2}
+A traceback is the error report Python prints when a program stops. The traceback lists the chain of function calls that led to the error, with the error message on the last line.
+
+A debugger is a tool that pauses a running program and shows the value of each variable. A breakpoint is a line marked by the student where the debugger pauses.
+
+A minimal example is the shortest program that still produces the error.
+
+A kernel is the Python process that runs the cells of a Jupyter notebook.
+
+\section*{2. Traceback prints (7 min)}
+Activate \texttt{.venv} in \texttt{movie-stats}.
+\begin{enumerate}
+\item Create \texttt{mean.py} with the lines below and run \texttt{python3 mean.py}.
+\begin{lstlisting}[language=Python,numbers=left]
+def mean(values):
+    return sum(values) / len(values)
+def report(ratings):
+    print(mean(ratings))
+report([])
+\end{lstlisting}
+Last line of the traceback \hrulefill
+
+Line that failed \hrulefill\ \ Line that supplied the bad value \hrulefill
+\item Add \texttt{print("values", values, len(values))} as the first line inside \texttt{mean}. Run again. Printed line \hrulefill
+\item Change the last line to \texttt{report([4.0, 5.0])}, remove the added print and run. Output \hrulefill
+\item Save the supplied \texttt{top\_movies.py} in \texttt{movie-stats}. Run \texttt{python3 top\_movies.py} with no file name. Last line and line number in your file \wl
+\end{enumerate}
+
+\section*{3. Debugger lab (15 min)}
+\texttt{top\_movies.py} should list the ten movies with the most ratings. It holds one planted bug. Do not change the file in this part.
+\begin{enumerate}
+\item Expected order of the counts, first row to last \hrulefill
+\item Set a breakpoint on the line that starts with \texttt{print}. Start the Python debugger with the option for a file with arguments and enter \texttt{data/ratings.csv} [sorry].
+\item Press Step Into (F11). Name of the function now running \hrulefill
+\item Value of \texttt{n} \hrulefill
+\item Press Step Over (F10) once. What does \texttt{counts} hold for each \texttt{movieId}?\wl
+\item Press Step Over once more. Describe the first values of \texttt{ordered}.\wl\wl
+\item How does this differ from your expected order?\wl
+\end{enumerate}
+
+\section*{4. Checkpoint (4 min)}
+Work silently, with the debugger paused on the \texttt{return} line.
+\begin{enumerate}
+\item Names shown in the Variables panel \wl
+\end{enumerate}
+
+\section*{5. Bug notes (4 min)}
+\begin{enumerate}
+\item Fix the line, save and run \texttt{python3 top\_movies.py data/ratings.csv}. Order of the counts now \wl
+\item In \texttt{NOTES.md}, record the three items below.
+
+Line number of the bug \hrulefill
+
+Wrong value shown by the debugger \hrulefill
+
+Corrected line \hrulefill
+\end{enumerate}
+
+\section*{6. Help requests (6 min)}
+\begin{enumerate}
+\item Create \texttt{report.py} with the lines below and run it.
+\begin{lstlisting}[language=Python,numbers=left]
+import pandas as pd
+
+
+def load():
+    return pd.DataFrame({"movieId": [10, 20, 10], "rating": [4.0, 5.0, 3.0]})
+
+
+def count_rows(ratings):
+    return len(ratings)
+
+
+def mean_rating(ratings):
+    return float(ratings["Rating"].mean())
+
+
+ratings = load()
+print(count_rows(ratings))
+print(mean_rating(ratings))
+\end{lstlisting}
+\item Write the shortest program that ends with the same last line.\wl\wl\wl
+\item Draft a forum post. Name the three items it needs.\wl
+\item Expected output, in one sentence \wl
+\item Trade drafts. One fact the reader still needs \wl
+\item Fix \texttt{report.py}. Changed text \wl
+\end{enumerate}
+
+\section*{7. Notebook practice (13 min)}
+\begin{enumerate}
+\item Create \texttt{explore.ipynb} in \texttt{movie-stats} with three cells.
+\begin{lstlisting}[language=Python,frame=single]
+from stats import load_ratings, mean_rating
+\end{lstlisting}
+\begin{lstlisting}[language=Python,frame=single]
+ratings = load_ratings("data/ratings.csv")
+\end{lstlisting}
+\begin{lstlisting}[language=Python,frame=single]
+mean_rating(ratings)
+\end{lstlisting}
+\item Select the \texttt{.venv} kernel [sorry]. Install \texttt{ipykernel} if asked [sorry], then run \texttt{pip freeze > requirements.txt}.
+\item Set a breakpoint in the third cell and choose Debug Cell [sorry]. One variable and its type \wl
+\item Choose Restart, then Run All [sorry]. Numbers beside the cells \wl
+\item Export the notebook to PDF for Gradescope [sorry]. If the export fails, export to HTML and print to PDF [sorry]. Open the PDF and check all three cells.
+\end{enumerate}
+
+\section*{8. Checkpoint (4 min)}
+Work silently. Choose Restart, then Run All.
+\begin{enumerate}
+\item Did every cell finish without an error? \hrulefill
+\end{enumerate}
+
+\begin{taskbox}{Stretch item}
+Delete the first cell of a copy of the notebook, then Restart and Run All. Copy the last line of the error and explain it.\wl\wl
+\end{taskbox}
 \end{document}

@@ -3,7 +3,7 @@
 \input{../preamble}
 \lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
 \setlength{\emergencystretch}{3em}
-\title{GitHub Collaboration}
+\title{GitHub Push}
 \meeting{Week 3, Thursday}
 \begin{document}
 \maketitle
@@ -11,9 +11,10 @@
 \begin{objectives}
 By the end of the meeting each student can
 \begin{enumerate}[nosep]
-\item publish a local repository and merge a change through a pull request;
-\item resolve a merge conflict and say what the three marker lines mean;
-\item code a merge of two sorted lists and explain why it takes linear time.
+\item connect \texttt{movie-stats} to a GitHub repository and send the commits;
+\item record and upload a change with \texttt{git add .}, \texttt{git commit -m} and \texttt{git push};
+\item write a README file with a purpose paragraph and a run command;
+\item make a copy with \texttt{git clone} and update a copy with \texttt{git pull}.
 \end{enumerate}
 \end{objectives}
 
@@ -21,203 +22,147 @@ By the end of the meeting each student can
 
 \section{Room preparation}
 \begin{itemize}[nosep]
-\item Project the deck \texttt{slides/06\_github\_collaboration.pdf}. \\ Print the worksheet \texttt{handouts/week\_3/thurs.pdf}, one per student.
-\item Students need Git configured as on Tuesday and a GitHub account. Anyone without an account creates one on arrival, before the slides.
-\item For sign-in on WSL2 or Ubuntu, run \texttt{sudo apt install gh}. On macOS, get GitHub CLI from \url{https://cli.github.com}. Git for Windows outside WSL includes Git Credential Manager.
-\item The instructor needs a scratch GitHub repository and a second clone of it to show a conflict live. Rehearse once, since website button labels can change.
+\item Project the deck \texttt{slides/06\_github\_push.pdf}.
+\item Print the worksheet \texttt{handouts/week\_3/thurs.pdf}, one per student.
+\item Create the course organization, give students access and permission to create repositories, and have the link ready [sorry].
+\item Students need a GitHub account and the commits from Tuesday. Anyone without an account creates one during the Warm Up, after answering.
+\item Rehearse \texttt{gh auth login} on WSL2 and macOS. Git for Windows outside WSL may sign in through a browser window at the first push [sorry].
 \item Check that the room network reaches \texttt{github.com}.
+\item Prepare the conflict demonstration with an empty practice repository \texttt{conflict-demo}. Run the lines below before class, with its address in place of \texttt{URL}.
 \end{itemize}
+\begin{lstlisting}
+cd ~
+git clone URL demo-a
+cd demo-a
+echo "Ratings project" > README.md
+git add .
+git commit -m "Add title"
+git push -u origin main
+cd ~
+git clone URL demo-b
+cd demo-a
+echo "Movie ratings" > README.md
+git add .
+git commit -m "Rename in demo-a"
+git push
+\end{lstlisting}
 
 \section{Timing}
 \begin{tabularx}{\linewidth}{llX}
 \toprule
 Minutes & Length & Content \\
 \midrule
-0--30 & 30 & Slides 1--20. Remotes (1--3), branches (4--6), pull requests (7--9), conflicts (10--12), README (13--14), sorted merge (15--19), practice (20) \\
-30--35 & 5 & Part 1, warm-up \\
-35--50 & 15 & Part 2, pull request \\
-50--65 & 15 & Part 3, merge conflict \\
-65--80 & 15 & Part 4, sorted merge \\
-80--85 & 5 & Part 5, optional stretch \\
-85--90 & 5 & Part 6, exit questions \\
+0--10 & 10 & Slide 1. Part 1, Warm Up \\
+10--22 & 12 & Slides 2--6. Example story, analogy, sign-in, empty repository, first push \\
+22--38 & 16 & Slide 7. Part 2, first push \\
+38--41 & 3 & Slide 8. Part 3, checkpoint \\
+41--47 & 6 & Slides 9--11. Daily push cycle, README file \\
+47--57 & 10 & Slide 12. Part 4, README file \\
+57--60 & 3 & Slide 13. Part 5, checkpoint \\
+60--62 & 2 & Slide 14. Clone and pull \\
+62--77 & 15 & Slide 15. Part 6, clone and pull \\
+77--87 & 10 & Slides 16--19. Instructor demonstration of a merge conflict \\
+87--90 & 3 & Slide 20. Recap \\
 \bottomrule
 \end{tabularx}
 
+\section{Story and analogy}
+\subsection*{Example story}
+A student has weeks of commits on one laptop, and the laptop stops working the night before a deadline. The program, the notes and the history are on that machine only. Use the story on slide 2 and return to it on slides 9, 14 and 20.
+
+\subsection*{Analogy}
+\texttt{push} uploads the backup.
+
+The backup is the copy of the commits on GitHub. Work committed after the last push, or never committed, is missing from that copy.
+
+\section{Merge conflict demonstration}
+This block is a demonstration only. Students watch. In a terminal in \texttt{demo-b}, run the steps in order.
+\begin{enumerate}[nosep]
+\item Run \texttt{echo "Rating statistics" > README.md}, then \texttt{git add .} and \texttt{git commit -m "Rename in demo-b"}.
+\item Run \texttt{git push}. The output shows \texttt{rejected} and \texttt{fetch first}.
+\item Run \texttt{git pull --no-rebase}. The output names a conflict in \texttt{README.md}.
+\item Run \texttt{git status}, then open \texttt{README.md} and explain the three marker lines.
+\item Replace the five lines with \texttt{Movie rating statistics} and save.
+\item Run \texttt{git add .}, \texttt{git commit -m "Resolve title conflict"} and \texttt{git push}.
+\end{enumerate}
+If the demonstration goes wrong before the commit, \texttt{git merge --abort} returns to the state before the pull. If time runs short, show the marker lines on slide 18 and finish with slide 19.
+
 \section{Teaching notes}
-\subsection*{Remotes, slides 1--3}
-Commit in a small folder and reload the web page, then push and reload again. Start sign-in early for slow laptops.
+\begin{itemize}[nosep]
+\item One-time setup is \texttt{gh auth login}, the empty repository, \texttt{git remote add origin} and \texttt{git push -u origin main}.
+\item The repeated workflow is \texttt{git add .}, \texttt{git commit -m} and \texttt{git push}.
+\item Part 2 has the most setup problems. Help sign-in and repository creation first.
+\item A student without a commit from Tuesday follows the Tuesday worksheet through the first commit before pushing.
+\item Never ask a student to read a password or sign-in code aloud.
+\end{itemize}
 
-\subsection*{Branches, slides 4--6}
-Create a branch, add a file, switch to \texttt{main} and run \texttt{ls}. Switch back to show the file again. Point out that both branches use the same folder.
-
-\subsection*{Pull requests, slides 7--9}
-Open one on the website and point at the base and compare branch selectors. After merging, show that local \texttt{main} is old until \texttt{git pull}.
-
-\subsection*{Conflicts, slides 10--12}
-Cause one on purpose in two clones. Read the markers aloud and delete all three. Emphasize that the final line may be new text. Show \texttt{git merge --abort} as the way to start over.
-
-\subsection*{README, slides 13--14}
-Ask a student to follow your README commands exactly in a fresh clone and report the first point of failure.
-
-\subsection*{Sorted merge, slides 15--19}
-Trace with two rows of paper cards before showing code. Check student code for forgotten leftovers and for advancing both positions. Ask for the output when one list is empty.
-
-\subsection*{Group formation}
-Form pairs or groups of three or four. In a pair, A also takes the reviewer duties. Seat reviewers where they can see a screen.
-
-\subsection*{Parts 2 and 3}
-Check at minute 42 that every group has pushed \texttt{main}. Move a group with sign-in trouble to the fallback by minute 45. In Part 3, ask the reviewers to explain the marked block before B edits it.
-
-\subsection*{Parts 4 to 6}
-Require the paper trace before any typing. Groups behind at minute 80 finish Part 4 in place of the stretch. Close by having one group describe its conflict during the exit questions.
-
-\newpage
 \section{Answer key}
 \subsection*{Part 1}
 \begin{enumerate}[nosep]
-\item \texttt{git commit} saves the snapshot locally and \texttt{git push} uploads it.
-\item Edit, \texttt{add}, \texttt{commit}, \texttt{push}.
-\item Accept any prediction. Part 3 shows that Git stops the merge and asks for the final text.
+\item \texttt{git add .} packs the current changes, leaving out ignored files. \texttt{git commit -m} records them as a commit with a message.
+\item \texttt{git diff}
+\item The dataset is large compared with the code and can be downloaded again.
 \end{enumerate}
+
 \subsection*{Part 2}
-The first push reports a new branch \texttt{main} that tracks \texttt{origin/main}. A sample review comment is \emph{Add the exact command under the Run heading.} After the pull, A has the \texttt{\#\# Run} heading and the sentence from B. One version of the commands for B follows.
-\begin{lstlisting}
-git switch -c add-run-notes
-printf '\n## Run\n\nNothing to run yet.\n' >> README.md
-git add README.md
-git commit -m "Add run notes"
-git push -u origin add-run-notes
-git switch main     # after the merge
-git pull
-\end{lstlisting}
+\begin{enumerate}[nosep]
+\item A version number, which differs between laptops.
+\item The student's own username.
+\item The HTTPS address of \texttt{movie-stats-USERNAME}, with the real username.
+\item A line containing \texttt{[new branch]} and \texttt{main -> main}.
+\item Any two committed files, such as \texttt{stats.py} and \texttt{.gitignore}. The missing folder is \texttt{data} or \texttt{.venv}.
+\end{enumerate}
+
 \subsection*{Part 3}
-The pull request from B reports a conflict. The command \texttt{git merge origin/main} prints
-\begin{lstlisting}
-Auto-merging README.md
-CONFLICT (content): Merge conflict in README.md
-Automatic merge failed; fix conflicts and then commit the result.
-\end{lstlisting}
-and the top of the README reads
-\begin{lstlisting}
-<<<<<<< HEAD
-# Rating statistics
-=======
-# Movie ratings
->>>>>>> origin/main
-\end{lstlisting}
-The upper version is from \texttt{title-b} and the lower one from \texttt{main}, which received \texttt{title-a}. One resolution replaces those five lines with \texttt{\# Movie rating statistics}.
-\begin{lstlisting}
-git add README.md
-git commit -m "Resolve title conflict"
-git push
-\end{lstlisting}
-The graph shows the commit \texttt{Resolve title conflict} with two parents. The merge commits made on GitHub also have two parents.
+\begin{enumerate}[nosep]
+\item \texttt{Your branch is up to date with 'origin/main'.}
+\end{enumerate}
 
 \subsection*{Part 4}
-\begin{tabularx}{\linewidth}{llX}
-\toprule
-Fronts of a, b & Taken from & Result \\
-\midrule
-2, 1 & b & 1 \\
-2, 5 & a & 1 2 \\
-5, 5 & a & 1 2 5 \\
-5, 5 & a & 1 2 5 5 \\
-8, 5 & b & 1 2 5 5 5 \\
-8, 9 & a & 1 2 5 5 5 8 \\
-none, 9 & b (leftover) & 1 2 5 5 5 8 9 \\
-\bottomrule
-\end{tabularx}
-\par\medskip
-
-\begin{lstlisting}[language=Python,numbers=left]
-def merge_unique(a, b):
-    r, i, j = [], 0, 0
-    while i < len(a) or j < len(b):
-        if j == len(b) or (i < len(a) and a[i] <= b[j]):
-            x = a[i]
-            i += 1
-        else:
-            x = b[j]
-            j += 1
-        if not r or r[-1] != x:
-            r.append(x)
-    return r
-
-print(merge_unique([1, 4, 4, 6], [2, 4, 7]))
-print(merge_unique([], [5, 5]))
-print(merge_unique([], []))
-\end{lstlisting}
-\begin{lstlisting}
-[1, 2, 4, 6, 7]
-[5]
-[]
-\end{lstlisting}
-Each pass of the loop advances \texttt{i} or \texttt{j}, so the time is $O(m+n)$. The branch commands are below.
-\begin{lstlisting}
-git switch main
-git pull
-git switch -c unique-merge
-git add merge_unique.py
-git commit -m "Add unique merge"
-git push -u origin unique-merge
-\end{lstlisting}
-For a new test, \texttt{merge\_unique([3, 3], [3])} returns \texttt{[3]}.
+\begin{enumerate}[nosep]
+\item A title, one paragraph of purpose in the student's words and the two run commands.
+\item \texttt{rows:}, \texttt{columns:} and \texttt{mean}.
+\item No written answer. The last status reports a clean working tree that is up to date.
+\item \texttt{push} sends the commits to GitHub. \texttt{commit} records them on the laptop only.
+\end{enumerate}
 
 \subsection*{Part 5}
-\begin{lstlisting}[language=Python,numbers=left]
-def common(a, b):
-    r, i, j = [], 0, 0
-    while i < len(a) and j < len(b):
-        if a[i] < b[j]:
-            i += 1
-        elif a[i] > b[j]:
-            j += 1
-        else:
-            if not r or r[-1] != a[i]:
-                r.append(a[i])
-            i += 1
-            j += 1
-    return r
-
-print(common([1, 2, 2, 5, 7], [2, 2, 6, 7]))
-print(common([], [1]))
-\end{lstlisting}
-\begin{lstlisting}
-[2, 7]
-[]
-\end{lstlisting}
-The position at the smaller front value moves.
+\begin{enumerate}[nosep]
+\item A short identifier followed by \texttt{(HEAD -> main, origin/main) Add README}.
+\item The title, \texttt{movie-stats} if the layout was followed.
+\end{enumerate}
 
 \subsection*{Part 6}
 \begin{enumerate}[nosep]
-\item Commit records a snapshot locally. Push uploads commits to the remote repository.
-\item The version on the current branch. The version being merged in sits below \texttt{=======}.
-\item Every comparison places one element, and each element is placed once.
+\item \texttt{data} or \texttt{.venv}. Both are listed in \texttt{.gitignore}, were never committed and so were never pushed.
+\item No written answer.
+\item \texttt{Fast-forward}
+\item \texttt{Add note from the copy}
+\item \texttt{git clone}
+\item The commit is lost with the laptop, because GitHub never received it.
 \end{enumerate}
 
-\subsection*{Common errors}
+\subsection*{Stretch item}
+The nickname is \texttt{origin}, followed by the student's repository address, listed once for fetch and once for push.
+
+\section{Common errors}
 \begin{pitfall}
 \begin{itemize}[nosep]
-\item For \texttt{Support for password authentication was removed}, run \texttt{gh auth login}.
-\item If a push is rejected because the remote has new work, run \texttt{git pull}, resolve if asked, push again. If Git asks how to reconcile divergent branches, use \texttt{git pull --no-rebase}.
-\item For \texttt{remote origin already exists}, run \texttt{git remote set-url origin URL}.
-\item If no conflict appears, the two branches changed different lines, or partner B skipped \texttt{git fetch}.
-\item If marker lines were committed by mistake, edit the file, add, commit and push again.
-\item In Part 4, an index error comes from reading \texttt{a[i]} after \texttt{a} is used up.
+\item For \texttt{gh: command not found}, install the GitHub command line program as in Part 2.
+\item A password prompt during a push means Git has no stored sign-in. Press Ctrl-C, run \texttt{gh auth login} and accept the Git sign-in question [sorry].
+\item For \texttt{remote origin already exists}, run \texttt{git remote set-url origin URL} with the correct address.
+\item For \texttt{Repository not found}, check the address and the signed-in account.
+\item For \texttt{src refspec main does not match any}, check for a commit with \texttt{git log --oneline}. A branch named \texttt{master} is renamed with \texttt{git branch -m main}.
+\item A first push rejected because the repository was created with a README file is fixed with \texttt{git pull --no-rebase origin main --allow-unrelated-histories}, followed by \texttt{git push -u origin main}. If both sides hold a \texttt{README.md}, resolve the conflict with the student.
+\item A later rejected push is fixed with \texttt{git pull --no-rebase} and then \texttt{git push}. In nano, press Ctrl-O, Enter and Ctrl-X to keep the merge message.
+\item \texttt{Everything up-to-date} after an edit means no new commit exists. Save, add and commit first.
+\item \texttt{destination path 'movie-stats-copy' already exists} means the clone was already made. Move into that folder.
+\item If \texttt{data/} or a secret was pushed, stop and handle it with the student. Deleting the file in a later commit leaves it in the history, and a real key must be replaced.
 \end{itemize}
 \end{pitfall}
 
 \subsection*{Tooling fallback}
 \begin{notebox}
-Use one laptop with a local bare repository as the remote and one clone per partner.
-\begin{lstlisting}
-cd ~; git init --bare remote.git; git clone remote.git a; cd a
-echo "# Ratings project" > README.md
-git add README.md; git commit -m "Add README"; git push -u origin main
-cd ..; git clone remote.git b
-\end{lstlisting}
-Run Parts 2 and 3 with A in folder \texttt{a} and B in folder \texttt{b}. In place of the pull request for \texttt{title-a}, A runs \texttt{git switch main}, \texttt{git merge title-a}, \texttt{git push}. B then fetches, merges \texttt{origin/main} and resolves as above, and finishes with \texttt{git push}. This needs \texttt{init.defaultBranch} set to \texttt{main}.
-
-For Part 2, B pushes \texttt{add-run-notes} from folder \texttt{b}. A runs \texttt{git fetch}, \texttt{git merge origin/add-run-notes} and \texttt{git push}. Part 4 uses folder \texttt{b} in place of \texttt{\textasciitilde/ratings}.
+A student who cannot sign in works beside a partner and watches the partner's push, then completes Part 2 with the instructor after the meeting. No student signs in to a personal account on another student's laptop.
 \end{notebox}
 \end{document}

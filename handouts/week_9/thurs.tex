@@ -1,187 +1,95 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\setlist{nosep}
-\lstset{basicstyle=\ttfamily\footnotesize}
-\title{Technical Explanation}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{Behavioral and Technical Explanation}
 \meeting{Week 9, Thursday}
 \begin{document}
 \maketitle
-Group members \hrulefill
 
-\hrulefill
+Name \hrulefill
 
-\begin{notebox}[Group work]
-Work in pairs for Parts A to D and in groups of 3 or 4 for Part E. The timed parts take 60 minutes.
-\end{notebox}
+\begin{keyidea}[Analogy]
+STAR is a short story with a beginning, middle and end.
+\end{keyidea}
 
-\section*{Part A Warm-up (5 minutes)}
-Describe one program you have written in a single sentence. Your partner restates it in their own words.
+STAR stands for situation, task, action and result.
 
-My sentence \vspace{4mm}\hrulefill
-
-Partner's restatement \vspace{4mm}\hrulefill
-
-
-\section*{Part B Debugging (12 minutes)}
-\begin{example}{Movie report script}
-This script should list all three movies. Run it, find out why it does not, and fix it. If you have no Python, trace it by hand.
-\begin{lstlisting}[language=Python,numbers=left]
-import sqlite3
-
-db = sqlite3.connect(":memory:")
-db.executescript("""
-CREATE TABLE movies (movieId INTEGER PRIMARY KEY, title TEXT);
-CREATE TABLE ratings (userId INTEGER, movieId INTEGER, rating REAL);
-INSERT INTO movies VALUES (1,'Movie A'),(2,'Movie B'),(3,'Movie C');
-INSERT INTO ratings VALUES (1,1,4.0),(2,1,5.0),(1,2,3.0);
-""")
-
-query = """
-SELECT m.title, COUNT(r.rating), AVG(r.rating)
-FROM movies m
-JOIN ratings r ON r.movieId = m.movieId
-GROUP BY m.movieId
-ORDER BY m.movieId
-"""
-for row in db.execute(query):
-    print(row)
-\end{lstlisting}
-\end{example}
-Symptom \vspace{4mm}\hrulefill
-
-First guess \vspace{4mm}\hrulefill
-
-Check and what it showed \vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-Cause and fix \vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-
-\section*{Part C Wording (10 minutes)}
-Rewrite each sentence for a listener who does not know the terms.
+\section*{1. STAR parts (6 min)}
 \begin{enumerate}
-\item ``I left joined on the FK and handled the null aggregates.''
+\item Label each sentence S, T, A or R.
 
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-\item ``I cached the CSV in a dict keyed on the primary key.''
-
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-\end{enumerate}
-\begin{example}{Average rating by movie}
-Read the function aloud to your partner by purpose, then predict the three results.
-\begin{lstlisting}[language=Python,numbers=left]
-def average_by_movie(rows):
-    totals, counts = {}, {}
-    for movie, rating in rows:
-        totals[movie] = totals.get(movie, 0) + rating
-        counts[movie] = counts.get(movie, 0) + 1
-    return {m: totals[m] / counts[m] for m in totals}
-\end{lstlisting}
-\end{example}
-\texttt{average\_by\_movie([("C", 2.0), ("C", 3.0), ("D", 1.0)])} \hrulefill
-
-\vspace{3mm}
-\texttt{average\_by\_movie([])} \hrulefill
-
-\vspace{3mm}
-\texttt{average\_by\_movie([("E", 0.0)])} \hrulefill
-
-\newpage
-\section*{Part D Layers (10 minutes)}
-Use your own program or the Part B script. Write notes, then swap and read.
-
-\begin{tabularx}{\linewidth}{|l|X|}
-\hline
- & Notes\\\hline
-One sentence & \rule{0pt}{15mm}\\\hline
-Thirty seconds & \rule{0pt}{15mm}\\\hline
-Decision made & \rule{0pt}{15mm}\\\hline
-Option rejected & \rule{0pt}{15mm}\\\hline
-Reason and cost & \rule{0pt}{15mm}\\\hline
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+The largest counts then appeared first. & \underline{\hspace{1cm}} \\[3mm]
+A course exercise supplied \texttt{top\_movies.py} with a planted bug. & \underline{\hspace{1cm}} \\[3mm]
+I set a breakpoint after the sort line. & \underline{\hspace{1cm}} \\[3mm]
+My job was to find why the top list was wrong. & \underline{\hspace{1cm}} \\[3mm]
+I changed \texttt{ascending=True} to \texttt{ascending=False}. & \underline{\hspace{1cm}}
 \end{tabularx}
+\item Rewrite \textit{We fixed the script} to show one action and an outcome. \wl\wl
+\item Rewrite \textit{I worked on the tests}. \wl\wl
+\end{enumerate}
 
-\section*{Part E Rounds (18 minutes)}
-Three rounds of 6 minutes in groups of 3. Rotate roles after each round. In a group of 4, two members observe.
-\begin{itemize}
-\item The \emph{explainer} speaks and answers.
-\item The \emph{interviewer} picks which part to expand and asks the questions.
-\item The \emph{observer} keeps time and writes the feedback.
-\end{itemize}
-\begin{tabularx}{\linewidth}{rX}
-Minutes & Step\\\hline
-2 & Project explanation, starting with one sentence\\
-1.5 & Debugging account from Part B\\
-1 & One question from the list below\\
-1.5 & Interviewer restates the project in one sentence, observer gives feedback\\
-\end{tabularx}
-
-Questions. What is a database index? What is a hash collision? What is a Docker image? Say what you know and where your knowledge ends.
-
-Feedback on your round as explainer.
-
-Restatement matched what you meant (yes / partly / no) \hrulefill
-
-\vspace{3mm}
-One thing to keep \hrulefill
-
-\vspace{3mm}
-One thing to change \hrulefill
-
-\newpage
-\section*{Optional Stretch}
-For pairs or groups that finish a part early.
-\begin{taskbox}{Stretch task}
+\section*{2. Story draft (10 min)}
+Use a true event, such as the debugger hunt in \texttt{movie-stats}. Write short notes.
 \begin{enumerate}
-\item In the fixed script, replace \texttt{COUNT(r.rating)} with \texttt{COUNT(*)}. Predict the row for Movie C, then run it.
+\item Situation \wl
+\item Task \wl
+\item Action, two or three steps \wl\wl\wl
+\item Result \wl
+\item One likely follow-up question and your answer \wl\wl
 \end{enumerate}
-\end{taskbox}
-\vspace{4mm}\hrulefill
 
-\begin{taskbox}{Stretch task}
-\begin{enumerate}[start=2]
-\item Write a query that lists only the movies with no ratings.
-\end{enumerate}
-\end{taskbox}
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-\begin{taskbox}{Stretch task}
-\begin{enumerate}[start=3]
-\item Add the rating \texttt{(3,4,2.0)}, which refers to a movie ID missing from the movies table. Does the fixed report change? Explain why.
-\end{enumerate}
-\end{taskbox}
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-\section*{Exit Questions (5 minutes)}
+\section*{3. Checkpoint (3 min)}
+Work silently.
 \begin{enumerate}
-\item What comes first when someone asks about a project?
-
-\vspace{4mm}\hrulefill
-
-\item Why was Movie C missing?
-
-\vspace{4mm}\hrulefill
-
-\item What do you do at the edge of your knowledge?
-
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
+\item Underline each verb under Action. State what was true after the event that was not true before. \wl
 \end{enumerate}
+
+\section*{4. Technical explanation (12 min)}
+\begin{enumerate}
+\item \texttt{movie-stats} in one sentence \wl
+\item Thirty-second version, naming only parts your copy has \wl\wl\wl
+\item Say both to a partner. The partner writes what was heard. \wl\wl
+\item Narrate the function below aloud.
+\begin{lstlisting}[language=Python]
+def mean_rating(ratings):
+    if len(ratings) == 0:
+        raise ValueError("no ratings")
+    return float(ratings["rating"].mean())
+\end{lstlisting}
+Goal \wl
+Result for ratings 4.0, 5.0 and 3.0 \hrulefill
+
+Result for zero rows \hrulefill
+\item A question about the project that you cannot fully answer, then what you know, where it stops and how to check \wl\wl\wl
+\end{enumerate}
+
+\section*{5. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Difference between your sentence and the partner's restatement \wl
+\end{enumerate}
+
+\section*{6. Lab, interview rounds (23 min)}
+Groups of three. Set up for 2 minutes, then run three rounds of 7 minutes with rotating roles. Each round has the STAR story (2), a follow-up (1), the project explanation (2) and feedback (2).
+
+Observer sheet, filled in while you observe
+\begin{enumerate}
+\item Setup of two sentences or fewer, yes or no \hrulefill
+\item One action verb heard \hrulefill
+\item Ending that states a change, yes or no \hrulefill
+\item Project explanation started with its purpose, yes or no \hrulefill
+\item One thing to keep \wl
+\item One thing to change \wl
+\end{enumerate}
+After your own round
+\begin{enumerate}[resume]
+\item The new version of the line named for change \wl\wl
+\end{enumerate}
+
+\begin{taskbox}{Stretch item}
+Draft an answer to \textit{Tell me about yourself} in three sentences. \wl\wl\wl
+\end{taskbox}
 \end{document}

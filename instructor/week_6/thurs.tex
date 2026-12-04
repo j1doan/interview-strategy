@@ -1,394 +1,166 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{SQL Keys and Joins}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{DSMLP Jobs}
 \meeting{Week 6, Thursday}
 \begin{document}
 \maketitle
-\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
-\setlist{nosep}
-\setlength{\parskip}{4pt}
 
 \begin{objectives}
-By the end of the meeting a student can
-\begin{enumerate}
-  \item identify the primary and foreign keys of two related tables;
-  \item combine tables with \texttt{INNER JOIN} and \texttt{LEFT JOIN} and predict the row count;
-  \item find unmatched rows and count them correctly as zero.
+By the end of the meeting each student can
+\begin{enumerate}[nosep]
+\item launch the default DSMLP container with a CPU and memory request;
+\item run \texttt{stats.py} and \texttt{long\_job.py} there, the latter inside \texttt{tmux};
+\item copy both output files to the laptop and push them.
 \end{enumerate}
 \end{objectives}
 
 \tableofcontents
 
 \section{Room preparation}
-\begin{itemize}
-  \item Print one worksheet per student from \texttt{D:/course/handouts/week\_6/thurs.pdf}.
-  \item Python 3 is the only requirement. \texttt{sqlite3} ships with it, so nothing is installed.
-  \item Put \texttt{sql.py} (below) where students can copy it, for example the course page or a USB drive.
-  \item Each student makes a folder \texttt{sql\_practice} with \texttt{sql.py} and an empty \texttt{q.sql}.
-  \item The data are invented and live inside the script. Every run starts from the same tables.
-  \item Run queries with \texttt{python sql.py q.sql} (use \texttt{python3} where that is the command name).
+\begin{itemize}[nosep]
+\item Project the deck \texttt{slides/12\_dsmlp\_jobs.pdf}.
+\item Print the worksheet \texttt{handouts/week\_6/thurs.pdf}, one per student.
+\item Confirm the DSMLP host name, the launch command and the CPU and memory options, and write them on the board [sorry].
+\item Confirm the default container image, its Python version, that both \texttt{python} and \texttt{python3} run, and that pandas is installed [sorry]. Prepare and test a fix if pandas is missing [sorry].
+\item Confirm that the DSMLP home folder is visible inside the container [sorry].
+\item Rehearse the full order of \texttt{ssh}, \texttt{tmux}, launch, run, detach, log out and attach. Confirm that the container survives the disconnect, and note idle and time limits [sorry].
+\item Confirm limits on simultaneous containers per student [sorry].
+\item Rehearse \texttt{git pull} with GitHub sign-in from DSMLP [sorry].
+\item Keep a finished \texttt{job\_output.txt} from the rehearsal for demonstration.
 \end{itemize}
-\begin{lstlisting}[language=Python,numbers=left]
-import sqlite3, sys
-
-db = sqlite3.connect(":memory:")
-db.executescript("""
-PRAGMA foreign_keys = ON;
-CREATE TABLE movies (movieId INTEGER PRIMARY KEY, title TEXT, genre TEXT);
-CREATE TABLE ratings (userId INTEGER, movieId INTEGER REFERENCES movies,
-                      rating REAL, PRIMARY KEY (userId, movieId));
-INSERT INTO movies VALUES
- (1,'Amber Road','Drama'),   (2,'Blue Harbor','Comedy'),
- (3,'Copper Sky','Drama'),   (4,'Distant Bell','Horror'),
- (5,'Evening Tide','Comedy'),(6,'Frost Line','Drama'),
- (7,'Glass Orchard','Horror'),(8,'Hollow Pine','Comedy');
-INSERT INTO ratings VALUES
- (1,1,4.5),(1,2,3.0),(1,3,5.0),(1,4,2.0),
- (2,1,4.0),(2,3,4.5),(2,5,3.5),
- (3,1,5.0),(3,2,2.5),(3,4,4.0),(3,6,3.0),
- (4,2,4.0),(4,3,3.5),(4,5,5.0),
- (5,1,3.5),(5,5,2.0),(5,6,NULL);
-""")
-
-# One query per ";". Do not put ";" inside a string or comment.
-with open(sys.argv[1]) as f:
-    for query in f.read().split(";"):
-        if query.strip():
-            cur = db.execute(query)
-            print(*[d[0] for d in cur.description], sep=" | ")
-            for row in cur:
-                print(*row, sep=" | ")
-            print()
-\end{lstlisting}
 
 \section{Timing}
-\begin{tabularx}{\textwidth}{llX}
-\toprule Minutes & Block & Content \\ \midrule
-30 & Slides & Slides 1--20, including the pair problem on slide 20 \\ \midrule
-8 & Part A & Warm-up on paper \\
-25 & Part B & Core queries B1--B5 \\
-15 & Part C & Row count challenge with roles, C1--C6 \\
-7 & Part D & Stretch D1--D2 \\
-5 & Part E & Exit questions E1--E3 \\ \midrule
-90 & Total & \\ \bottomrule
+\begin{tabularx}{\linewidth}{llX}
+\toprule
+Minutes & Length & Content \\
+\midrule
+0--10 & 10 & Slide 1. Part 1, warm up \\
+10--19 & 9 & Slides 2--5. Example story, terms, launch, resources \\
+19--28 & 9 & Slide 6. Part 2, container launch \\
+28--31 & 3 & Slide 7. Running \texttt{stats.py} \\
+31--37 & 6 & Slide 8. Part 3, program in the container \\
+37--40 & 3 & Slide 9. Part 4, checkpoint \\
+40--44 & 4 & Slides 10--11. \texttt{long\_job.py} and \texttt{git pull} \\
+44--50 & 6 & Slide 12. Part 5, long job file \\
+50--55 & 5 & Slides 13--14. Analogy and procedure \\
+55--60 & 5 & Slide 15. Part 6, job in tmux \\
+60--62 & 2 & Slide 16. Output copies \\
+62--75 & 13 & Slide 17. Part 7, first lab part \\
+75--78 & 3 & Slide 18. Part 8, checkpoint \\
+78--87 & 9 & Slide 19. Part 9, second lab part \\
+87--90 & 3 & Slide 20. Recap \\
+\bottomrule
 \end{tabularx}
 
-Slide numbers count content frames; the title page is not counted.
+\section{Story and analogy}
+\subsection*{Example story}
+A student starts a job, leaves for dinner and returns to a finished file. Use the story on slide 2 and return to it on slide 20.
+
+\subsection*{Analogy}
+Laundry that keeps running
+
+The washer is the tmux session on DSMLP, the load is \texttt{long\_job.py} and the clean laundry is \texttt{job\_output.txt}.
 
 \section{Teaching notes}
-\begin{description}[style=nextline]
-\item[Two tables (slides 1--2)] Have two students each hold one table and answer a title question together.
-\item[Primary and foreign keys (3--7)] Trigger both constraint errors live. Ask whether a foreign key must be unique, then point at the repeated \texttt{movieId} values.
-\item[Inner join (8--10)] Build the result by hand on the board before running it. Run it once without the \texttt{m.} prefix on \texttt{movieId} to show \texttt{ambiguous column name}.
-\item[Left join (11--14)] Swap the two table names and ask whether Delta survives. Use the result to show that the order of tables matters.
-\item[Join conditions (15--16)] Ask for a vote on the row count of each version before running. Leave time for disagreement.
-\item[Counts and row growth (17--19)] Change \texttt{COUNT(r.userId)} to \texttt{COUNT(*)} live and watch the Delta line. For row growth, run the \texttt{CROSS JOIN} count.
-\item[Pair practice (20)] The slide uses the small slide tables. Pairs write it on paper in about three minutes.
-\end{description}
-
-\section{Facilitation notes}
-\begin{itemize}
-  \item Form groups during slide 20 so that Part A starts on time.
-  \item At the end of Part B, move every group to Part C even if items remain; unfinished items fit in the Part D time.
-  \item Call the role change aloud after each Part C item.
-  \item Stop all work for Part E with 5 minutes left.
-  \item In Part A, collect the two predicted row counts on the board and revisit them at C1 and C2.
-  \item In Part C, ask the Checker to point at the printed rows that explain each count.
-  \item If Part C runs long, do C3, C4 and C6 and skip C5.
+\begin{itemize}[nosep]
+\item The student workflow is \texttt{ssh}, \texttt{tmux}, the launch command, the Python command and \texttt{scp}.
+\item The own image and Jupyter on DSMLP are not taught.
+\item Every long job has to start by minute 60. A job started later than minute 65 does not finish before the checkpoint.
+\item \texttt{long\_job.py} matches the reference file in \texttt{instructor/movie-stats/week6}.
+\item The mean rating is not stated here. Compare each container result with the same program on the laptop.
 \end{itemize}
 
-\newpage
 \section{Answer key}
-Worksheet at \texttt{D:/course/handouts/week\_6/thurs.tex}. Queries appear on the left and output on the right.
-\subsection*{Part A}
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{A1}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT movieId, COUNT(rating) AS n FROM ratings
-GROUP BY movieId
-ORDER BY movieId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-movieId | n
-1 | 4
-2 | 3
-3 | 3
-4 | 2
-5 | 3
-6 | 1
-\end{lstlisting}
-\end{minipage}\par
-Movies 7 and 8 have no rows, so they do not appear. Movie 6 has two rows and one score.\par
-\textbf{A2} The primary keys are \texttt{movies.movieId} and the pair \texttt{userId}, \texttt{movieId} in \texttt{ratings}. The foreign key is \texttt{ratings.movieId}.\par
-\textbf{A3} The inner join has 17 rows. The left join has 19, adding movies 7 and 8.\par
-\subsection*{Part B}
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{B1}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.title, r.rating
-FROM ratings AS r
-INNER JOIN movies AS m ON r.movieId = m.movieId
-WHERE r.userId = 1
-ORDER BY r.rating DESC, m.title;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-title | rating
-Copper Sky | 5.0
-Amber Road | 4.5
-Blue Harbor | 3.0
-Distant Bell | 2.0
-\end{lstlisting}
-\end{minipage}\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{B2}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.title, COUNT(r.rating) AS n,
-       ROUND(AVG(r.rating), 2) AS mean
-FROM ratings AS r
-INNER JOIN movies AS m ON r.movieId = m.movieId
-GROUP BY m.movieId, m.title
-HAVING COUNT(r.rating) >= 3
-ORDER BY AVG(r.rating) DESC, m.movieId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-title | n | mean
-Copper Sky | 3 | 4.33
-Amber Road | 4 | 4.25
-Evening Tide | 3 | 3.5
-Blue Harbor | 3 | 3.17
-\end{lstlisting}
-\end{minipage}\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{B3}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.movieId, m.title
-FROM movies AS m
-LEFT JOIN ratings AS r ON r.movieId = m.movieId
-WHERE r.movieId IS NULL
-ORDER BY m.movieId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-movieId | title
-7 | Glass Orchard
-8 | Hollow Pine
-\end{lstlisting}
-\end{minipage}\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{B4}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.title, COUNT(r.userId) AS viewers
-FROM movies AS m
-LEFT JOIN ratings AS r ON r.movieId = m.movieId
-GROUP BY m.movieId, m.title
-ORDER BY viewers, m.movieId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-title | viewers
-Glass Orchard | 0
-Hollow Pine | 0
-Distant Bell | 2
-Frost Line | 2
-Blue Harbor | 3
-Copper Sky | 3
-Evening Tide | 3
-Amber Road | 4
-\end{lstlisting}
-\end{minipage}\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{B5}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.title, COUNT(r.userId) AS high
-FROM movies AS m
-LEFT JOIN ratings AS r
-  ON r.movieId = m.movieId AND r.rating >= 4.5
-GROUP BY m.movieId, m.title
-ORDER BY high DESC, m.movieId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-title | high
-Amber Road | 2
-Copper Sky | 2
-Evening Tide | 1
-Blue Harbor | 0
-Distant Bell | 0
-Frost Line | 0
-Glass Orchard | 0
-Hollow Pine | 0
-\end{lstlisting}
-\end{minipage}\par
-With the score test in \texttt{WHERE}, only the three movies with a high score remain.\par
-\subsection*{Part C}
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{C1}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT COUNT(*) AS n
-FROM movies AS m
-INNER JOIN ratings AS r ON r.movieId = m.movieId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-n
-17
-\end{lstlisting}
-\end{minipage}\par
-Every ratings row matches one movie.\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{C2}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT COUNT(*) AS n
-FROM movies AS m
-LEFT JOIN ratings AS r ON r.movieId = m.movieId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-n
-19
-\end{lstlisting}
-\end{minipage}\par
-The 17 matches plus movies 7 and 8.\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{C3}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT COUNT(*) AS n
-FROM movies AS m
-LEFT JOIN ratings AS r ON r.movieId = m.movieId
-WHERE r.rating >= 4.5;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-n
-5
-\end{lstlisting}
-\end{minipage}\par
-Only rows with a score of at least 4.5 pass \texttt{WHERE}.\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{C4}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT COUNT(*) AS n
-FROM movies AS m
-LEFT JOIN ratings AS r
-  ON r.movieId = m.movieId AND r.rating >= 4.5;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-n
-10
-\end{lstlisting}
-\end{minipage}\par
-The 5 high-score matches plus one padded row for each of movies 2, 4, 6, 7 and 8.\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{C5}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT COUNT(*) AS n
-FROM movies CROSS JOIN ratings;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-n
-136
-\end{lstlisting}
-\end{minipage}\par
-Every pair, $8 \times 17$.\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{C6}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.genre, COUNT(r.userId) AS high
-FROM movies AS m
-LEFT JOIN ratings AS r
-  ON r.movieId = m.movieId AND r.rating >= 4.5
-GROUP BY m.genre
-ORDER BY m.genre;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-genre | high
-Comedy | 1
-Drama | 4
-Horror | 0
-\end{lstlisting}
-\end{minipage}\par
-The broken query omits Horror, since \texttt{WHERE} removes every Horror row. Moving the test into \texttt{ON} keeps the genre with count 0.\par
-\subsection*{Part D}
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{D1}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.genre, COUNT(DISTINCT r.userId) AS users,
-       COUNT(*) AS n_rows
-FROM ratings AS r
-INNER JOIN movies AS m ON r.movieId = m.movieId
-GROUP BY m.genre
-ORDER BY m.genre;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-genre | users | n_rows
-Comedy | 5 | 6
-Drama | 5 | 9
-Horror | 2 | 2
-\end{lstlisting}
-\end{minipage}\par
-One user can rate several movies of a genre.\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{D2}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.title
-FROM movies AS m
-LEFT JOIN ratings AS r
-  ON r.movieId = m.movieId AND r.userId = 5
-WHERE r.userId IS NULL
-ORDER BY m.movieId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-title
-Blue Harbor
-Copper Sky
-Distant Bell
-Glass Orchard
-Hollow Pine
-\end{lstlisting}
-\end{minipage}\par
-The test on user 5 sits in \texttt{ON}; in \texttt{WHERE} it would remove the padded rows.\par
-\subsection*{Part E}
-\begin{description}
-\item[E1] At least 8, before any \texttt{WHERE} clause.
-\item[E2] In \texttt{ON}.
-\item[E3] Left join from \texttt{movies}, then keep rows where the joined \texttt{movieId} from \texttt{ratings} \texttt{IS NULL}.
-\end{description}
+\subsection*{Part 1}
+\begin{enumerate}[nosep]
+\item \texttt{ssh USERNAME@HOST}
+\item \texttt{scp -r data USERNAME@HOST:movie-stats/}, typed on the laptop.
+\item Ctrl-b, then d. \texttt{tmux attach -t job}
+\end{enumerate}
+
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item Yes, if the Tuesday copy finished [sorry].
+\item The values from the board [sorry].
+\item The login machine.
+\end{enumerate}
+
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item \texttt{rows: 100836}, then \texttt{columns: userId, movieId, rating, timestamp}, then \texttt{mean rating:} with two decimals.
+\item Yes.
+\item No written answer.
+\end{enumerate}
+
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item 100836
+\end{enumerate}
+
+\subsection*{Part 5}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item No written answer.
+\item No written answer. The list shows \texttt{long\_job.py}.
+\item Twenty lines, 9 minutes 30 seconds.
+\end{enumerate}
+
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item No written answer. The \texttt{cat} line shows the three lines of Part 3.
+\item The start time from the student clock.
+\end{enumerate}
+
+\subsection*{Part 7}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item No written answer. \texttt{README.md} holds both commands.
+\item It sends printed text into a file and replaces an existing file of that name.
+\item tmux keeps the session that holds the container and the job after the SSH connection closes [sorry].
+\item No written answer.
+\end{enumerate}
+
+\subsection*{Part 8}
+\begin{enumerate}[nosep]
+\item 20 lines. The two times are 9 minutes 30 seconds apart, possibly a second or so more.
+\end{enumerate}
+
+\subsection*{Part 9}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item No written answer.
+\item \texttt{long\_job.py}, \texttt{stats\_output.txt} and \texttt{job\_output.txt}
+\item Start \texttt{tmux} first, then the container and the job, and detach before leaving.
+\end{enumerate}
+
+\subsection*{Stretch item}
+\begin{enumerate}[nosep]
+\item The first three times in the file, 30 seconds apart.
+\end{enumerate}
 
 \section{Common errors}
 \begin{pitfall}
-\begin{itemize}
-  \item \texttt{ambiguous column name: movieId}. Prefix the column with a table name.
-  \item \texttt{COUNT(*)} after a left join reports 1 for a movie with no ratings.
-  \item A \texttt{WHERE} test on the right table turns a left join into an inner join.
-  \item \texttt{= NULL} used for the unmatched test. Use \texttt{IS NULL}.
+\begin{itemize}[nosep]
+\item \texttt{command not found} for the launch command usually means it was typed on the laptop or misspelled.
+\item A refused or long-waiting launch points to a busy cluster, a missing allocation or earlier containers left running [sorry].
+\item \texttt{No module named pandas} means the default container lacks pandas [sorry]. Demonstrate the rehearsed fix.
+\item A missing \texttt{data/ratings.csv} means the wrong folder or an unfinished copy.
+\item \texttt{Already up to date} with no \texttt{week6} folder means the laptop push is missing.
+\item Ctrl-c on the waiting screen stops the job. Run the last command again.
+\item An empty or short output file with a returned prompt means an interrupted job or an ended session.
+\item \texttt{no sessions} after reconnecting can mean another login machine [sorry].
+\item A rejected \texttt{git push} on the laptop means GitHub holds newer commits. Run \texttt{git pull}, then push again.
 \end{itemize}
 \end{pitfall}
 
-\section{Tooling fallback}
+\subsection*{Tooling fallback}
 \begin{notebox}
-If a laptop lacks Python, pair that student with a neighbor and swap the typist every question. If the script cannot be shared, groups write queries on paper and the instructor machine runs them. If no machine has Python, groups trace each query by hand on the printed tables and compare with the outputs above.
+If launches fail for the whole room, demonstrate the container steps once, or show the rehearsal output. Students can still run \texttt{long\_job.py} in \texttt{tmux} on the login machine if DSMLP rules allow it [sorry], and repeat the container run later.
 \end{notebox}
 \end{document}

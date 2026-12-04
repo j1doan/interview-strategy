@@ -1,153 +1,85 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\setlist{nosep}
-\lstset{basicstyle=\ttfamily\footnotesize}
-\title{Behavioral Interview}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{Internships, Profile and Resume}
 \meeting{Week 9, Tuesday}
 \begin{document}
 \maketitle
-Group members \hrulefill
 
-\hrulefill
+Name \hrulefill
 
-\begin{notebox}[Group work]
-Work in groups of 3 or 4. The six parts take 60 minutes. Use only true events for your own stories, and skip anything you prefer to keep private.
-\end{notebox}
+\begin{keyidea}[Analogy]
+A resume is a movie trailer.
+\end{keyidea}
 
-\section*{Part A Warm-up (5 minutes)}
-This invented story is told out of order. Label each sentence S (situation), T (task), A (action) or R (result), then number the sentences in telling order.
-
-\begin{tabularx}{\linewidth}{Xll}
-Sentence & Label & Order\\\hline
-``All movies appeared in the final report.'' & \rule{12mm}{0.4pt} & \rule{10mm}{0.4pt}\\[2mm]
-``A report script for a class was due on Friday.'' & \rule{12mm}{0.4pt} & \rule{10mm}{0.4pt}\\[2mm]
-``I counted rows before and after the join.'' & \rule{12mm}{0.4pt} & \rule{10mm}{0.4pt}\\[2mm]
-``My job was to find why one movie was missing from the output.'' & \rule{12mm}{0.4pt} & \rule{10mm}{0.4pt}\\[2mm]
-``I changed JOIN to LEFT JOIN.'' & \rule{12mm}{0.4pt} & \rule{10mm}{0.4pt}\\
-\end{tabularx}
-
-\section*{Part B Rewrites (10 minutes)}
-Rewrite each sentence so that it shows one person's actions and an outcome. You may invent details. Compare versions within the group and mark the one that raises the most specific follow-up question.
+\section*{1. Repository as a visitor (8 min)}
+Sign in to GitHub in the browser and open your \texttt{movie-stats-USERNAME} repository.
 \begin{enumerate}
-\item ``We had some problems with the code but we figured it out.''
-
-\vspace{4mm}\hrulefill
-
-\item ``I helped with the club event.''
-
-\vspace{4mm}\hrulefill
-
-\item ``My partner and I disagreed, and it was fine in the end.''
-
-\vspace{4mm}\hrulefill
-
-\item ``I worked really hard on the assignment.''
-
-\vspace{4mm}\hrulefill
-
+\item Names in the file list \wl\wl
+\item The list must show no \texttt{data}, \texttt{.venv}, \texttt{.env} or \texttt{movies.db}. Result of the check \hrulefill
+\item Circle the facts the front page already gives. Purpose, data source, run command, test command, own part.
+\item One question a stranger could not answer from the page \wl
 \end{enumerate}
 
-\newpage
-\section*{Part C Drafts (12 minutes)}
-Each member drafts two stories in notes. Spend about 6 minutes on each.
-
-\begin{tabularx}{\linewidth}{|l|X|X|}
-\hline
- & Story 1 (stuck or mistake) & Story 2 (teamwork or conflict)\\\hline
-Situation & \rule{0pt}{20mm} &\\\hline
-Task & \rule{0pt}{20mm} &\\\hline
-Actions & \rule{0pt}{20mm} &\\\hline
-Result or lesson & \rule{0pt}{20mm} &\\\hline
-\end{tabularx}
-
-Story bank. Write a short name for each story and mark every theme it can answer.
-
-\begin{tabularx}{\linewidth}{|l|X|X|X|}
-\hline
- & Stuck & Conflict & Mistake\\\hline
-Story 1 & \rule{0pt}{9mm} & &\\\hline
-Story 2 & \rule{0pt}{9mm} & &\\\hline
-\end{tabularx}
-
-\section*{Part D Rounds (24 minutes)}
-Three rounds of 8 minutes. Rotate roles after each round. In a group of 4, two members observe.
-\begin{itemize}
-\item The \emph{interviewer} asks one question from the list, then at least two follow-ups.
-\item The \emph{candidate} tells one story in about 2 minutes, then answers the follow-ups.
-\item The \emph{observer} times the first answer and fills in the candidate's sheet.
-\end{itemize}
-Each round has 2 minutes for the story, 3 for follow-ups and 3 for feedback. In a group of 4, the fourth member takes a turn as candidate during the stretch time or Part E.
-
-Questions. Describe a time you were stuck. Describe a disagreement on a team. Tell me about a mistake you made. Tell me about yourself.
-
-Follow-ups. What did you try first? What did \emph{you} do? What happened at the end?
-
-\newpage
-Observer sheet. Each member brings this sheet to their own round as candidate, and the observer circles one answer per line.
-
-\begin{tabularx}{\linewidth}{Xl}
-Situation and task clear in about two sentences & yes / partly / no\\[2mm]
-Own actions stated with specific verbs & yes / partly / no\\[2mm]
-Ends with a result or lesson & yes / partly / no\\[2mm]
-Answers the question that was asked & yes / partly / no\\[2mm]
-Time of first answer & \rule{25mm}{0.4pt}\\
-\end{tabularx}
-
-\vspace{3mm}
-One thing to keep \hrulefill
-
-\vspace{3mm}
-One thing to change \hrulefill
-
-\section*{Part E Revision (4 minutes)}
-Rewrite the line of your notes that the feedback pointed to. Say the new version once to a neighbor.
-
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-\section*{Optional Stretch}
-For groups that finish a part early.
-\begin{taskbox}{Stretch task}
+\section*{2. README front page (12 min)}
 \begin{enumerate}
-\item Draft an answer to ``Tell me about a time you led a team'' for a person who has never led one.
+\item Edit \texttt{README.md} in \texttt{movie-stats} so that the top gives the lines below in your own words. Keep the setup steps and commands from earlier weeks, and keep only true statements.
+\begin{lstlisting}
+# movie-stats
+Python program that reports statistics on movie ratings.
+Data: MovieLens ml-latest-small, not included.
+
+    python3 stats.py data/ratings.csv
+    python -m pytest
+
+My part: ...
+\end{lstlisting}
+\item In the terminal, activate the environment with \texttt{source .venv/bin/activate}, then run both commands. First line printed by the program \hrulefill
+\item Last line printed by the tests \hrulefill
+\item Save, then run the three commands below.
+\begin{lstlisting}
+git add .
+git commit -m "Describe project in README"
+git push
+\end{lstlisting}
 \end{enumerate}
+
+\section*{3. Checkpoint (3 min)}
+Work silently. Reload the repository page.
+\begin{enumerate}
+\item First sentence of the README shown on GitHub \wl
+\end{enumerate}
+
+\section*{4. Project bullets (12 min)}
+A bullet has an action verb, an object and method, and a result or purpose. Example, \textit{Wrote pytest tests that check empty input.}
+\begin{enumerate}
+\item Bullet A \wl\wl
+\item Bullet B \wl\wl
+\item Bullet C \wl\wl
+\item For each bullet, check that the work was done, each number can be counted, shared or AI-written work states your part, and each tool can be explained. Revisions \wl\wl
+\item Letter of the strongest bullet and the file that proves it \wl
+\end{enumerate}
+
+\section*{5. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Copy the strongest bullet in its final form. \wl\wl
+\end{enumerate}
+
+\section*{6. Lab, resume draft (20 min)}
+Work in a document outside the \texttt{movie-stats} folder. Sharing contact details is optional.
+\begin{enumerate}
+\item Build one page with name and links, education, projects, experience and skills. One experience entry (any job, club or volunteer role) \wl
+\item Swap with a partner, or show only the project section. The partner reads for one minute, then writes what the project does. \wl\wl
+\item The line the partner would ask about \wl
+\item Revise one thing. The change \wl
+\item Export a PDF. Select one sentence with the mouse. Result \hrulefill
+\item Skill on the page that you would most like to be asked about, with a two-sentence answer \wl\wl\wl
+\end{enumerate}
+
+\begin{taskbox}{Stretch item}
+Draft a one-line profile bio and name the repository to show first. A public copy under a personal account needs the instructor's OK and a check of course rules first. \wl\wl
 \end{taskbox}
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-\begin{taskbox}{Stretch task}
-\begin{enumerate}[start=2]
-\item Turn ``my weakness is that I work too hard'' into an answer about a small real mistake and its repair. Invented details are fine.
-\end{enumerate}
-\end{taskbox}
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-\section*{Exit Questions (5 minutes)}
-\begin{enumerate}
-\item Which STAR part should get the most speaking time?
-
-\vspace{4mm}\hrulefill
-
-\item A story has no measured number at the end. Name one way to finish it.
-
-\vspace{4mm}\hrulefill
-
-\item No experience matches a question. What do you say?
-
-\vspace{4mm}\hrulefill
-
-\vspace{4mm}\hrulefill
-
-\end{enumerate}
 \end{document}

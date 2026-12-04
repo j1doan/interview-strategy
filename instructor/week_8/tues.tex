@@ -1,137 +1,154 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{Remote Machines}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{Fresh Clone}
 \meeting{Week 8, Tuesday}
-\begin{document}\maketitle
-
-Student worksheet \path{D:/course/handouts/week_8/tues.tex}
-
-Slides \path{D:/course/slides/15_remote_machines.tex}
+\begin{document}
+\maketitle
 
 \begin{objectives}
-By the end of the meeting, a student can
-\begin{enumerate}
-\item create a key pair and a host entry, and say which file stays private
-\item copy a file with \texttt{scp} in the intended direction
-\item start a job in tmux, detach, reattach, and retrieve the output
+By the end of the meeting each student can
+\begin{enumerate}[nosep]
+\item clone a partner's repository into a new folder;
+\item run a project by following only its \texttt{README.md};
+\item record a breakage with the step, command, last line and expectation.
 \end{enumerate}
 \end{objectives}
 
 \tableofcontents
 
 \section{Room preparation}
-\begin{itemize}
-\item Confirm which students have DSMLP accounts. Eligibility of students in a no-credit course [sorry]
-\item Test with a student-type account the host name \texttt{dsmlp-login.ucsd.edu} [sorry], key login, \texttt{python3} and \texttt{tmux} on the login host, and the rule on running small jobs there.
-\item If showing a container launch, confirm the current script name and flags. The slide shows \texttt{launch.sh -i IMAGE -c 2 -m 8} [sorry]
-\item Laptops need \texttt{ssh}, \texttt{scp}, \texttt{python3} and, for the local track, \texttt{tmux}. On WSL2 Ubuntu, install with \texttt{sudo apt install tmux openssh-client}. On macOS with Homebrew, \texttt{brew install tmux}.
-\item Print one worksheet per student. Post \texttt{long\_job.py} where students can copy it.
+\begin{itemize}[nosep]
+\item Project the deck \texttt{slides/15\_fresh\_clone.pdf}.
+\item Print the worksheet \texttt{handouts/week\_8/tues.pdf}, one per student.
+\item Before class, confirm that students may add a collaborator in the course GitHub organization, or grant partners read access yourself [sorry].
+\item Rehearse the invitation and its acceptance with two accounts [sorry].
+\item Assign partners in advance. An odd count gives one group of three in a ring.
+\item Remind students to push their work before class and to bring a laptop that holds their own \texttt{movie-stats/data} folder.
+\item Have a prepared demonstration repository for a student without a partner or with nothing pushed.
+\item Check the room network, since cloning, package installs and image builds all download files.
 \end{itemize}
 
 \section{Timing}
-\begin{tabularx}{\textwidth}{llX}
+\begin{tabularx}{\linewidth}{llX}
 \toprule
-Minutes & Block & Content\\
+Minutes & Length & Content \\
 \midrule
-0--3 & Slides 1--2 & Remote machines\\
-3--7 & Slides 3--4 & SSH login\\
-7--11 & Slides 5--6 & Key pairs\\
-11--14 & Slides 7--8 & SSH config\\
-14--17 & Slides 9--10 & File transfer\\
-17--21 & Slides 11--12 & tmux sessions\\
-21--25 & Slides 13--14 & Long jobs\\
-25--27 & Slides 15--16 & DSMLP\\
-27--29 & Slides 17--18 & Interview questions\\
-29--30 & Slides 19--20 & Worksheet preview\\
-\midrule
-30--38 & Part 1 & Warm-up (8)\\
-38--48 & Part 2A & Key pair and config (10)\\
-48--65 & Part 2B & File copy and long job (17)\\
-65--80 & Part 3 & Group scenarios (15)\\
-80--85 & Part 4 & Stretch (5)\\
-85--90 & Part 5 & Exit questions (5)\\
+0--6 & 6 & Slides 1--3. Example story, analogy, repository access \\
+6--12 & 6 & Slide 4. Part 1, repository access \\
+12--23 & 11 & Slides 5--9. Fresh clone, commands, rules, breakage entries \\
+23--33 & 10 & Slide 10. Part 2, clone and data \\
+33--36 & 3 & Slide 11. Part 3, checkpoint \\
+36--38 & 2 & Slide 12. Expected output of the program \\
+38--52 & 14 & Slide 13. Part 4, setup and program \\
+52--54 & 2 & Slide 14. Expected output of the other steps \\
+54--70 & 16 & Slide 15. Part 5, tests, image and queries \\
+70--73 & 3 & Slide 16. Part 6, checkpoint \\
+73--75 & 2 & Slide 17. Common kinds of breakage \\
+75--85 & 10 & Slide 18. Part 7, report to the owner \\
+85--90 & 5 & Slides 19--20. Recap and preview of Thursday \\
 \bottomrule
 \end{tabularx}
 
-\section{Teaching and facilitation notes}
-\subsection{Login and keys}
-Project a terminal with a visible prompt and run \texttt{hostname} before login, after login and after \texttt{exit}. Watch for laptop commands typed into the remote shell. During \texttt{ssh-keygen}, show that the passphrase prompt echoes nothing. Open only the \texttt{.pub} file on the projector.
+\section{Story and analogy}
+\subsection*{Example story}
+A new teammate cannot run the project. The teammate clones it, reads one line that says to run the program, meets a missing package, then cannot find the data file. The author does not answer. The missing information existed only in the author's memory. Use the story on slide 1 and return to it on slide 20.
 
-\subsection{Config and copying}
-Run \texttt{ssh -G dsmlp} after introducing a deliberate typo in \texttt{HostName}. For \texttt{scp}, ask the room to name source and destination before pressing Enter. Show the local file created when the colon is left out.
+\subsection*{Analogy}
+A new teammate's first day.
 
-\subsection{tmux and long jobs}
-Demonstrate detach slowly. A likely slip is holding Ctrl while pressing \texttt{d}. Another is confusing \texttt{exit} (ends the shell inside the session) with detaching.
+The partner knows how to use a computer and nothing about the owner's habits. \texttt{README.md} is the only guide.
 
-\subsection{Facilitation}
-Sort pairs into tracks in the first two minutes of Part 2A. Move a pair to the local track if login is still failing at minute 45. The job takes about five minutes, so pairs have waiting time inside Part 2B; ask them to predict the content of the file during the wait. In Part 3, listen for answers that name a checking command.
+\section{Teaching notes}
+\begin{itemize}[nosep]
+\item The student workflow is \texttt{mkdir}, \texttt{cd}, \texttt{git clone}, \texttt{cd} and \texttt{cat README.md}, followed by the commands the README gives. Data is copied separately.
+\item Owners stay silent unless asked for one missing line, and never take the partner's keyboard.
+\item The partner never edits, commits or pushes in the owner's repository.
+\item Students run another person's commands. Ask them to read each line first, and check any line with \texttt{sudo} or \texttt{rm} yourself.
+\item A build of \texttt{movie-stats:week5} replaces the partner's own local image of that name. The partner can rebuild it later.
+\item Treat a Docker program that cannot run on the partner's laptop as not checked.
+\end{itemize}
 
-\newpage
 \section{Answer key}
-\subsection{Part 1}
-\begin{enumerate}
-\item The remote machine.
-\item The laptop.
-\item The file \texttt{job\_output.txt} in the remote home folder, into the current laptop folder.
-\item A local copy of the file named \texttt{dsmlp} appears. Nothing is sent.
-\item \texttt{id\_practice.pub}.
+\subsection*{Part 1}
+\begin{enumerate}[nosep]
+\item The partner's user name.
+\item No written answer. The invitation is sent.
+\item No written answer. The invitation is accepted.
+\item An address that ends in the partner's repository name, \texttt{movie-stats-USERNAME}.
 \end{enumerate}
 
-\subsection{Part 2A}
-\texttt{ls} shows \texttt{id\_practice} and \texttt{id\_practice.pub}. On the remote track, \texttt{hostname} prints a campus machine name that varies. After \texttt{ssh-copy-id}, login asks for no account password; a key passphrase prompt is expected if one was set. The local track prints
-\begin{lstlisting}
-user USERNAME
-hostname dsmlp-login.ucsd.edu
-identityfile ~/.ssh/id_practice
-\end{lstlisting}
-with the student's own user name.
-
-\subsection{Part 2B}
-\texttt{tmux ls} shows one line beginning \texttt{job: 1 windows}. The output has 20 lines, each a counter and a clock time, for example
-\begin{lstlisting}
-1 00:17:37
-2 00:17:52
-\end{lstlisting}
-Times differ by run. The first and last lines are 19 intervals of 15 seconds apart, 4 minutes 45 seconds, give or take a second. \texttt{wc -l} prints \texttt{20 job\_output.txt}. A second \texttt{cat} during the run shows more lines than the first.
-
-\subsection{Part 3}
-\begin{description}[style=nextline]
-\item[Scenario A] The typed alias or \texttt{HostName} is misspelled, or name lookup fails because the network is down. Check the spelling, \texttt{ssh -G dsmlp}, and the network.
-\item[Scenario B] Possible causes are a public key that was never copied, a wrong \texttt{IdentityFile} or \texttt{User}, or a server that does not accept the key. Run \texttt{ssh -v dsmlp} and read which keys are offered; rerun \texttt{ssh-copy-id}. A prompt that says passphrase refers to the key and is expected.
-\item[Scenario C] Output redirected to a file is buffered. Stop and restart with \texttt{python3 -u train.py > log.txt}, or print with \texttt{flush=True}. Restarting loses progress, so ask whether waiting is acceptable. \texttt{tmux attach} shows whether an error appeared.
-\item[Scenario D] No tmux server is running on this machine for this user. The login may have reached a different host, the machine may have restarted, or the session may have ended. Check \texttt{hostname} and look for the output file.
-\end{description}
-
-\subsection{Part 4}
-With the flush removed, \texttt{buffered.txt} is empty after 40 seconds. After Ctrl-c, the buffered lines may appear, because Python flushes while exiting from the interrupt. With \texttt{python3 -u}, lines appear as they are printed.
-
-\subsection{Part 5 exit questions}
-\begin{enumerate}
-\item SSH opens a terminal on a remote machine. The connection is encrypted.
-\item The program belongs to the tmux session on the remote machine, which continues when the SSH connection closes.
-\item \texttt{scp dsmlp:results.txt .} (or \texttt{USER@HOST:results.txt}).
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item A line that begins \texttt{Cloning into} and names the repository.
+\item Usually a folder \texttt{data} in the top folder of the repository. Otherwise the word missing, which is also a table entry.
+\item No written answer. The folder \texttt{data} appears in the clone.
 \end{enumerate}
+
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item \texttt{partner} and \texttt{movie-stats-USERNAME} with the partner's name.
+\item Yes.
+\end{enumerate}
+
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item Yes, when the README gives the activation line. A missing line is a breakage.
+\item The lines below. The mean depends on the dataset and is compared between partners.
+\begin{lstlisting}
+rows: 100836
+columns: userId, movieId, rating, timestamp
+mean rating: ...
+\end{lstlisting}
+\end{enumerate}
+Breakage table entries vary. A complete entry has all four fields with copied text.
+
+\subsection*{Part 5}
+Results vary by project. A complete README leads to the commands below and the signs of success printed in the worksheet table. A project with the eight required tests reports \texttt{8 passed}. The first query returns \texttt{(100836,)}.
+\begin{lstlisting}
+python -m pytest
+docker build -t movie-stats:week5 .
+docker run -v "$(pwd)/data:/app/data" movie-stats:week5
+python3 load_db.py
+python3 run_sql.py sql/queries.sql
+\end{lstlisting}
+
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item \texttt{nothing to commit, working tree clean}. Listed untracked files point to a gap in the owner's \texttt{.gitignore}.
+\item No written answer.
+\end{enumerate}
+
+\subsection*{Part 7}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item No written answer. The list is saved in the owner's \texttt{NOTES.md}.
+\item The count of entries. Zero is possible after every command has been checked.
+\item Usually the earliest stop in the README, since later steps depend on it.
+\item The setup lines of the README (environment creation, activation and install) and \texttt{requirements.txt}.
+\item \texttt{.gitignore} leaves it out, and the reader rebuilds it from \texttt{requirements.txt}.
+\end{enumerate}
+
+\subsection*{Stretch item}
+Any message that states a change, such as \texttt{Add setup steps to README}.
 
 \section{Common errors}
 \begin{pitfall}
-\begin{itemize}
-\item \texttt{duplicate session: job} means the session already exists. Attach to it or kill it.
-\item \texttt{can't find session} means the name is wrong or the session ended. Run \texttt{tmux ls}.
-\item \texttt{No such file or directory} from \texttt{scp} usually means the command was run in the wrong folder.
-\item A script named after a standard module, such as \texttt{copy.py}, can break imports of other programs run in that folder. Use the file names on the worksheet.
+\begin{itemize}[nosep]
+\item A message that the repository is not found points to a wrong address, an unaccepted invitation or the wrong account [sorry].
+\item If the clone folder already exists, check its contents with the student and clone into a new folder name.
+\item \texttt{externally-managed-environment} from \texttt{pip install} means the virtual environment is not active.
+\item \texttt{ModuleNotFoundError} after installing means a package is absent from \texttt{requirements.txt} or the environment is not active.
+\item \texttt{No module named pytest} means \texttt{pytest} is absent from \texttt{requirements.txt}.
+\item \texttt{FileNotFoundError} for \texttt{data/ratings.csv} means the data is missing, misplaced or the terminal is in another folder.
+\item A message about a missing table means \texttt{run\_sql.py} ran before \texttt{load\_db.py}.
 \end{itemize}
 \end{pitfall}
 
-\section{Tooling fallback}
+\subsection*{Tooling fallback}
 \begin{notebox}
-\begin{itemize}
-\item DSMLP or the network is unavailable. The whole room uses the local track.
-\item No tmux on a laptop. Pair with a student who has it, or watch the instructor's session and do the key, config and copy steps locally.
-\item In WSL2, closing every window may stop the Linux environment and the tmux server [sorry]. Keep a second window open, as the worksheet says.
-\item No working shell. Join another pair as the reader of the steps.
-\item Shared or loaner computers. Delete the practice key pair before leaving and remove its line from the remote \texttt{\~{}/.ssh/authorized\_keys}.
-\end{itemize}
+If access cannot be granted in class, the student clones the student's own repository into \texttt{\~{}/partner} and follows only the README. If the network fails, partners read each other's README on screen and list the missing steps.
 \end{notebox}
-
 \end{document}

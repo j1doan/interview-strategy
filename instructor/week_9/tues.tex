@@ -1,137 +1,135 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\setlist{nosep}
-\lstset{basicstyle=\ttfamily\footnotesize}
-\title{Behavioral Interviews}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{Internships, Profile and Resume}
 \meeting{Week 9, Tuesday}
 \begin{document}
 \maketitle
 
 \begin{objectives}
 By the end of the meeting each student can
-\begin{enumerate}
-\item tell one true story in situation, task, action, result (STAR) order in about two minutes;
-\item state their own actions with specific verbs and end with a result or lesson;
-\item answer a follow-up question about the same story.
+\begin{enumerate}[nosep]
+\item rewrite and push a \texttt{README.md} that a stranger can follow;
+\item write project bullets that match real work;
+\item assemble a one-page resume draft.
 \end{enumerate}
 \end{objectives}
 
 \tableofcontents
 
 \section{Room preparation}
-\begin{itemize}
-\item Slides \texttt{17\_behavioral\_interviews.pdf}. No installs and no data files.
-\item Worksheet \texttt{D:/course/handouts/week\_9/tues.pdf}, one printed copy per student.
-\item A visible timer. Chairs that can form groups of 3 or 4.
-\item Write the four STAR words on the board (Situation, Task, Action, Result).
+\begin{itemize}[nosep]
+\item Project the deck \texttt{slides/17\_internships\_resume.pdf}.
+\item Print the worksheet \texttt{handouts/week\_9/tues.pdf}, one per student.
+\item Prepare a demonstration account and repository with no personal data.
+\item Rehearse profile pinning, the profile README and repository visibility on GitHub [sorry].
+\item Check whether the course organization permits public repositories [sorry].
+\item Students need network access, a GitHub sign-in and any document editor.
+\item A student without a pushed \texttt{movie-stats} reads a partner's page in Part 1.
 \end{itemize}
 
 \section{Timing}
-\begin{tabularx}{\linewidth}{rlX}
+\begin{tabularx}{\linewidth}{llX}
 \toprule
-Minutes & Block & Content\\
+Minutes & Length & Content \\
 \midrule
-30 & Slides & Opening and question types 1--4, STAR 5--7, sources 8--9, actions and results 10--13, worked story 14--15, story bank 16--17, difficult questions 18--19, round setup 20\\
-5 & Part A & Warm-up on STAR labels\\
-10 & Part B & Sentence rewrites\\
-12 & Part C & Story drafts and story bank\\
-24 & Part D & Three interview rounds of 8\\
-4 & Part E & Revision\\
-5 & Exit & Exit questions\\
-\midrule
-90 & Total &\\
+0--8 & 8 & Slides 1--4. Example story, interview stages, analogy \\
+8--15 & 7 & Slides 5--7. Profile, README front page, secret recap \\
+15--23 & 8 & Slide 8. Part 1, repository as a visitor \\
+23--25 & 2 & Slide 9. Push commands \\
+25--37 & 12 & Slide 10. Part 2, README front page \\
+37--40 & 3 & Slide 11. Part 3, checkpoint \\
+40--52 & 12 & Slides 12--16. Resume layout, bullets, bullet check \\
+52--64 & 12 & Slide 17. Part 4, project bullets \\
+64--67 & 3 & Slide 18. Part 5, checkpoint \\
+67--87 & 20 & Slide 19. Part 6, lab \\
+87--90 & 3 & Slide 20. Recap and preview of Thursday \\
 \bottomrule
 \end{tabularx}
 
-The optional stretch has no time of its own.
+\section{Story and analogy}
+\subsection*{Example story}
+A recruiter opens a profile and finds an empty repository. The student behind it wrote code that term, but the code stayed on the laptop. Use the story on slide 1 and return to it on slides 4 and 20.
+
+\subsection*{Analogy}
+A resume is a movie trailer.
+
+The trailer shows a few real scenes and invites a closer look. The repository is the film, and every scene in the trailer has to appear in it.
 
 \section{Teaching notes}
-\subsection*{Question types, slides 3--4}
-Cold-ask two volunteers ``Describe a time you were stuck'' before any structure is shown. Keep the answers brief and return to them after slide 7. Treat ``Tell me about yourself'' separately. It asks for a short introduction, and STAR does not fit it well.
-
-\subsection*{STAR, slides 5--7}
-Tell the sample join-bug story once badly (a long background, ``we fixed it'') and once with specific actions. Let the room name the differences. Students may confuse task with action. The task is what had to be achieved; actions are what the speaker did about it.
-
-\subsection*{Story sources, slides 8--9}
-Expect ``nothing has happened to me.'' Prompt with concrete moments, such as an error that took an evening or a shift where something ran out. Say clearly that nobody has to share a story that feels private.
-
-\subsection*{Actions and results, slides 10--13}
-Take one volunteer sentence containing ``we'' and ask ``which part did you do?'' until a verb appears. A student may reach for an invented percentage to strengthen the story. Redirect them to something they observed.
-
-\subsection*{Worked story, slides 14--15}
-In a role-play, a student reads the follow-ups and the instructor answers in character. Show that ``I don't remember the exact number'' is an acceptable answer.
-
-\subsection*{Story bank, slides 16--17}
-Fill a three by three grid on the board from a volunteer. Walk the algorithm once with a question that no story fits.
-
-\subsection*{Difficult questions, slides 18--19}
-Contrast a disguised strength (``I work too hard'') with a small real mistake and a repair.
-
-\subsection*{Group exercise}
-Form groups before handing out the worksheet. Circulate during Part D and listen for rounds with no follow-up. Hand the interviewer the question ``What happened at the end?'' Call each rotation at 8 minutes. Rounds cover three candidates, so in a group of 4 give the fourth member a short turn during Part E or the stretch.
+\begin{itemize}[nosep]
+\item The student workflow is an edit of \texttt{README.md}, then \texttt{git add .}, \texttt{git commit -m} and \texttt{git push}.
+\item Secrets were taught in the Git local history meeting. Slide 7 is a recap only.
+\item The course repository was created as private. Publishing a copy is optional, shown as an instructor demonstration, and needs the instructor's OK. Course rules come first.
+\item Resume drafts hold personal data. Do not collect or project a student draft without the student's agreement.
+\item The interview sequence on slide 2 is one common pattern [sorry].
+\end{itemize}
 
 \section{Answer key}
-\subsection*{Part A}
-\begin{tabular}{lll}
-Sentence & Label & Order\\\hline
-All movies appeared in the final report. & R & 5\\
-A report script for a class was due on Friday. & S & 1\\
-I counted rows before and after the join. & A & 3\\
-My job was to find why one movie was missing. & T & 2\\
-I changed JOIN to LEFT JOIN. & A & 4\\
-\end{tabular}
-
-\subsection*{Part B}
-Any version with a specific action and an outcome is correct. Samples follow.
-\begin{enumerate}
-\item ``The script crashed on an empty file. I read the traceback, added a check for empty input, and the script then finished on all our files.''
-\item ``I made the sign-up sheet for the club event and messaged people about the empty slots. Every slot was filled before the day.''
-\item ``My partner wanted one large file and I wanted separate modules. I asked what worried them, we tried splitting one function out, and we kept that layout.''
-\item ``The assignment failed two tests. I wrote a smaller input that reproduced one failure, fixed the loop bound, and both tests passed.''
+\subsection*{Part 1}
+\begin{enumerate}[nosep]
+\item Typical entries are \texttt{.gitignore}, \texttt{README.md}, \texttt{stats.py}, \texttt{top\_movies.py}, \texttt{requirements.txt}, \texttt{NOTES.md}, \texttt{explore.ipynb}, \texttt{tests}, and from later weeks \texttt{Dockerfile}, \texttt{week6} and \texttt{sql} with the supplied scripts.
+\item None of the four names appears.
+\item Depends on the student's README.
+\item Any gap, such as what data is needed or how to run the tests.
 \end{enumerate}
 
-\subsection*{Parts C and D}
-Answers are personal. This invented model story answers ``Describe a time you were stuck.''
-\begin{itemize}
-\item For situation and task, ``A report script for a class was due Friday, and one movie was missing from its output.''
-\item For the actions, ``I reread the input, then counted rows before and after the join. The count dropped at the join. I changed JOIN to LEFT JOIN.''
-\item For the result, ``All movies appeared, the unrated one with a count of zero. I now compare row counts after a join.''
-\end{itemize}
-In the story bank this story marks Stuck. The observer sheet for it reads yes on the four content lines when the telling includes all sentences above. Sample follow-up answers are ``I first reread the input file,'' ``I did the counting and the fix myself,'' and ``the report listed every movie.''
-
-``Tell me about yourself'' has no STAR answer. A sample is ``I am a second-year student interested in data work. Recently I wrote a script that summarizes movie ratings. I am looking for a first internship where I can practice that on a team.''
-
-\subsection*{Part E}
-There is no single answer. The changed line should address the observer's point.
-
-\subsection*{Optional stretch}
-\begin{enumerate}
-\item ``I have not led a team. The closest example is splitting an assignment with a partner, where I wrote the task list. As a lead I would start by agreeing on who owns each part.''
-\item ``I once overwrote a working file the night before a deadline. I rebuilt it from my notes, and since then I commit before large edits.''
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item A README with true statements. No written answer.
+\item \texttt{rows: 100836} for the full ratings file.
+\item A line reporting passed tests. The reference project has eight tests in \texttt{tests/test\_stats.py}, and the count differs between copies.
+\item No written answer. The push finishes without \texttt{rejected}.
 \end{enumerate}
 
-\subsection*{Exit questions}
-\begin{enumerate}
-\item The actions.
-\item A decision that was made, or an honest outcome with the lesson from it.
-\item Say that there is no direct experience, give the closest true example, and describe what you would do.
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item The student's purpose sentence, matching the local file.
 \end{enumerate}
+
+\subsection*{Part 4}
+Samples follow. Accept any true line with the three parts.
+\begin{enumerate}[nosep]
+\item Reported the mean rating of 100836 movie ratings with a Python and pandas program.
+\item Wrote pytest tests that check empty input.
+\item Fixed a planted sort bug using the VS Code debugger.
+\item Revisions remove undone work and uncounted numbers, and state the student's part in shared or AI-written code.
+\item Example, bullet B proved by \texttt{tests/test\_stats.py}.
+\end{enumerate}
+
+\subsection*{Part 5}
+\begin{enumerate}[nosep]
+\item One bullet that passes the four checks.
+\end{enumerate}
+
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item Any real entry, such as a cafe shift or a club role.
+\item A correct purpose, such as a program that reports statistics on movie ratings.
+\item Any line of the draft.
+\item One concrete change.
+\item The sentence can be selected and copied.
+\item Example for Git. \textit{Git records snapshots of a project folder. Each commit has a message, and a push sends the commits to GitHub.}
+\end{enumerate}
+
+\subsection*{Stretch item}
+Example bio, \textit{Data science freshman interested in movie data}. The repository is usually \texttt{movie-stats}.
 
 \section{Common errors}
 \begin{pitfall}
-\begin{itemize}
-\item For a long background, ask ``Give me the setup in two sentences.''
-\item For a story told only as ``we'', ask ``Which part was yours?''
-\item For a missing ending, ask ``What was different afterwards?''
-\item For general habits (``I usually\ldots''), say ``Pick one particular day.''
-\item When a memorized script stalls, return to the one-line notes.
-\item In Part A, task and action get swapped. The task is the goal, and the actions are the steps taken toward it.
+\begin{itemize}[nosep]
+\item For \texttt{nothing to commit}, save \texttt{README.md} and repeat.
+\item For a rejected push, run \texttt{git pull --no-rebase}, close the editor if it opens, and push again.
+\item If pandas is missing, run \texttt{source .venv/bin/activate}.
+\item A committed key must be cancelled at the issuing service. Handle it privately and before any publishing.
+\item A bullet that lists tools only needs a verb.
 \end{itemize}
 \end{pitfall}
 
-\section{Fallbacks}
+\subsection*{Tooling fallback}
 \begin{notebox}
-Without a projector, draw the STAR boxes on the board and read the questions aloud. Without printed worksheets, project the PDF and let students write on blank paper. With very small attendance, use pairs and let the interviewer fill in the observer sheet. Let a student with no story interview first, then draft from a smaller event. Pair a student who prefers not to speak in a group with one partner or the instructor.
+Without network access, students edit and commit \texttt{README.md} locally and push later. Parts 4 to 6 work on paper.
 \end{notebox}
 \end{document}

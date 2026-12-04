@@ -1,391 +1,153 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{SQL Selection and Aggregates}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{SSH and tmux}
 \meeting{Week 6, Tuesday}
 \begin{document}
 \maketitle
-\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
-\setlist{nosep}
-\setlength{\parskip}{4pt}
 
 \begin{objectives}
-By the end of the meeting a student can
-\begin{enumerate}
-  \item write a query with \texttt{SELECT}, \texttt{WHERE}, \texttt{ORDER BY} and \texttt{LIMIT};
-  \item summarize groups with aggregates, \texttt{GROUP BY} and \texttt{HAVING};
-  \item explain how \texttt{NULL} affects a filter and a count.
+By the end of the meeting each student can
+\begin{enumerate}[nosep]
+\item log in to a remote machine with \texttt{ssh};
+\item clone \texttt{movie-stats} there and copy the data with \texttt{scp};
+\item start, detach from and attach to a \texttt{tmux} session.
 \end{enumerate}
 \end{objectives}
 
 \tableofcontents
 
 \section{Room preparation}
-\begin{itemize}
-  \item Print one worksheet per student from \texttt{D:/course/handouts/week\_6/tues.pdf}.
-  \item Python 3 is the only requirement. \texttt{sqlite3} ships with it, so nothing is installed.
-  \item Put \texttt{sql.py} (below) where students can copy it, for example the course page or a USB drive.
-  \item Each student makes a folder \texttt{sql\_practice} with \texttt{sql.py} and an empty \texttt{q.sql}.
-  \item The data are invented and live inside the script. Every run starts from the same tables.
-  \item Run queries with \texttt{python sql.py q.sql} (use \texttt{python3} where that is the command name).
+\begin{itemize}[nosep]
+\item Project the deck \texttt{slides/11\_ssh\_tmux.pdf}.
+\item Print the worksheet \texttt{handouts/week\_6/tues.pdf}, one per student.
+\item Confirm that the course has a DSMLP allocation and that student accounts can log in [sorry]. Without one, another remote machine is needed.
+\item Confirm the DSMLP login host name and write it on the board as \texttt{HOST} [sorry]. If several login machines exist, give one fixed name, since a tmux session stays on the machine where it started [sorry].
+\item Rehearse password entry and any two-factor prompt [sorry]. Obtain the host fingerprint if available [sorry].
+\item Rehearse GitHub sign-in from DSMLP for cloning (\texttt{gh auth login} or another method) [sorry].
+\item Confirm that \texttt{git} and \texttt{tmux} are installed on the login machine [sorry].
+\item Confirm that DSMLP permits tmux sessions that outlive a connection, and note any time limit [sorry].
+\item Write the course organization name on the board as \texttt{ORG}.
+\item Remind students to bring chargers and to finish the Week 3 push.
 \end{itemize}
-\begin{lstlisting}[language=Python,numbers=left]
-import sqlite3, sys
-
-db = sqlite3.connect(":memory:")
-db.executescript("""
-PRAGMA foreign_keys = ON;
-CREATE TABLE movies (movieId INTEGER PRIMARY KEY, title TEXT, genre TEXT);
-CREATE TABLE ratings (userId INTEGER, movieId INTEGER REFERENCES movies,
-                      rating REAL, PRIMARY KEY (userId, movieId));
-INSERT INTO movies VALUES
- (1,'Amber Road','Drama'),   (2,'Blue Harbor','Comedy'),
- (3,'Copper Sky','Drama'),   (4,'Distant Bell','Horror'),
- (5,'Evening Tide','Comedy'),(6,'Frost Line','Drama'),
- (7,'Glass Orchard','Horror'),(8,'Hollow Pine','Comedy');
-INSERT INTO ratings VALUES
- (1,1,4.5),(1,2,3.0),(1,3,5.0),(1,4,2.0),
- (2,1,4.0),(2,3,4.5),(2,5,3.5),
- (3,1,5.0),(3,2,2.5),(3,4,4.0),(3,6,3.0),
- (4,2,4.0),(4,3,3.5),(4,5,5.0),
- (5,1,3.5),(5,5,2.0),(5,6,NULL);
-""")
-
-# One query per ";". Do not put ";" inside a string or comment.
-with open(sys.argv[1]) as f:
-    for query in f.read().split(";"):
-        if query.strip():
-            cur = db.execute(query)
-            print(*[d[0] for d in cur.description], sep=" | ")
-            for row in cur:
-                print(*row, sep=" | ")
-            print()
-\end{lstlisting}
 
 \section{Timing}
-\begin{tabularx}{\textwidth}{llX}
-\toprule Minutes & Block & Content \\ \midrule
-30 & Slides & Slides 1--20, including the pair problem on slide 20 \\ \midrule
-8 & Part A & Warm-up predictions \\
-25 & Part B & Core queries B1--B6 \\
-15 & Part C & Query repair with roles, C1--C4 \\
-7 & Part D & Stretch D1--D2 \\
-5 & Part E & Exit questions E1--E3 \\ \midrule
-90 & Total & \\ \bottomrule
+\begin{tabularx}{\linewidth}{llX}
+\toprule
+Minutes & Length & Content \\
+\midrule
+0--11 & 11 & Slides 1--5. Example story, terms, analogy, \texttt{ssh} \\
+11--18 & 7 & Slide 6. Part 1, SSH login \\
+18--22 & 4 & Slides 7--8. Cloning \\
+22--27 & 5 & Slide 9. Part 2, project clone \\
+27--30 & 3 & Slide 10. Part 3, checkpoint \\
+30--35 & 5 & Slides 11--12. \texttt{scp} \\
+35--45 & 10 & Slide 13. Part 4, file copies \\
+45--52 & 7 & Slides 14--16. Analogy, \texttt{tmux}, long job procedure \\
+52--67 & 15 & Slide 17. Part 5, tmux practice \\
+67--70 & 3 & Slide 18. Part 6, checkpoint \\
+70--87 & 17 & Slide 19. Part 7, ten-minute job \\
+87--90 & 3 & Slide 20. Recap and preview of Thursday \\
+\bottomrule
 \end{tabularx}
 
-Slide numbers count content frames; the title page is not counted.
+\section{Story and analogy}
+\subsection*{Example story}
+A student starts a two-hour Python job on a laptop, closes the lid and leaves for the bus. At home the job has not finished, because the laptop went to sleep. Use the story on slide 1 and return to it on slides 14 and 20.
+
+\subsection*{Analogy}
+SSH is a remote control, tmux is laundry that keeps running.
+
+The remote control is typing on the laptop while the command runs elsewhere. The laundry is a job that continues after its owner walks away. A power cut stops a washer, and a machine restart stops a session.
 
 \section{Teaching notes}
-\begin{description}[style=nextline]
-\item[Tables and running SQL (slides 1--3)] Type the Python snippet live and add a second \texttt{INSERT}. Run the script twice to show that the memory database starts empty each time.
-\item[Selecting and filtering (4--8)] Misspell a column on purpose and read \texttt{no such column} aloud. Watch for double quotes around text and for a missing pair of parentheses around \texttt{OR}.
-\item[Missing values (9)] Run \texttt{WHERE rating = NULL} and then \texttt{IS NULL}. Point out that the first query raises no error and returns nothing.
-\item[Sorting (10--12)] Remove the second sort column and ask whether the top three are still determined. Check whether students read \texttt{DESC} as applying to every listed column.
-\item[Aggregates and groups (13--17)] Group six slips of paper by \texttt{movieId} on the board, then reduce each pile to one line. Ask which of \texttt{WHERE} and \texttt{HAVING} acts on the piles.
-\item[Evaluation order (18--19)] Take one query from slide 17 and cross off clauses in execution order.
-\item[Pair practice (20)] Give three minutes, then collect one query from the room and run it.
-\end{description}
-
-\section{Facilitation notes}
-\begin{itemize}
-  \item Form groups during slide 20 so that Part A starts on time.
-  \item At the end of Part B, move every group to Part C even if items remain; unfinished items fit in the Part D time.
-  \item Call the role change aloud after each Part C item.
-  \item Stop all work for Part E with 5 minutes left.
-  \item In Part A, ask for the prediction in writing before any run.
-  \item In Part C, ask the Predictor to commit to a row count. C1 and C4 raise no error, so only the prediction exposes the fault.
+\begin{itemize}[nosep]
+\item The student workflow is \texttt{ssh}, \texttt{git clone}, \texttt{scp} and \texttt{tmux} (new, detach, attach).
+\item Keep two large terminal windows on the projector, one for the laptop and one for the remote machine, and name the machine before each command.
+\item The practice job \texttt{date; sleep 600; date} needs no project file. \texttt{long\_job.py} belongs to Thursday.
+\item SSH key pairs and host entries are not taught.
+\item Students list dataset file names only. No file needs to be opened.
 \end{itemize}
 
-\newpage
 \section{Answer key}
-Worksheet at \texttt{D:/course/handouts/week\_6/tues.tex}. Queries appear on the left and output on the right.
-\subsection*{Part A}
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{A1}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT userId, movieId, rating FROM ratings
-WHERE userId = 3;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-userId | movieId | rating
-3 | 1 | 5.0
-3 | 2 | 2.5
-3 | 4 | 4.0
-3 | 6 | 3.0
-\end{lstlisting}
-\end{minipage}\par
-Four rows.\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{A2}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT title FROM movies
-WHERE genre = 'Comedy';
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-title
-Blue Harbor
-Evening Tide
-Hollow Pine
-\end{lstlisting}
-\end{minipage}\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{A3}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT title FROM movies
-ORDER BY title
-LIMIT 3;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-title
-Amber Road
-Blue Harbor
-Copper Sky
-\end{lstlisting}
-\end{minipage}\par
-\subsection*{Part B}
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{B1}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT userId, movieId, rating FROM ratings
-WHERE rating >= 4.5
-ORDER BY rating DESC, userId, movieId
-LIMIT 5;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-userId | movieId | rating
-1 | 3 | 5.0
-3 | 1 | 5.0
-4 | 5 | 5.0
-1 | 1 | 4.5
-2 | 3 | 4.5
-\end{lstlisting}
-\end{minipage}\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{B2}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT COUNT(*) AS all_rows, COUNT(rating) AS rated,
-       ROUND(AVG(rating), 2) AS mean,
-       MIN(rating) AS low, MAX(rating) AS high
-FROM ratings;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-all_rows | rated | mean | low | high
-17 | 16 | 3.69 | 2.0 | 5.0
-\end{lstlisting}
-\end{minipage}\par
-\texttt{COUNT(*)} includes the row of user 5 for movie 6, whose rating is \texttt{NULL}.\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{B3}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT title FROM movies
-WHERE genre = 'Drama' OR genre = 'Horror'
-ORDER BY title;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-title
-Amber Road
-Copper Sky
-Distant Bell
-Frost Line
-Glass Orchard
-\end{lstlisting}
-\end{minipage}\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{B4}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT userId, movieId FROM ratings
-WHERE rating IS NULL;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-userId | movieId
-5 | 6
-\end{lstlisting}
-\end{minipage}\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{B5}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT movieId, COUNT(rating) AS n,
-       ROUND(AVG(rating), 2) AS mean
-FROM ratings
-GROUP BY movieId
-HAVING COUNT(rating) >= 3
-ORDER BY AVG(rating) DESC, movieId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-movieId | n | mean
-3 | 3 | 4.33
-1 | 4 | 4.25
-5 | 3 | 3.5
-2 | 3 | 3.17
-\end{lstlisting}
-\end{minipage}\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{B6}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT userId, COUNT(*) AS n FROM ratings
-WHERE rating >= 4.0
-GROUP BY userId
-HAVING COUNT(*) >= 2
-ORDER BY n DESC, userId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-userId | n
-1 | 2
-2 | 2
-3 | 2
-4 | 2
-\end{lstlisting}
-\end{minipage}\par
-The score test acts on single rows (\texttt{WHERE}) and the minimum count acts on groups (\texttt{HAVING}).\par
-\subsection*{Part C}
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{C1}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT userId, movieId FROM ratings
-WHERE rating IS NULL;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-userId | movieId
-5 | 6
-\end{lstlisting}
-\end{minipage}\par
-The broken query returns the header and no rows, because \texttt{= NULL} is never true.\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{C2}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT movieId, COUNT(*) AS n FROM ratings
-GROUP BY movieId
-HAVING COUNT(*) >= 3
-ORDER BY movieId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-movieId | n
-1 | 4
-2 | 3
-3 | 3
-5 | 3
-\end{lstlisting}
-\end{minipage}\par
-The broken query fails with \texttt{misuse of aggregate: COUNT()}. The group test belongs in \texttt{HAVING}.\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{C3}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT title FROM movies
-WHERE (genre = 'Drama' OR genre = 'Horror')
-  AND movieId > 3
-ORDER BY movieId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-title
-Distant Bell
-Frost Line
-Glass Orchard
-\end{lstlisting}
-\end{minipage}\par
-The broken query also returns Amber Road and Copper Sky, because \texttt{AND} binds before \texttt{OR}.\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{C4}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT userId, movieId, rating FROM ratings
-ORDER BY rating DESC, userId, movieId
-LIMIT 3;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-userId | movieId | rating
-1 | 3 | 5.0
-3 | 1 | 5.0
-4 | 5 | 5.0
-\end{lstlisting}
-\end{minipage}\par
-The broken query sorts ascending and returns the \texttt{NULL} row (shown as \texttt{None}), then scores 2.0.\par
-\subsection*{Part D}
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{D1}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT userId, ROUND(AVG(rating), 2) AS mean
-FROM ratings
-GROUP BY userId
-HAVING AVG(rating) >= 3.5
-ORDER BY AVG(rating) DESC, userId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-userId | mean
-4 | 4.17
-2 | 4.0
-1 | 3.63
-3 | 3.63
-\end{lstlisting}
-\end{minipage}\par
-Users 1 and 3 both have mean 3.625.\par
-\noindent\begin{minipage}[t]{0.06\textwidth}\vspace{0pt}\textbf{D2}\end{minipage}%
-\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT userId, MAX(rating) - MIN(rating) AS gap
-FROM ratings
-GROUP BY userId
-ORDER BY gap DESC, userId;
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}
-\begin{lstlisting}
-userId | gap
-1 | 3.0
-3 | 2.5
-4 | 1.5
-5 | 1.5
-2 | 1.0
-\end{lstlisting}
-\end{minipage}\par
-User 5 has scores 3.5 and 2.0; the \texttt{NULL} is ignored.\par
-\subsection*{Part E}
-\begin{description}
-\item[E1] \texttt{COUNT(*)} counts rows. \texttt{COUNT(rating)} counts rows where \texttt{rating} is not \texttt{NULL}.
-\item[E2] \texttt{WHERE} runs on single rows before any group exists.
-\item[E3] Sort with \texttt{ORDER BY ... DESC}, add a tie rule, then \texttt{LIMIT 3}.
-\end{description}
+\subsection*{Part 1}
+\begin{enumerate}[nosep]
+\item A laptop path that ends in the student home folder.
+\item A home folder path on the remote machine [sorry].
+\item The user and machine names before the prompt sign change to the remote ones [sorry].
+\item No written answer.
+\end{enumerate}
+
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item No written answer. The list shows \texttt{stats.py} and other committed files.
+\item Any two of \texttt{data/}, \texttt{.venv/}, \texttt{.env}, \texttt{\_\_pycache\_\_/} and \texttt{movies.db}.
+\end{enumerate}
+
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item The newest commit message pushed from the laptop.
+\end{enumerate}
+
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item Source \texttt{requirements.txt}, destination \texttt{USERNAME@HOST:}.
+\item \texttt{ratings.csv} and \texttt{movies.csv}, plus any other file in the laptop folder.
+\item It copies a folder with everything inside.
+\item \lstinline|scp USERNAME@HOST:movie-stats/NOTES.md ~/|
+\end{enumerate}
+
+\subsection*{Part 5}
+\begin{enumerate}[nosep]
+\item A tmux status bar.
+\item \texttt{[detached (from session job)]}
+\item \texttt{job}
+\item Yes.
+\item No written answer.
+\item A message that no session exists or that \texttt{job} cannot be found. Wording depends on the tmux version.
+\end{enumerate}
+
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item A line that begins \texttt{job:} and reports one window.
+\end{enumerate}
+
+\subsection*{Part 7}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item No written answer.
+\item Any sentence stating that the session keeps running after the person disconnects, as laundry runs after the owner leaves.
+\item Log in with \texttt{ssh}. Start \texttt{tmux} and run the command. Detach with Ctrl-b, d. Type \texttt{exit}. Log in again and attach.
+\item Two times about ten minutes apart.
+\item No written answer.
+\end{enumerate}
+
+\subsection*{Stretch item}
+\begin{enumerate}[nosep]
+\item Two lines, for \texttt{job} and \texttt{extra}. End \texttt{extra} by attaching and typing \texttt{exit}.
+\end{enumerate}
 
 \section{Common errors}
 \begin{pitfall}
-\begin{itemize}
-  \item \texttt{rating = NULL} returns no rows and no error. Use \texttt{IS NULL}.
-  \item \texttt{WHERE COUNT(rating) >= 3} fails with \texttt{misuse of aggregate}. Move it to \texttt{HAVING}.
-  \item Dropping the parentheses when \texttt{OR} is combined with \texttt{AND}.
-  \item A forgotten semicolon between two queries gives a syntax error.
-  \item Sorting by the rounded mean can tie values that differ; the key sorts by \texttt{AVG(rating)}.
+\begin{itemize}[nosep]
+\item For \texttt{Could not resolve hostname}, check the spelling of \texttt{HOST}.
+\item For \texttt{Permission denied}, check the account name, caps lock and the allocation.
+\item A repository not found message on clone points to the address or the signed-in account.
+\item \texttt{destination path already exists} means an earlier clone. Change into the folder.
+\item An \texttt{scp} line without a colon makes a local copy. Check the new name with the student before any removal.
+\item \texttt{not a regular file} means a missing \texttt{-r}.
+\item \texttt{scp} typed inside the SSH session cannot reach the laptop. Type \texttt{exit} first.
+\item \texttt{duplicate session: job} means the session exists. Attach to it.
+\item \texttt{no sessions} means the session ended or the student is on another machine.
+\item A typed letter d means Ctrl-b did not register.
 \end{itemize}
 \end{pitfall}
 
-\section{Tooling fallback}
+\subsection*{Tooling fallback}
 \begin{notebox}
-If a laptop lacks Python, pair that student with a neighbor and swap the typist every question. If the script cannot be shared, groups write queries on paper and the instructor machine runs them. If no machine has Python, groups trace each query by hand on the printed tables and compare with the outputs above.
+A student without DSMLP access or a GitHub repository works beside a partner, alternates typing and repeats Parts 2 and 4 before Thursday. If DSMLP is down, demonstrate \texttt{tmux} on the instructor laptop and state that a local session does not survive a sleeping laptop.
 \end{notebox}
 \end{document}

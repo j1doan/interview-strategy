@@ -1,151 +1,116 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{First Internship Interviews}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{Files and Folders}
 \meeting{Week 1, Tuesday}
 \begin{document}
 \maketitle
 
-Names \hrulefill
-\par\vspace{3mm}\hrulefill
+Name \hrulefill
 
+\begin{keyidea}[Analogy]
+A path is a home address, a relative path is ``two doors down''.
+\end{keyidea}
 
-\begin{tabularx}{\linewidth}{lXr}
-\toprule
-Part & Activity & Minutes \\
-\midrule
-A & Warm-up on interview stages & 8 \\
-B & Pair interview & 24 \\
-C & Group interview with roles & 13 \\
-D & Laptop setup & 10 \\
-E & Exit questions & 5 \\
-\bottomrule
-\end{tabularx}
+\subsection*{Terms defined in Week 1}
+A terminal is a program that accepts typed commands and prints the results as text.
 
-All of this is done in the room. Nothing is required at home.
+A shell is the program inside the terminal that reads each typed command and runs the command. The shells used in this course are bash and zsh.
 
-\section*{Part A. Interview stages}
-8 minutes.
+WSL2 is Windows Subsystem for Linux version 2. WSL2 runs a Linux operating system inside Windows, so Windows students type the same commands as macOS and Linux students.
 
-In your pair, exchange names. Then write one way to prepare for each stage.
+A path is the text that gives the location of a file or folder, such as \texttt{/home/maria/project/stats.py}.
 
-\renewcommand{\arraystretch}{2.2}
-\begin{tabular}{|l|p{0.65\linewidth}|}
-\hline
-Application & \\ \hline
-Online assessment & \\ \hline
-Technical interview & \\ \hline
-Behavioral interview & \\ \hline
-\end{tabular}
-\renewcommand{\arraystretch}{1}
-
-Which stage do you know least about?\par\vspace{4mm}\hrulefill
-
-\section*{Part B. Pair interview}
-24 minutes.
-
-\begin{example}{Most common rating}
-Input: a nonempty list of ratings, such as \lstinline|[4.0, 3.5, 5.0, 3.5]|
-
-Output: the most frequent rating, the smallest one on ties
-\end{example}
-
-The candidate talks and codes (laptop or paper). The interviewer listens, asks questions and ticks boxes. Swap roles after 12 minutes. The second candidate writes the solution with the first one hidden.
-
-\begin{tabularx}{\linewidth}{Xcc}
-\toprule
-Step said out loud & Student 1 & Student 2 \\
-\midrule
-Restate the problem & \fbox{\phantom{x}} & \fbox{\phantom{x}} \\
-Work an example by hand & \fbox{\phantom{x}} & \fbox{\phantom{x}} \\
-Plan before coding & \fbox{\phantom{x}} & \fbox{\phantom{x}} \\
-Code & \fbox{\phantom{x}} & \fbox{\phantom{x}} \\
-Test, including a tie and a one-item list & \fbox{\phantom{x}} & \fbox{\phantom{x}} \\
-Cost as the list grows & \fbox{\phantom{x}} & \fbox{\phantom{x}} \\
-\bottomrule
-\end{tabularx}
-
-Predict each output before running.
-
-\renewcommand{\arraystretch}{1.8}
-\begin{tabular}{|l|p{0.5\linewidth}|}
-\hline
-Input & Output \\ \hline
-\lstinline|[4.0, 3.5, 5.0, 3.5]| & \\ \hline
-\lstinline|[5.0]| & \\ \hline
-\lstinline|[4.0, 2.0]| & \\ \hline
-\lstinline|[5.0, 1.0, 5.0, 1.0]| & \\ \hline
-\end{tabular}
-\renewcommand{\arraystretch}{1}
-
-Space for code\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-Feedback to Student 1, one thing that worked and one to change\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-Feedback to Student 2, one thing that worked and one to change\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-\newpage
-\section*{Part C. Group interview}
-13 minutes.
-
-Join another pair. Choose roles. In a group of three, one person takes both of the last two roles.
-
-\begin{tabularx}{\linewidth}{lX}
-\toprule
-Role and name & Task \\
-\midrule
-Candidate \hrulefill & Talks through the method and writes the code \\
-Interviewer \hrulefill & States the problem and asks one question about cost \\
-Tester \hrulefill & Writes three inputs with expected outputs before the code is finished \\
-Observer \hrulefill & Notes which method steps were skipped \\
-\bottomrule
-\end{tabularx}
-
-\begin{example}{First unique word}
-Input: a list of words, possibly empty
-
-Output: the first word that appears exactly once, or \lstinline|None| if there is no such word
-\end{example}
-
-Work this example by hand first, with \lstinline|["to", "be", "or", "not", "to", "be"]|.\par\vspace{4mm}\hrulefill
-
-Tester inputs and expected outputs\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-Code\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-Cost for a list of $n$ words\par\vspace{4mm}\hrulefill
-
-Observer notes\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-\begin{taskbox}{Stretch for fast groups}
-Return a list of all ratings tied for most frequent, in increasing order. For \lstinline|[4.0, 3.5, 4.0, 3.5, 1.0]| the result is \lstinline|[3.5, 4.0]|. Then solve the Part B problem without sorting.
-\end{taskbox}
-\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-\section*{Part D. Laptop setup}
-10 minutes.
-
-Open a terminal and run the command below. Windows students use WSL2. Help your group members.
+\section*{1. Install (14 min)}
+Windows only. Skip items 1 to 3 on macOS and Linux.
+\begin{enumerate}
+\item Open PowerShell with Run as administrator [sorry] and run the command below. Restart the laptop when it finishes.
+\begin{lstlisting}
+wsl --install
+\end{lstlisting}
+\item Open the Ubuntu app [sorry]. Create a Linux user name and password. The password stays invisible while typed. User name \hrulefill
+\item In PowerShell, run \texttt{wsl -l -v}. Number in the version column for Ubuntu \hrulefill
+\item All laptops. In the terminal (Ubuntu on Windows), run the command below. Output \hrulefill
 \begin{lstlisting}
 python3 --version
 \end{lstlisting}
-Result or exact error message\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+\end{enumerate}
+If Ubuntu or Linux answers \texttt{command not found}, run \texttt{sudo apt update} and then \texttt{sudo apt install python3}.
 
-Then start Python with \lstinline|python3|, run your Part B function on one input, and leave with \lstinline|quit()|.
+\section*{2. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{python3 --version} again. First word of the output \hrulefill
+\end{enumerate}
 
-Setup step still missing, if any\par\vspace{4mm}\hrulefill
+\section*{3. Moving around (7 min)}
+\begin{enumerate}
+\item Run \texttt{cd} and then \texttt{pwd}. Output \hrulefill
+\item Run \texttt{ls}. Two names from the output, or the word none \hrulefill
+\item Predict the output of \texttt{pwd} after \texttt{cd ..}. Prediction \hrulefill
+\item Run \texttt{cd ..} and \texttt{pwd}. Output \hrulefill
+\item Run \texttt{cd} and \texttt{pwd}. Which folder is this? \hrulefill
+\end{enumerate}
+
+\section*{4. New folders (18 min)}
+\begin{enumerate}
+\item Run the lines one at a time. In nano, type one sentence, press Ctrl-O, Enter and Ctrl-X.
+\begin{lstlisting}
+cd
+mkdir practice
+cd practice
+nano note.txt
+ls
+\end{lstlisting}
+Output of \texttt{ls} \hrulefill
+\item Run the lines below.
+\begin{lstlisting}
+cp note.txt copy.txt
+mkdir backup
+cp copy.txt backup/
+ls
+ls backup
+\end{lstlisting}
+Names printed by \texttt{ls} \hrulefill
+
+Names printed by \texttt{ls backup} \hrulefill
+\item Run \texttt{pwd}. Write the absolute path of the file \texttt{copy.txt} inside \texttt{backup}.\wl
+\item Write the relative path of the same file, starting in \texttt{practice}.\wl
+\item Run \texttt{cd backup} and then \texttt{ls ..}. What do the two dots name?\wl
+\item From \texttt{backup}, copy \texttt{note.txt} of the folder above into \texttt{backup}. Write the command.\wl
+\item What happens to an existing destination file when \texttt{cp} copies onto it?\wl
+\item How many folders does \texttt{mkdir movie stats} create? Reason \wl
+\end{enumerate}
+\begin{taskbox}{Stretch item}
+Run \texttt{cd \textasciitilde/practice} and \texttt{cp -r backup backup2}. Run \texttt{ls backup2} and state what \texttt{-r} copied.\wl
+\end{taskbox}
 
 \newpage
-\section*{Part E. Exit questions}
-5 minutes.
-
-Answer alone, then compare.
+\section*{5. Project folder (12 min)}
 \begin{enumerate}
-  \item What comes between restating the problem and planning?\par\vspace{4mm}\hrulefill
+\item Download \texttt{ml-latest-small.zip} from the GroupLens MovieLens page [sorry] and unzip it in the Downloads folder [sorry].
+\item Create the project folders.
+\begin{lstlisting}
+cd
+mkdir movie-stats
+cd movie-stats
+mkdir data
+\end{lstlisting}
+\item Find the unzipped files. Use \texttt{ls \textasciitilde/Downloads} on macOS and Linux. On Windows, run \texttt{ls /mnt/c/Users} and then list \texttt{/mnt/c/Users/NAME/Downloads}, with the Windows user folder in place of \texttt{NAME}. Path of the folder that holds \texttt{ratings.csv} \wl
+\item Copy the two files, with that path in place of \texttt{FOLDER}. Leave the files unchanged.
+\begin{lstlisting}
+cp FOLDER/ratings.csv data/
+cp FOLDER/movies.csv data/
+\end{lstlisting}
+\item From \texttt{movie-stats}, write the relative path of the ratings file.\wl
+\end{enumerate}
 
-  \item Which structure holds the counts, and what are its keys and values?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-  \item Name one question to ask before coding the most common genre problem.\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
+\section*{6. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{cd \textasciitilde/movie-stats} and \texttt{ls}. Output \hrulefill
+\item Run \texttt{ls data}. Output \hrulefill
 \end{enumerate}
 \end{document}

@@ -1,181 +1,125 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{Remote Machines}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{Fresh Clone}
 \meeting{Week 8, Tuesday}
-\begin{document}\maketitle
-Names \hrulefill\ \hrulefill\ \hrulefill\ \hrulefill
+\begin{document}
+\maketitle
 
-\begin{notebox}[Group work]
-Work in pairs for Parts 1 and 2, and in groups of 3 or 4 from Part 3. Type commands in a terminal (WSL2 on Windows). Nothing here is required outside class.
-\end{notebox}
+Name \hrulefill
 
-\begin{tabular}{llr}
-\toprule
-Part & Activity & Minutes\\
-\midrule
-1 & Warm-up & 8\\
-2A & Key pair and config & 10\\
-2B & File copy and long job & 17\\
-3 & Group scenarios & 15\\
-4 & Stretch & 5\\
-5 & Exit questions & 5\\
-\bottomrule
+\begin{keyidea}[Analogy]
+A new teammate's first day.
+\end{keyidea}
+
+A breakage is any place where a new reader of \texttt{README.md} gets stuck, gets an error or has to guess.
+
+\section*{1. Repository access (6 min)}
+This setup step is done once for each partner. Menu names [sorry]
+\begin{enumerate}
+\item Partner's GitHub user name \hrulefill
+\item As owner, open the repository page on GitHub, choose Settings, then the collaborators page, and invite the partner [sorry].
+\item Accept the invitation sent to you, from email or GitHub notifications [sorry].
+\item Address of the partner's repository (Code button, HTTPS [sorry]) \wl
+\end{enumerate}
+
+\section*{2. Fresh clone (10 min)}
+Open a new terminal window. The prompt must not start with \texttt{(.venv)}. Replace \texttt{URL} and \texttt{USERNAME} with the partner's. The option \texttt{-p} avoids an error if the folder exists.
+\begin{lstlisting}
+mkdir -p ~/partner
+cd ~/partner
+git clone URL
+cd movie-stats-USERNAME
+cat README.md
+\end{lstlisting}
+Rules for the rest of the meeting
+\begin{itemize}[nosep]
+\item Follow only \texttt{README.md}. Read each command before running it. Ask the instructor about any line with \texttt{sudo} or \texttt{rm}, or any line that is unclear.
+\item Record a breakage first. When fully stuck, ask the owner for the one missing line and add it to the entry.
+\item Do not edit, commit or push in the partner's repository.
+\end{itemize}
+\begin{enumerate}
+\item First line printed by \texttt{git clone} \hrulefill
+\item Place named by the README for the data files, or the word missing \hrulefill
+\item Copy the data into the clone. Use the command below if the README names a folder \texttt{data} or says nothing. The option \texttt{-r} copies a folder with its contents.
+\begin{lstlisting}
+cp -r ~/movie-stats/data .
+\end{lstlisting}
+\end{enumerate}
+
+\section*{3. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{pwd}. Last two folder names \hrulefill
+\item Run \texttt{ls}. Is \texttt{data} listed? \hrulefill
+\end{enumerate}
+
+\section*{4. Program run (14 min)}
+Follow the setup commands of the README, then the command for \texttt{stats.py}. A working program prints \texttt{rows: 100836}, a line of column names and the mean rating.
+\begin{enumerate}
+\item Did the prompt show \texttt{(.venv)} after setup? \hrulefill
+\item Three lines printed by the program\wl\wl\wl
+\end{enumerate}
+
+\subsection*{Breakage table}
+Use this table for every part of the meeting.
+
+\begin{tabular}{|p{0.15\linewidth}|p{0.27\linewidth}|p{0.27\linewidth}|p{0.19\linewidth}|}
+\hline
+README step & Command typed & Last line of output & Expected \\\hline
+& & & \\[34pt]\hline
+& & & \\[34pt]\hline
+& & & \\[34pt]\hline
+& & & \\[34pt]\hline
+& & & \\[34pt]\hline
 \end{tabular}
 
-\section*{Part 1. Warm-up}
-\textit{Time, 8 minutes.}
-
-Predict without running anything.
-\begin{enumerate}
-\item After \texttt{ssh dsmlp} succeeds, which machine does \texttt{hostname} describe?
-
-\vspace{1.2cm}
-\item From which machine's terminal should \texttt{scp long\_job.py dsmlp:} be typed?
-
-\vspace{1.2cm}
-\item What does \texttt{scp dsmlp:job\_output.txt .} copy, and to where?
-
-\vspace{1.2cm}
-\item What happens with \texttt{scp long\_job.py dsmlp} (no colon)?
-
-\vspace{1.2cm}
-\item Of the two files \texttt{id\_practice} and \texttt{id\_practice.pub}, which may be copied to another machine?
-
-\vspace{1.2cm}
-\end{enumerate}
-
 \newpage
-\section*{Part 2A. Keys and config}
-\textit{Time, 10 minutes.}
+\section*{5. Other commands (16 min)}
+Run each step only as the README writes it. In each row, write works, breaks, missing from README or not checked. Not checked is for a tool that does not run on your laptop.
 
-Choose the remote track if your DSMLP login works, and the local track otherwise. One partner types and the other reads the steps; swap at Part 2B.
-
-Both tracks start here. If \texttt{ssh-keygen} asks to overwrite a file, answer \texttt{n} and ask for help.
-\begin{lstlisting}
-mkdir -p ~/.ssh ~/w8
-cd ~/w8
-ssh-keygen -t ed25519 -f ~/.ssh/id_practice
-ls ~/.ssh/id_practice*
-\end{lstlisting}
-Write the following four lines, with your own user name, into the file named for your track. The remote track adds them to the end of \texttt{\~{}/.ssh/config} and keeps any existing lines. The local track creates \texttt{\~{}/w8/config\_practice}. DSMLP host name [sorry]
-\begin{lstlisting}
-Host dsmlp
-    HostName dsmlp-login.ucsd.edu
-    User USERNAME
-    IdentityFile ~/.ssh/id_practice
-\end{lstlisting}
-Remote track
-\begin{lstlisting}
-ssh-copy-id -i ~/.ssh/id_practice.pub dsmlp
-ssh dsmlp
-hostname
-exit
-\end{lstlisting}
-Local track
-\begin{lstlisting}
-ssh -G -F ~/w8/config_practice dsmlp | grep -E "^(user|hostname|identityfile) "
-\end{lstlisting}
-Record the host name or the three printed lines.
-
-\vspace{2cm}
-
-\newpage
-\section*{Part 2B. Long job}
-\textit{Time, 17 minutes.}
-
-Create \texttt{\~{}/w8/long\_job.py} on the laptop. The job runs for about five minutes.
-\begin{lstlisting}[language=Python,numbers=left]
-import time
-
-for i in range(1, 21):
-    print(i, time.strftime("%H:%M:%S"), flush=True)
-    time.sleep(15)
-\end{lstlisting}
-Remote track, from the laptop
-\begin{lstlisting}
-cd ~/w8
-scp long_job.py dsmlp:
-ssh dsmlp
-hostname
-tmux new -s job
-\end{lstlisting}
-Local track
-\begin{lstlisting}
-cd ~/w8
-mkdir -p out
-scp long_job.py out/job_copy.py
-cd out
-tmux new -s job
-\end{lstlisting}
-Inside tmux, run the line for your track.
-\begin{lstlisting}
-python3 long_job.py > job_output.txt      # remote track
-python3 job_copy.py > job_output.txt      # local track
-\end{lstlisting}
-\begin{enumerate}
-\item Detach with Ctrl-b, release, then \texttt{d}.
-\item Remote track, type \texttt{exit} and close the terminal window. Local track, open a second terminal window first, then close the first one.
-\item Wait one minute. Remote track, run \texttt{ssh dsmlp} and compare \texttt{hostname} with the earlier value.
-\item Run \texttt{tmux ls}, then \texttt{tmux attach -t job}. Detach again.
-\item Run \texttt{cat job\_output.txt} in the folder that holds it (local track \texttt{\~{}/w8/out}). Run it again 30 seconds later.
-\item When 20 lines are present, remote track, log out and run \texttt{scp dsmlp:job\_output.txt .} on the laptop. Local track, run \texttt{cd \~{}/w8} and \texttt{scp out/job\_output.txt .}
-\item Check with \texttt{wc -l job\_output.txt}, then end the session with \texttt{tmux kill-session -t job} on the machine where it runs.
-\end{enumerate}
-First line of the output \hrulefill
+\begin{tabularx}{\linewidth}{|l|X|p{0.3\linewidth}|}
+\hline
+Step & Sign of success & Result \\\hline
+Tests & Passed tests and no failure & \\[16pt]\hline
+Image build & Build ends without an error & \\[16pt]\hline
+Image run & Same three lines as the program & \\[16pt]\hline
+Database build & Nothing printed, \texttt{movies.db} appears & \\[16pt]\hline
+Queries & Each query followed by rows & \\[16pt]\hline
+\end{tabularx}
 
 \medskip
-Last line of the output \hrulefill
+More breakages
 
-\medskip
-Minutes and seconds between them \hrulefill
+\begin{tabular}{|p{0.15\linewidth}|p{0.27\linewidth}|p{0.27\linewidth}|p{0.19\linewidth}|}
+\hline
+README step & Command typed & Last line of output & Expected \\\hline
+& & & \\[34pt]\hline
+& & & \\[34pt]\hline
+& & & \\[34pt]\hline
+& & & \\[34pt]\hline
+\end{tabular}
 
-\newpage
-\section*{Part 3. Group scenarios}
-\textit{Time, 15 minutes.}
+\section*{6. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{git status} in the clone. Last line of the output \hrulefill
+\item Check that every step above has a result and every breakage has four fields.
+\end{enumerate}
 
-Form groups of 3 or 4. Each scenario takes about 3.5 minutes. The candidate explains a likely cause and a command that would check it. The interviewer asks one follow-up question. The recorder writes the answer. A fourth member times the round. Rotate roles after each scenario.
+\section*{7. Owner report (10 min)}
+\begin{enumerate}
+\item Walk the owner through each entry.
+\item As owner, copy the list about your project into \texttt{NOTES.md} in your own \texttt{movie-stats} folder, under the heading \texttt{Breakages}, and save.
+\item Number of entries about your project \hrulefill
+\item Entry to fix first, and the reason\wl\wl
+\item A program runs for the owner and prints \texttt{No module named 'pandas'} in a fresh clone. Name two places to check.\wl\wl
+\item Why does a fresh clone hold no \texttt{.venv} folder?\wl\wl
+\end{enumerate}
 
-\subsection*{Scenario A}
-\begin{lstlisting}
-ssh: Could not resolve hostname dsmpl: ...
-\end{lstlisting}
-\vspace{2.5cm}
-\subsection*{Scenario B}
-After setting up a key, \texttt{ssh dsmlp} still asks for the account password.
-
-\vspace{2.5cm}
-\subsection*{Scenario C}
-A job was started with \texttt{python3 train.py > log.txt} inside tmux. Ten minutes later \texttt{log.txt} is empty, although the program prints a line every minute.
-
-\vspace{2.5cm}
-\subsection*{Scenario D}
-After logging in again, \texttt{tmux ls} prints a message that starts with \texttt{no server running}.
-
-\vspace{2.5cm}
-
-\newpage
-\section*{Part 4. Stretch}
-\textit{Time, 5 minutes.}
-
-\begin{taskbox}{Buffered output}
-Copy \texttt{long\_job.py} to \texttt{buffered.py} and delete \texttt{, flush=True}. Run \texttt{python3 buffered.py > buffered.txt} in one terminal. After 40 seconds, run \texttt{cat buffered.txt} in another. Stop the job with Ctrl-c. Repeat with \texttt{python3 -u}. Describe the difference.
+\begin{taskbox}{Stretch item}
+In the partner's clone, run \texttt{git log --oneline}. Write one commit message that states its change clearly.\wl
 \end{taskbox}
-
-\vspace{2.5cm}
-
-\section*{Part 5. Exit questions}
-\textit{Time, 5 minutes.}
-
-\begin{enumerate}
-\item Explain in two sentences what SSH does.
-
-\vspace{1.8cm}
-\item Why does a job inside tmux keep running after you disconnect?
-
-\vspace{1.8cm}
-\item Write the command that downloads \texttt{results.txt} from the remote home folder into the current laptop folder.
-
-\vspace{1.2cm}
-\end{enumerate}
 \end{document}

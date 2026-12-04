@@ -1,127 +1,165 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{Python Scripts}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{Virtual Environments and Scripts}
 \meeting{Week 2, Tuesday}
 \begin{document}
 \maketitle
-Group members \hrulefill
 
-\begin{notebox}[Group work]
-All work is done in class, in pairs or groups of 3 or 4. Switch the typist at each part.
-\end{notebox}
+Name \hrulefill
 
-\section*{Warm-up, 5 minutes}
-Before running anything, write what each command prints. The file is \texttt{warm.py}.
-\begin{lstlisting}[language=Python,numbers=left]
-def double(n):
-    return n * 2
-double(4)
-print(double(5))
-print(__name__)
-\end{lstlisting}
-\texttt{python3 warm.py}\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-\texttt{python3 -c "import warm"}\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
+\begin{keyidea}[Analogy]
+A virtual environment is one backpack per class, requirements are the packing list.
+\end{keyidea}
 
-\section*{Part A. Environment setup}
-Time is 12 minutes. Run these commands in a terminal.
+\subsection*{Terms defined in Week 2}
+VS Code is Visual Studio Code, a free code editor from Microsoft.
+
+A package is a library of Python code written by someone else, such as pandas. pip is the program that downloads and installs packages.
+
+A virtual environment is a folder that holds the packages for one project, separate from the packages of every other project.
+
+A requirements file is a text file named requirements.txt that lists every package the project needs, one package per line.
+
+A script is a Python program stored in a .py file and run from the terminal.
+
+\section*{1. VS Code (10 min)}
+\begin{enumerate}
+\item Run the two lines below. VS Code opens the folder. If \texttt{code} is not found, use Open Folder in the File menu [sorry].
 \begin{lstlisting}
-mkdir -p ~/interview/week2
-cd ~/interview/week2
-python3 -m venv .venv
-source .venv/bin/activate
-which python
-python -m pip install pandas
-python -c "import pandas; print(pandas.__version__)"
-python -m pip freeze > requirements.txt
-cat requirements.txt
+cd ~/movie-stats
 code .
 \end{lstlisting}
-In VS Code, run \textit{Python: Select Interpreter} from the Command Palette and choose the one in \texttt{.venv}. Write the output of \texttt{which python}.\par\vspace{14pt}\hrule\par\vspace{4pt}
-Type \texttt{deactivate}, run \texttt{which python3}, and explain the difference to your group. Activate again.\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-
-\section*{Part B. Duplicate removal}
-Time is 13 minutes. 
-\begin{example}{Order-preserving deduplication}
-The function \texttt{dedupe(items)} returns a new list with the first copy of each value in original order.
-\end{example}
- Fill in the table by hand for the input \texttt{[4, 2, 4, 4, 7, 2]}.
-
-\begin{center}
-\renewcommand{\arraystretch}{1.5}
-\begin{tabularx}{0.9\linewidth}{|c|X|X|}
-\hline
-Value read & Values seen & Result list\\ \hline
-4 & & \\ \hline
-2 & & \\ \hline
-4 & & \\ \hline
-4 & & \\ \hline
-7 & & \\ \hline
-2 & & \\ \hline
-\end{tabularx}
-\end{center}
-Create \texttt{dedupe.py} and write the function. Add these lines under it and run the file.
-\begin{lstlisting}[language=Python,numbers=left]
-assert dedupe([]) == []
-assert dedupe([7, 7, 7]) == [7]
-assert dedupe([3, 1, 3, 2, 1]) == [3, 1, 2]
-assert dedupe(["b", "B", "b"]) == ["b", "B"]
-print(dedupe([3, 1, 3, 2, 1]))
-\end{lstlisting}
-How does the running time grow if you check \texttt{x in result} in place of using a set?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-
-\section*{Part C. Genre script}
-Time is 15 minutes. Create a practice file with this command. The data are invented.
-\begin{lstlisting}
-printf 'movieId,title,genres\n1,A,Drama|Comedy\n2,B,Drama\n3,C,Action\n' > small.csv
-\end{lstlisting}
-
-\begin{example}{Distinct genre list}
-Write \texttt{genres.py}. It takes the path of a CSV file and an optional \texttt{-{}-limit} number, and prints each genre once, one per line, in first-appearance order. A movie with two genres stores them as \texttt{Drama|Comedy}. Use \texttt{argparse}, \texttt{csv.DictReader}, a copy of your \texttt{dedupe} function and a \texttt{main} function.
-\begin{lstlisting}
-python genres.py small.csv
-python genres.py small.csv --limit 2
-python genres.py --help
-\end{lstlisting}
-\end{example}
-Write the output of the first command.\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-
-\section*{Group exercise}
-Time is 10 minutes, in groups of 3 or 4 (join another pair). The roles are listed below; in a group of 3, the tester also reports.
-\begin{itemize}
-  \item The driver types the commands on one laptop.
-  \item The predictor states the expected result before each run.
-  \item The tester records the actual result in the table.
-  \item The reporter explains one surprise to a neighboring group.
-\end{itemize}
-\begin{center}
-\renewcommand{\arraystretch}{2}
-\begin{tabularx}{\linewidth}{|l|X|X|}
-\hline
-Arguments to \texttt{genres.py} & Prediction & Actual result\\ \hline
-\texttt{small.csv -{}-limit 0} & & \\ \hline
-\texttt{small.csv -{}-limit -1} & & \\ \hline
-\texttt{small.csv -{}-limit two} & & \\ \hline
-\texttt{missing.csv} & & \\ \hline
-(no arguments) & & \\ \hline
-\end{tabularx}
-\end{center}
-Choose one result that a user would find wrong. Change the script so that a negative limit stops with a clear message, then run that row again. Write the lines you added.\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-
-\section*{Optional stretch}
-\begin{taskbox}{Additional flags}
-For groups that finish early.
-\begin{enumerate}
-  \item Add a flag \texttt{-{}-sort} with \texttt{action="store\_true"} that prints the genres alphabetically.
-  \item Add a flag \texttt{-{}-count} that prints only the number of distinct genres.
+\item Install the Python extension published by Microsoft [sorry]. Run \texttt{Python: Select Interpreter} from the Command Palette and pick a Python 3 entry [sorry]. Version shown \hrulefill
+\item Open a terminal inside VS Code and run \texttt{pwd}. Last folder name \hrulefill
+\item Run \texttt{ls}. Names listed \wl
 \end{enumerate}
+
+\section*{2. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{python3 stats.py data/ratings.csv}. Copy the first two output lines.\wl\wl
+\end{enumerate}
+
+\section*{3. Virtual environment (12 min)}
+\begin{enumerate}
+\item Run the four lines in order, in \texttt{movie-stats}.
+\begin{lstlisting}
+python3 -m venv .venv
+source .venv/bin/activate
+pip install pandas
+pip freeze > requirements.txt
+\end{lstlisting}
+What changed at the start of the prompt? \wl
+\item Run \texttt{cat requirements.txt}. Copy the line that starts with \texttt{pandas}.\wl
+\item Run \texttt{which python3}. Last four parts of the path \wl
+\item Run \texttt{deactivate}, then \texttt{which python3} again. How does the path differ?\wl\wl
+\item Run \texttt{source .venv/bin/activate}. Then select the \texttt{.venv} interpreter in VS Code [sorry].
+\end{enumerate}
+
+\section*{4. Checkpoint (4 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{which python3}. Does the path contain \texttt{.venv}? \hrulefill
+\item Run \texttt{cat requirements.txt}. Number of lines \hrulefill
+\end{enumerate}
+
+\section*{5. Script rewrite (13 min)}
+The four notebook cells below are to become functions.
+\begin{lstlisting}[language=Python,frame=single]
+import pandas as pd
+ratings = pd.read_csv("data/ratings.csv")
+\end{lstlisting}
+\begin{lstlisting}[language=Python,frame=single]
+len(ratings)
+\end{lstlisting}
+\begin{lstlisting}[language=Python,frame=single]
+list(ratings.columns)
+\end{lstlisting}
+\begin{lstlisting}[language=Python,frame=single]
+ratings["rating"].mean()
+\end{lstlisting}
+\begin{enumerate}
+\item Run \texttt{cp stats.py stats\_week1.py} to keep a copy of last week's program.
+\item Replace the content of \texttt{stats.py}. Fill each blank in the file as you type it.
+\begin{lstlisting}[language=Python]
+import sys
+
+import pandas as pd
+
+
+def load_ratings(path):
+    return ______________________
+
+
+def row_count(ratings):
+    return ______________________
+
+
+def column_names(ratings):
+    return ______________________
+
+
+def mean_rating(ratings):
+    return float(______________________)
+
+
+def main():
+    ratings = load_ratings(sys.argv[1])
+    print("rows:", row_count(ratings))
+    print("columns:", ", ".join(column_names(ratings)))
+    print(f"mean rating: {mean_rating(ratings):.2f}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+\item Run \texttt{python3 stats.py data/ratings.csv}. Number of output lines \hrulefill
+\item In that command, what does \texttt{sys.argv[1]} hold?\wl
+\end{enumerate}
+
+\section*{6. Lab (15 min)}
+\begin{enumerate}
+\item Create \texttt{try\_import.py} next to \texttt{stats.py}, with the lines below. Predict the output, then run \texttt{python3 try\_import.py}.
+\begin{lstlisting}[language=Python]
+import pandas as pd
+
+from stats import mean_rating, row_count
+
+small = pd.DataFrame({"rating": [4.0, 5.0, 3.0]})
+print(row_count(small))
+print(mean_rating(small))
+\end{lstlisting}
+Prediction \hrulefill
+
+Output \hrulefill
+\item Why do the three lines of \texttt{stats.py} not appear?\wl\wl
+\item Run \texttt{python3 stats.py} with no file name. Copy the last line.\wl
+\item Run \texttt{python3 stats.py data/rating.csv}, with the name misspelled. Error type on the last line \wl
+\item Open a new terminal. Run \texttt{which python3} before activating. Activate and run it again. Explain the difference.\wl\wl
+\item A classmate has your code and no \texttt{.venv}. Which file lets the classmate install the same packages?\wl
+\item Install a package tomorrow. Which command updates the list?\wl
+\end{enumerate}
+
+\section*{7. Checkpoint (3 min)}
+Work silently, with the environment active.
+\begin{enumerate}
+\item Run \texttt{python3 stats.py data/ratings.csv}. Third output line \wl
+\item Run \texttt{python3 try\_import.py}. Output \wl
+\end{enumerate}
+
+\begin{taskbox}{Stretch item}
+Build a second environment from the list. Run the lines below in \texttt{movie-stats}, then write what \texttt{pip install -r} does.
+\begin{lstlisting}
+deactivate
+python3 -m venv ~/practice-env
+source ~/practice-env/bin/activate
+pip install -r requirements.txt
+deactivate
+source .venv/bin/activate
+\end{lstlisting}
+\wl\wl
 \end{taskbox}
-
-\newpage
-\section*{Exit questions, 5 minutes}
-\begin{enumerate}
-  \item What does \texttt{if \_\_name\_\_ == "\_\_main\_\_":} prevent?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-  \item A script raises \texttt{ModuleNotFoundError} right after you installed the package. What do you check first?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-  \item Why keep both a set and a list in \texttt{dedupe}?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{4pt}
-\end{enumerate}
 \end{document}

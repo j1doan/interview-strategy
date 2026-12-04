@@ -1,0 +1,436 @@
+% !TeX root = 18_behavioral_explaining.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{Behavioral and Technical Explanation}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{Behavioral Questions}
+\centering
+\begin{tikzpicture}[node distance=20mm]
+  \node[box] (a) {``Tell me about\\a bug.''};
+  \node[hot,right=of a] (b) {the Week 2\\debugger hunt};
+  \draw[arr] (a)--(b);
+\end{tikzpicture}
+
+\bigskip
+An example story about one answer
+\note{Minutes 0 to 2.
+Here is an example story. A student sits across from an interviewer, who says, ``Tell me about a bug.'' The student thinks of the Week 2 debugger hunt in \texttt{top\_movies.py}. The file was supposed to list the movies with the most ratings, and the list came out wrong. The student set a breakpoint, looked at the sorted counts and saw the smallest ones at the front. The sort direction was reversed. The student changed one word and wrote down the line.
+
+That is a small event, and it makes a complete answer, because the student can say what happened, what they did and how it ended.
+
+Take ten seconds. What would you say if that question arrived right now? If your mind went blank, that is common, and it is the reason for preparing.
+
+To prepare, you choose true events ahead of time, so that one is ready when the question arrives. Your course project has already given you several, including an install that failed, a test that caught a mistake or a command that needed a second try. Today has two parts. First, behavioral answers, which are short true stories about past events. Second, technical explanations, where you describe \texttt{movie-stats} at different lengths and talk through a function. The same project supplies material for both. Next, the kinds of questions you might hear.}
+\end{frame}
+
+\begin{frame}{Behavioral Questions}
+\begin{itemize}
+  \item Tell me about a bug
+  \item Describe being stuck
+  \item Describe a team disagreement
+  \item Tell me about yourself
+\end{itemize}
+\note{Minutes 2 to 4.
+A behavioral question asks about something that happened, or about you. These four are practice questions, and real wording varies.
+
+The first two ask how you act when something does not work. A bug, a missing install or a failing test all fit. The third asks how you work with another person. A disagreement with a lab partner about a file name counts, if you can say what each of you wanted and what you did next.
+
+The fourth is different. It asks for a short introduction. Say who you are, one recent thing you built and what you are looking for, in three or four sentences. A story shape does not suit it well.
+
+For the others, listen for the habit behind the question. A bug question looks at how you investigate. A disagreement question looks at how you listen. Pick a story that shows the habit.
+
+Your sources can be a class assignment, a club, a part-time job or a personal script. Only true events belong in an answer, and nobody has to share something that feels private.
+
+If your best story comes from outside computing, that is fine, as long as your own actions are clear. Question for the room. Which of the four worries you most? Point to it for a neighbor. Next, a shape that keeps an answer from wandering.}
+\end{frame}
+
+\begin{frame}{STAR Story}
+\centering
+\begin{tikzpicture}[node distance=8mm,every node/.append style={minimum width=26mm}]
+  \node[box] (s) {Situation};
+  \node[box,right=of s] (t) {Task};
+  \node[hot,right=of t] (a) {Action};
+  \node[box,right=of a] (r) {Result};
+  \draw[arr] (s)--(t); \draw[arr] (t)--(a); \draw[arr] (a)--(r);
+  \node[below=2mm of s,xshift=17mm] {beginning};
+  \node[below=2mm of a] {middle};
+  \node[below=2mm of r] {end};
+\end{tikzpicture}
+
+\bigskip
+STAR is a short story with a beginning, middle and end.
+\note{Minutes 4 to 6.
+Here is the picture to keep in your head. STAR is a short story with a beginning, middle and end.
+
+The four letters stand for situation, task, action and result. Situation and task are the beginning. They tell the listener where you were and what you had to get done. Action is the middle. It is what you did, step by step. Result is the end. It says what changed and what you learned.
+
+Think about a story a friend tells you. If it starts in the middle, you are lost. If the beginning runs on for five minutes, you stop listening. If it has no end, you ask, ``So what happened?'' An interview answer has the same needs.
+
+The shaded box is the action. That is where the listener learns what you are like at work, so it deserves most of your time.
+
+Question for the room. In the example story about the debugger hunt, which part is ``I set a breakpoint''? It is an action. Which part is ``the list of top movies came out wrong''? It belongs to the beginning, as the situation.
+
+The letters are an order for speaking. You do not need to say the words situation or task aloud. Let the sentences do the work. Next, each part in one line, with a warning about two of them that are often confused.}
+\end{frame}
+
+\begin{frame}{STAR Story}
+\begin{itemize}
+  \item Situation sets the scene
+  \item Task names your goal
+  \item Action lists your steps
+  \item Result states what changed
+\end{itemize}
+\note{Minutes 6 to 9.
+Take the four parts one at a time.
+
+Situation is the setting, in one or two sentences. For the debugger hunt, a course exercise supplied a file named \texttt{top\_movies.py} with a planted bug.
+
+Task is the goal that was yours. Here, the program should list the movies with the most ratings, and your job was to find why it did not.
+
+Task and action are often swapped. The task is what had to be achieved. The actions are what you did about it. ``Find the cause'' is a task. ``Set a breakpoint on the sort line'' is an action.
+
+Action is the list of steps in the order you took them. Include a first guess if you had one and a check ruled it out. A wrong guess with a reason shows how you think.
+
+Result is what was different afterward. The list showed the largest counts first. You recorded the line in \texttt{NOTES.md}. You can add what you do now, such as looking at a value before guessing. A result does not need to be a big success. An honest partial outcome with a lesson is a complete ending. Use a number only if you measured or counted it.
+
+Two errors are common. The first is a long beginning, with the course, the week and every file. Keep the setup to two sentences. The second is a missing end, where the story stops at the fix. Ask yourself, ``What was true afterward that was not true before?''
+
+Question for the room. Which part would you cut first if you had only one minute? Trim the beginning, and keep the actions. The next picture shows a time budget.}
+\end{frame}
+
+\begin{frame}{STAR Story}
+\centering
+\begin{tikzpicture}[x=1mm]
+  \foreach \a/\b/\l/\s in {0/25/setup/box,25/90/action/hot,90/120/result/box}{
+    \node[\s,anchor=west,minimum width=1mm*(\b-\a),inner sep=0pt] at (\a,0) {\l};
+    \node[below=7mm] at (\a,0) {\a};}
+  \node[below=7mm] at (120,0) {120};
+\end{tikzpicture}
+
+\bigskip
+Practice target in seconds
+\note{Minutes 9 to 11.
+This bar shows a practice target of about two minutes, measured in seconds. It is a target for this room, and it has no official standing.
+
+The first block is the setup, meaning situation and task together, about twenty-five seconds. The shaded block is the action, a little over a minute. The last block is the result, about half a minute.
+
+A shorter first answer is safe. The listener can always ask for more, and a follow-up question gives you the chance to add detail where it is wanted. An answer that runs past three minutes leaves less room for questions.
+
+Do not memorize a script word for word. Keep one line of notes for each of the four parts, and speak from those. A memorized paragraph tends to collapse when you lose your place. Four short lines are easier to recover.
+
+How do you check your time? Use the timer on your phone while a partner listens. Many first tries are either very short or very long, and a second try is usually closer [sorry].
+
+If you forget a detail, say so. ``I do not remember the exact number'' is an acceptable answer. Inventing one is a risk, because the next question may be about how you got it.
+
+Question for the room. Where would a follow-up question most likely land? Often in the action block, so prepare one more level of detail there. Now look at the actual bug that becomes the worked example.}
+\end{frame}
+
+\begin{frame}[fragile]{Debugger Hunt}
+\begin{lstlisting}[language=Python]
+def top_movies(ratings, n):
+    counts = ratings.groupby("movieId").size()
+    ordered = counts.sort_values(ascending=True)
+    return ordered.head(n)
+\end{lstlisting}
+
+\bigskip
+Fixed line uses \texttt{ascending=False}
+\note{Minutes 11 to 13.
+This is the function from \texttt{top\_movies.py} with the planted bug. Read it with the story in mind.
+
+The first line inside the function groups the rows by \texttt{movieId} and counts each group. The result is one count for each movie. The second line sorts those counts. The argument \texttt{ascending=True} puts the smallest counts first. The last line returns the first \texttt{n} entries. So the program returns the movies with the fewest ratings and calls them the top movies. No traceback appears, because Python did what the line said.
+
+The fix is one word. With \texttt{ascending=False}, the largest counts come first.
+
+In the hunt, you set a breakpoint on the line after the sort, or on the return line, and looked at \texttt{ordered} in the variables view. The values at the front were the smallest counts. That observation points straight at the sort.
+
+Picture a table with three rows, where movie 10 has two ratings and movie 20 has one. With the bug, movie 20 comes first. With the fix, movie 10 comes first. A tiny input like this is a good way to explain the bug aloud.
+
+Question for the room. Why does a test with only one movie fail to catch this bug? With one movie, both sort directions give the same order. Next, the same event told as a STAR answer.}
+\end{frame}
+
+\begin{frame}{Debugger Hunt}
+\centering
+\begin{tikzpicture}[node distance=5mm,every node/.append style={minimum height=20mm,minimum width=30mm}]
+  \node[box] (s) {planted bug\\in exercise};
+  \node[box,right=of s] (t) {find wrong\\top list};
+  \node[hot,right=of t] (a) {breakpoint,\\inspect,\\fix sort};
+  \node[box,right=of a] (r) {largest first,\\line noted};
+  \draw[arr] (s)--(t); \draw[arr] (t)--(a); \draw[arr] (a)--(r);
+\end{tikzpicture}
+
+\bigskip
+Example answer in four boxes
+\note{Minutes 13 to 16.
+Listen to the whole answer as the student in the example story might give it.
+
+``In a course exercise, I got a file called \texttt{top\_movies.py} with a bug planted in it. It was supposed to list the movies with the most ratings, and my task was to find why the list was wrong. I read the function and saw that it counted ratings for each movie and then sorted them. I set a breakpoint after the sort and ran the file in the debugger. In the variables view, the first values in the sorted result were the smallest counts. That told me the direction was reversed. I changed \texttt{ascending=True} to \texttt{ascending=False} and ran it again. The largest counts came first. I wrote the line number, the wrong value and the corrected line in my notes. Since then, I look at the actual value before I guess.''
+
+Notice three things. The setup is short and says honestly that the bug was planted. The actions are verbs you can picture, such as read, set, ran, changed and wrote. The end says what changed and what the speaker learned.
+
+Likely follow-ups are ``What did you try first?'' and ``How did you know the fix was right?'' An answer to the second one could be a three-row table where the correct order is known in advance.
+
+Question for the room. Which sentence would you cut to make it shorter? Many people can drop the sentence about reading the function. Tell your own version, with your own details. If your hunt went differently, tell what really happened. Next, how to word your actions.}
+\end{frame}
+
+\begin{frame}{Action Statements}
+\centering
+\begin{tikzpicture}[node distance=18mm]
+  \node[box] (w) {``We fixed it.''};
+  \node[hot,right=of w] (i) {``I set a breakpoint\\after the sort.''};
+  \draw[arr] (w)--(i);
+\end{tikzpicture}
+
+\bigskip
+Specific verbs show your part
+\note{Minutes 16 to 18.
+The left sentence tells a listener almost nothing. Who is ``we''? What was fixed, and how? The right sentence names one person, one action and one place in the code. A follow-up question has something to hold.
+
+Use ``we'' for choices a group made together, and say ``I'' for what you did yourself. Claiming a partner's work is as much a problem as hiding your own. If a partner found the bug while you typed, say that.
+
+The same rule applies to AI help. If an assistant wrote a function, such as \texttt{ratings\_per\_movie}, say so. Then say what you did, which may be writing two tests first, running them and reading \texttt{git diff}.
+
+Verbs that work well include traced, tested, compared, rewrote and asked. Verbs such as helped and worked on leave the listener guessing.
+
+Here is a pair to compare. ``I worked on the data'' against ``I counted the rows before and after loading.'' The second one can be checked.
+
+Naming the tool helps when it matters to the action, as in breakpoint or test. Question for the room. Rewrite ``we did the tests'' in your head so that it shows your part. One version is ``I wrote the test for a table with zero rows.'' Say yours to a neighbor. The next block is practice on paper, where you label sentences and rewrite weak ones.}
+\end{frame}
+
+\begin{frame}{Guided Practice}
+\begin{itemize}
+  \item Worksheet Part 1
+  \item Label the STAR parts
+  \item Rewrite two vague sentences
+\end{itemize}
+\note{Minutes 18 to 24.
+Work through Part 1 of the worksheet. Label five sentences from the debugger hunt with S, T, A or R, then rewrite two vague sentences so that each shows one action and, where there is one, an outcome.
+
+Pairs may compare labels after each person has answered alone. While circulating, look for task and action swapped, since the task is the goal and the actions are the steps. In the rewrites, ask ``Which part did you do?'' until a verb appears. Discourage invented percentages.}
+\end{frame}
+
+\begin{frame}{Guided Practice}
+\begin{itemize}
+  \item Worksheet Part 2
+  \item Draft one story
+  \item Use four short lines
+\end{itemize}
+\note{Minutes 24 to 34.
+Work through Part 2 of the worksheet. Choose a true event, from \texttt{movie-stats} or elsewhere, and write one line each for situation, task, action and result, with two or three steps under action. Add one likely follow-up question and an answer.
+
+While circulating, look for long setups and missing endings. A student with no idea can use the debugger hunt, a failed test or a Docker error from their own work. Nobody needs to share a private story.}
+\end{frame}
+
+\begin{frame}{Checkpoint}
+\begin{itemize}
+  \item Four lines written
+  \item Actions start with verbs
+  \item Ending states a change
+\end{itemize}
+\note{Minutes 34 to 37.
+Pause and reread your draft silently. Students should see four labeled lines on their sheet, with specific verbs under action and a result that says what changed.
+
+A missing task line is also well worth fixing. The most common failure is a result such as ``it was a good experience''. The fix is to ask what was true afterward, such as a passing test, a corrected line or a new habit, and to write that instead.}
+\end{frame}
+
+\begin{frame}{Layered Explanation}
+\centering
+\begin{tikzpicture}[node distance=4mm]
+  \node[hot,minimum width=40mm] (a) {one sentence};
+  \node[box,minimum width=70mm,below=of a] (b) {thirty seconds};
+  \node[box,minimum width=100mm,below=of b] (c) {two minutes};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+
+\bigskip
+Depth grows on request
+\note{Minutes 37 to 39.
+Now the second half, technical explanation. A listener who asks about a project may want ten seconds or ten minutes, and you often do not know which.
+
+The picture shows three layers. Start at the top with one sentence that says what the thing is. If the listener wants more, move to about thirty seconds, which names the main parts. If they still want more, spend about two minutes on one part, such as a decision or a bug.
+
+Starting at the top matters. A listener who hears \texttt{groupby} before hearing what the program does has nowhere to put it.
+
+Who is listening changes the depth. With a recruiter, the purpose and outcome may matter most. With an engineer, the method and the choices may matter more [sorry]. When you are unsure, ask. ``Would an overview or the details help more?'' is a fair question.
+
+Then watch the reply. If the face in front of you looks lost, go up a layer. If they ask a precise question, go down.
+
+The widths in the picture stand for the amount of detail. None of the layers is better than the others, and each answers a different request. Question for the room. At which layer does the name of a test file belong? The third, or later when asked. Next, the first two layers written out for \texttt{movie-stats}.}
+\end{frame}
+
+\begin{frame}{Layered Explanation}
+\begin{block}{One sentence}
+\texttt{movie-stats} reports statistics on movie ratings.
+\end{block}
+\begin{block}{Thirty seconds}
+Python and pandas read a ratings file. The program prints row count, columns and mean. pytest checks the functions.
+\end{block}
+\note{Minutes 39 to 42.
+Here are the first two layers for the course project.
+
+The single sentence says what it is. \texttt{movie-stats} reports statistics on movie ratings. A person who has never programmed can follow it.
+
+The thirty second version adds the parts in the order the data moves. A file of ratings goes in. Python with the pandas package reads it. The program prints the number of rows, the column names and the mean rating. Tests written for pytest check the functions, including the case of an empty table.
+
+Add the later parts only if your copy has them. You may have a Dockerfile so that the program runs in a container, a job you ran on DSMLP, and a SQLite database with ten queries. Mention what you built, and say which parts were supplied. In the course project, files such as \texttt{load\_db.py} came from the instructor.
+
+For two minutes, choose one decision. A good one is that \texttt{mean\_rating} raises \texttt{ValueError} for a table with zero rows. You can say what the choice protects against, which is a result that looks like a number and means nothing, and what it costs, which is that the caller has to handle the error.
+
+A common error is a list of tool names with no purpose. ``Python, pandas, Git, Docker'' is a list, and the listener still does not know what the program does. Lead with the purpose.
+
+Keep each layer true when read alone, because the conversation may stop after any one of them. Question for the room. What is your own one sentence? Say it quietly now. Next, a procedure for moving between the layers.}
+\end{frame}
+
+\begin{frame}{Layered Explanation}
+\begin{algorithm}[H]
+\caption{Layered Explanation}
+\KwIn{question about a project}
+\KwOut{answer at the depth the listener wants}
+say the one-sentence version\;
+ask which part to expand\;
+\While{the listener asks for more}{
+  explain that part one level deeper\;
+  pause for a reaction\;
+}
+connect the last part to the purpose\;
+\end{algorithm}
+\note{Minutes 42 to 44.
+This procedure turns the layers into steps.
+
+First, say the one sentence. Second, ask which part to expand, or offer two, such as the tests or the database. Third, while the listener asks for more, explain that part one level deeper and then pause. The pause matters, because it gives the other person room to steer. At the end, connect the last detail back to the purpose, so that the answer closes.
+
+Try it with an example. You say that \texttt{movie-stats} reports statistics on movie ratings. You ask whether the testing would be useful to hear about. The listener says yes. You explain that one test passes a table with zero rows and expects a \texttt{ValueError}. You pause. The listener asks why an error. You answer that there is no mean of nothing, and an error makes the problem visible. Then you tie it back, saying this keeps the reported statistics trustworthy.
+
+The common failure is skipping the pause and talking until the time ends. If you notice you have spoken for a full minute without a break, stop and ask a short question.
+
+Ending early is acceptable, since the listener can always ask another question. Question for the room. Which step of the procedure do you expect to forget? Many speakers forget the pause [sorry]. Next, a special kind of explanation, reading your own code aloud.}
+\end{frame}
+
+\begin{frame}[fragile]{Code Narration}
+\begin{lstlisting}[language=Python]
+def mean_rating(ratings):
+    if len(ratings) == 0:
+        raise ValueError("no ratings")
+    return float(ratings["rating"].mean())
+\end{lstlisting}
+
+\bigskip
+Goal, blocks, small input, edge case
+\note{Minutes 44 to 47.
+In a technical interview you may be asked to walk through a function. Reading every symbol aloud is slow and hides your understanding. Use four moves instead, shown under the code.
+
+First, the goal. This function returns the average of the rating column.
+
+Second, the blocks, described by purpose. The first two lines guard against an empty table by raising a \texttt{ValueError}. The last line takes the column, computes the mean and converts it to an ordinary decimal number.
+
+Third, one small input. Take three rows with ratings 4.0, 5.0 and 3.0, the same ratings used in the project tests. The sum is 12 and there are 3 rows, so the function returns 4.0.
+
+Fourth, one edge case. With zero rows, the function stops with the error message \texttt{no ratings}. One row returns that rating.
+
+The docstring in your file states the same facts. It is left off the slide to save space.
+
+Keep your voice at the level of purpose, and drop to a single line only when asked about it. A common error is to guess at what a line does while sounding certain. If you are unsure what \texttt{float} changes here, say that you believe it turns the pandas result into a plain Python number, and say how you would check, for example with \texttt{type} in a notebook.
+
+Question for the room. What happens if the table has rows but no column named \texttt{rating}? Python raises a \texttt{KeyError}. Next, what to say when a question goes past what you know.}
+\end{frame}
+
+\begin{frame}{Unknown Answers}
+\centering
+\begin{tikzpicture}[node distance=7mm]
+  \node[box] (a) {say what\\you know};
+  \node[box,right=of a] (b) {mark the\\boundary};
+  \node[box,right=of b] (c) {reason from\\there};
+  \node[hot,right=of c] (d) {say how to\\check};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\end{tikzpicture}
+
+\bigskip
+A guess carries a label.
+\note{Minutes 47 to 49.
+At some point a question will go past what you know. The picture gives four moves.
+
+Say what you do know. Mark where your knowledge stops. Reason from there, and call it reasoning. Finish with how you would check.
+
+Here is an example. The question is, ``What is a database index?'' An answer could be, ``I have not built one. My understanding is that it helps the database find rows without reading the whole table. I would check the SQLite documentation for what it costs.'' That description of an index is marked as unconfirmed here too [sorry]. The habit is to label what you have not verified.
+
+Another version fits a question about your own project. ``I ran the job in \texttt{tmux}, and I am not sure what happens if the machine restarts. I would test it or ask.''
+
+Stopping at the first move is acceptable when no reasoning is available. Say that you do not know, and name where you would look, such as the documentation or the help function in Python. The error to avoid is a confident invention. The next question usually goes one level deeper, and an invented answer falls apart there.
+
+Silence for a few seconds is acceptable. You can say, ``Let me think for a moment.''
+
+Question for the room. Name one tool from the course where your knowledge stops early. Tell a neighbor where it stops and how you would find out. Next, practice explaining.}
+\end{frame}
+
+\begin{frame}{Guided Practice}
+\begin{itemize}
+  \item Worksheet Part 4
+  \item Write two layers
+  \item Narrate \texttt{mean\_rating}
+  \item Mark one boundary
+\end{itemize}
+\note{Minutes 49 to 61.
+Work through Part 4 of the worksheet. Write your own one sentence and thirty second versions of \texttt{movie-stats}, then say them to a partner, who restates what they heard. Narrate \texttt{mean\_rating} aloud with goal, blocks, small input and edge case. Finish with one question you cannot fully answer, using the four moves.
+
+Pairs swap speaker and listener halfway through. While circulating, listen for tool lists with no purpose, symbol-by-symbol reading and claims about parts the student never built.}
+\end{frame}
+
+\begin{frame}{Checkpoint}
+\begin{itemize}
+  \item Partner restated your sentence
+  \item Restatement matched your meaning
+\end{itemize}
+\note{Minutes 61 to 64.
+Pause and compare the restatement with your sentence, silently. Students should see on the sheet their one sentence and a partner's restatement that carries the same meaning.
+
+A restatement may use different words. The most common failure is a restatement that names only a tool, such as ``something with pandas''. The fix is to put the purpose first, saying what the program reports and about what, and to save tool names for the thirty second layer.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Worksheet Part 6
+  \item Groups of three
+  \item Three rounds, rotating roles
+  \item Observer gives two notes
+\end{itemize}
+\note{Minutes 64 to 87.
+Form groups of three, with candidate, interviewer and observer. Take two minutes to set up, then run three rounds of seven minutes. In each round, the STAR story takes two minutes, a follow-up one minute, the project explanation two minutes, and feedback two minutes. The observer gives one thing to keep and one to change. Rotate and repeat.
+
+Call each rotation aloud. While circulating, listen for rounds with no follow-up and offer the interviewer ``What happened at the end?'' A group of four shares the observer role. A pair drops the observer.}
+\end{frame}
+
+\begin{frame}{STAR Story}
+\centering
+\begin{tikzpicture}[node distance=14mm]
+  \node[box] (a) {beginning\\S and T};
+  \node[hot,right=of a] (b) {middle\\A};
+  \node[box,right=of b] (c) {end\\R};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+
+\bigskip
+STAR is a short story with a beginning, middle and end.
+\note{Minutes 87 to 90.
+Here is what you practiced today. You told a true event in STAR order, worded your actions with specific verbs, explained \texttt{movie-stats} in layers, narrated a function and said where your knowledge stops.
+
+Remember the picture. STAR is a short story with a beginning, middle and end. Situation and task open it, the actions fill the middle, and the result closes it.
+
+Go back to the example story. Asked about a bug, the student told the debugger hunt, with the wrong list, the breakpoint, the reversed sort and the habit that came out of it. You now have a story of your own written in four lines.
+
+Keep that sheet. Change the one thing your observer named, and say the new version aloud once at home if you like.
+
+Answer one question in your head. If someone asks about a disagreement next, which true event would you use? If none comes to mind, note that gap, and think about it before next week.
+
+The two habits connect. A story uses the beginning, middle and end, and an explanation starts with one sentence and grows only when asked. In both, the listener should know early what the subject is. In both, a true small detail is worth more than a large claim. Next week is practice interviews on your project. Tuesday covers the project functions, so reread \texttt{stats.py} and be ready to narrate each function. Thursday covers the project tools. Bring your laptop and your sheet from today. Thank you, and see you Tuesday.}
+\end{frame}
+
+\end{document}

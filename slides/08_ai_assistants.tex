@@ -1,0 +1,470 @@
+% !TeX root = 08_ai_assistants.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{AI Coding Assistants}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{Warm Up}
+\begin{itemize}
+  \item Which names does pytest search for?
+  \item What do the \texttt{E} lines show?
+  \item When does a \texttt{pytest.raises} test pass?
+\end{itemize}
+
+\bigskip
+Three questions, nothing graded
+\note{Minutes 0 to 10.
+Answer the three questions on Part 1 of the worksheet, alone and with the laptop closed. Nothing is graded. You have about six minutes to write, and then the room compares answers.
+
+While circulating, look for blank answers on the third question and note which one most people miss. In the review, collect one answer from the room for each question. The first answer is files and functions whose names start with \texttt{test\_}. The second is the values that were compared, or the reason for the failure. The third is that the code inside the block raises the named error.
+
+Then ask students to open the laptop, activate \texttt{.venv} and run \texttt{python -m pytest}. Anyone without four passing tests raises a hand before minute 10.}
+\end{frame}
+
+\begin{frame}{Confident Classmate}
+\centering
+\begin{tikzpicture}
+  \node[box] (a) {fast, confident\\classmate};
+  \node[hot,right=34mm of a] (b) {answer key};
+  \draw[arr] (a)--node[above]{answer} node[below]{checked by} (b);
+\end{tikzpicture}
+
+\bigskip
+The assistant is a fast, confident classmate, tests are the answer key.
+\note{Minutes 10 to 12.
+Here is the picture for today. The assistant is a fast, confident classmate, tests are the answer key.
+
+Think of a classmate who answers every homework question within seconds and never sounds unsure. Many of the answers are good. Some are wrong, and the wrong ones sound exactly like the right ones. Tone tells you nothing. To find out, you compare the answer with the answer key.
+
+In this meeting the classmate is an AI coding assistant, and the answer key is your test file. On Tuesday you wrote tests that state what your functions should do. Today you write two more tests before asking for any code, so the key exists before the answer does.
+
+Here is the example story that returns later. The assistant confidently calls a pandas function that does not exist, and a test catches the call.
+
+This same idea covers explanations too, since a calm explanation can be mistaken.
+
+Question for the room. If your classmate hands you a solution and says it definitely works, what would you do before copying it? Say it to your neighbor.
+
+By the end of this meeting, your own project has one new function written by the assistant, checked by your tests and read line by line by you. First, the term for the tool.}
+\end{frame}
+
+\begin{frame}{Assistant Requests}
+An AI coding assistant is a program inside VS Code that writes code or explains code when the student types a request.
+
+\bigskip
+\centering
+\begin{tikzpicture}
+  \node[box] (a) {typed\\request};
+  \node[box,right=18mm of a] (b) {assistant};
+  \node[hot,right=18mm of b] (c) {code or\\explanation};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+
+\bigskip
+Each course sets a separate rule.
+\note{Minutes 12 to 14.
+Read the sentence on the screen. An AI coding assistant is a program inside VS Code that writes code or explains code when the student types a request. The picture shows the whole exchange. You type, the assistant produces text, and the text may hold code.
+
+The product used in this course, its sign-in steps, the location of its chat panel and the student price are on the worksheet or announced by the instructor [sorry].
+
+Here is a course policy note, and it matters for your other classes. Each UC San Diego course sets a separate rule on AI-written submissions. Students read the syllabus of each course before using an AI coding assistant on graded work. In this seminar the assistant is permitted in your project from today. That permission does not carry over to any other class. A rule can allow explanations and forbid generated code, or forbid both. When a syllabus is unclear, ask that instructor before you use the tool.
+
+Question for the room. Where would you look first to find the rule for a class you are taking now? The syllabus of that class.
+
+You are responsible for every line you keep, whoever typed it. If someone asks what a line does, the answer has to come from you. With that settled, here are the three kinds of request for today.}
+\end{frame}
+
+\begin{frame}{Assistant Requests}
+\begin{itemize}
+  \item Explain a traceback
+  \item Explain an unfamiliar function
+  \item Write a function from a written description
+\end{itemize}
+
+\bigskip
+Include the code, the error and the goal.
+\note{Minutes 14 to 16.
+These are the three requests you practice. The first is explaining a traceback. Paste the whole traceback, from the line that starts with \texttt{Traceback} down to the last line, and ask what it means and which line of your file to read first. Then open that line and check the claim.
+
+The second is explaining a function you did not write or no longer understand. Paste the function and ask what it takes, what it returns and what happens for an empty table. You can test the last answer yourself in a moment.
+
+The third is writing a function from a description. A useful description names the function, says what it receives, says what it returns and says what must stay unchanged. Compare \texttt{count the movies} with a request for a function that takes the ratings table and returns the number of ratings for each \texttt{movieId}. The first leaves the assistant guessing, and a guess is often delivered with full confidence.
+
+A likely problem is an answer that is much longer than needed, or that rewrites other parts of your file. Ask for one function and say to change nothing else.
+
+Question for the room. Which detail is missing from the request \texttt{make my code better}? Nearly all of them, including how anyone would know it got better. Next, what to do with an answer once it arrives.}
+\end{frame}
+
+\begin{frame}{Assistant Requests}
+\centering
+\begin{tikzpicture}[node distance=14mm]
+  \node[box] (a) {read};
+  \node[box,right=of a] (b) {run};
+  \node[box,right=of b] (c) {compare};
+  \node[hot,right=of c] (d) {keep or undo};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\end{tikzpicture}
+
+\bigskip
+A confident answer can be wrong.
+\note{Minutes 16 to 18.
+Every answer goes through the same four steps. Read it. Run it. Compare the result with something you know. Then keep it or undo it.
+
+An assistant can name a function that does not exist, use a column your table does not have, or solve a slightly different problem from the one you asked about. It can also explain code incorrectly in clear, calm sentences. How can you tell? Check the claim against something outside the answer.
+
+For an explanation, the check is your own experiment. Suppose the assistant says a function returns zero for an empty table. Call the function with an empty table and look. For a function name you have never seen, open the official pandas documentation or use \texttt{help} and confirm that the name exists. For new code, the check is a test with an expected result that you worked out by hand.
+
+A poor habit is asking the assistant whether its own answer is right. It may agree with itself, or change a correct answer because you sounded doubtful. Neither tells you what the code does.
+
+Question for the room. The assistant says \texttt{RATINGS.head(1)} holds one column. How would you check? Run it and look. It holds one row with all four columns. Before you type your first request, one rule about what goes into the box.}
+\end{frame}
+
+\begin{frame}{Private Text}
+\centering
+\begin{tikzpicture}
+  \node[box,align=left] (a) {passwords and keys\\the \texttt{data} folder\\other people's details};
+  \node[hot,right=30mm of a] (b) {assistant};
+  \draw[arr] (a)--node[above]{\Large$\times$}(b);
+\end{tikzpicture}
+
+\bigskip
+Send code and made-up rows.
+\note{Minutes 18 to 20.
+Assume that anything you type into an assistant leaves your laptop and may be stored by the company that runs it [sorry]. Assistants inside an editor may also read open files by themselves [sorry].
+
+So keep these out of every request. Passwords and API keys, including the content of \texttt{.env}. Rows from the \texttt{data} folder. Names, email addresses and other details about people. Work from a class or a job that you have no permission to share.
+
+Your tests already show the safe alternative. The table named \texttt{RATINGS} is made of rows typed by hand. It has the real column names and invented values. That is enough for the assistant to understand the shape of your data, and it gives nothing away. Close files such as \texttt{.env} before you open the chat panel.
+
+When you are unsure whether something may be shared, leave it out and describe it in your own words.
+
+If a key does end up in a request, treat it as exposed. Cancel it at the service that issued it and create a new one. Deleting the chat is not enough to count on.
+
+Question for the room. A traceback contains a file path with your full name in it. What would you do before pasting? Replace the name with a placeholder.
+
+Now try the first two kinds of request, and read a third answer without putting it into your files.}
+\end{frame}
+
+\begin{frame}{Guided Practice}
+\begin{itemize}
+  \item Worksheet Part 2
+  \item Explain a traceback
+  \item Explain \texttt{load\_ratings}
+  \item Keep new code in chat
+\end{itemize}
+\note{Minutes 20 to 30.
+Work through Part 2 of the worksheet. Check that \texttt{git status} is clean, produce the \texttt{ValueError} traceback with the command on the worksheet, ask the assistant to explain it, then ask for an explanation of \texttt{load\_ratings}. For the third request, ask for a function and leave the answer in the chat. Change no file in this part.
+
+While circulating, look for \texttt{.env} or data pasted into a request, sign-in problems, and code that the assistant wrote straight into \texttt{stats.py}. For the last case, have the student use the editor undo and save. Ask each student to name one claim from an explanation and how to check it.}
+\end{frame}
+
+\begin{frame}[fragile]{Tests First}
+Add \texttt{ratings\_per\_movie} to the \texttt{from stats} import.
+
+\begin{lstlisting}[language=Python]
+def test_ratings_per_movie():
+    assert ratings_per_movie(RATINGS)[10] == 2
+
+def test_ratings_per_movie_total():
+    assert ratings_per_movie(RATINGS).sum() == 3
+\end{lstlisting}
+\note{Minutes 30 to 32.
+The next project function is \texttt{ratings\_per\_movie}. It takes the table from \texttt{load\_ratings} and returns the number of ratings for each \texttt{movieId} value. It does not exist yet, and you write its tests first.
+
+Work out both of the expected answers from \texttt{RATINGS} by hand. The \texttt{movieId} column holds \texttt{10}, \texttt{20} and \texttt{10}. Question for the room. How many ratings does movie \texttt{10} have? Two. How many ratings are there across all movies? Three.
+
+Those two facts become the two tests on the screen. The first asks for the entry of movie \texttt{10} and expects \texttt{2}. The square brackets look up a movie ID in the result. The second adds up all the counts and expects \texttt{3}, so that no rating is lost or counted twice.
+
+These tests also fix the kind of result. It has to support a lookup by movie ID and a \texttt{sum}. A pandas Series, which is a single column of values with labels, does both. Your request to the assistant will say so.
+
+Why write the tests before seeing any new code? Once you have read an answer, it is tempting to expect whatever that answer produces. A key written first cannot be bent that way. Next, see what a run looks like while the function is still missing.}
+\end{frame}
+
+\begin{frame}[fragile]{Tests First}
+\begin{lstlisting}
+$ python -m pytest
+ ...
+E   ImportError: cannot import name 'ratings_per_movie' ...
+ ...
+========== 1 error in ... ==========
+$ git add .
+$ git commit -m "Add tests for ratings_per_movie"
+\end{lstlisting}
+\note{Minutes 32 to 34.
+With the tests saved and the function missing, run \texttt{python -m pytest}. The report says \texttt{ImportError: cannot import name 'ratings\_per\_movie'}, followed by the file it looked in. The last line says \texttt{1 error}. None of the tests ran, including the four from Tuesday, because the test file could not be loaded at all. That is expected here, and it goes away when a function with that name exists.
+
+Then commit. Run \texttt{git add .} and \texttt{git commit -m} with the message on the screen. Committing failing tests is fine in your own project when the message says what they are for.
+
+This commit has a practical purpose. It draws a line in the history. Everything before it is yours. Whatever changes in \texttt{stats.py} afterward is the answer you are about to check, and Git can show that change alone or throw it away.
+
+Think of a save point in a game, taken just before a very risky room. You can always return to it.
+
+A likely error is a spelling difference between the name in the import line and the name you plan to ask for. Check the letters now, including both underscores.
+
+Question for the room. If you skipped this commit and later threw away the changes to a file, what could be lost? Your own unsaved history for that file. Now the story.}
+\end{frame}
+
+\begin{frame}[fragile]{Confident Classmate}
+Example answer written for this course
+
+\begin{lstlisting}[language=Python]
+def ratings_per_movie(ratings):
+    return ratings.count_by("movieId")
+\end{lstlisting}
+
+\begin{lstlisting}
+E   AttributeError: 'DataFrame' object has no
+    attribute 'count_by'
+ ...
+========== 2 failed, 4 passed in ... ==========
+\end{lstlisting}
+\note{Minutes 34 to 36.
+Here is the example story. A student asks an assistant for \texttt{ratings\_per\_movie}. The reply arrives in seconds with a cheerful sentence saying that pandas handles this in one line. The line calls \texttt{count\_by}. It reads well. The assistant confidently calls a pandas function that does not exist, and a test catches the call.
+
+This answer was written for the course to show the pattern. No product produced it.
+
+Look at the report in the lower box. The \texttt{E} line says \texttt{AttributeError}, and that a \texttt{DataFrame} object has no attribute \texttt{count\_by}. An attribute is a name looked up after a dot. Python looked for that name on your table and found nothing. The box wraps the line to fit the slide.
+
+The last line says two failed and four passed. The two new tests call the function, so both fail. The four older tests pass, because this time the file loads.
+
+Notice when the problem appeared. The file saved without complaint and nothing looked wrong in the editor view of the story. The wrong name was found when a test actually called the function.
+
+Question for the room. Without any test, when would the student have found out? Perhaps much later, while running the program for something that mattered. Next, how to see exactly what changed.}
+\end{frame}
+
+\begin{frame}[fragile]{Reading Changes}
+\begin{lstlisting}
+$ git diff
+ ...
++def ratings_per_movie(ratings):
++    return ratings.count_by("movieId")
+ ...
+\end{lstlisting}
+
+\bigskip
+\centering
+\begin{tikzpicture}
+  \node[box] (a) {last commit};
+  \node[hot,right=36mm of a] (b) {file now};
+  \draw[<->,thick] (a)--node[above]{\ttfamily git diff} (b);
+\end{tikzpicture}
+\note{Minutes 36 to 38.
+You met \texttt{git diff} in the Git meetings. It compares your saved files with what Git last recorded, and lines starting with a plus sign are new. Because you committed the tests a moment ago, the diff now shows the new answer and nothing else of yours. The slide leaves out the header lines, shown as dots. Press \texttt{q} if a viewer stays open.
+
+Read a diff of generated code with these questions. Is only the file you expected changed? Is anything removed, shown by a minus sign, that you did not ask to remove? Did the test file change? The answer key must not be edited by the classmate. Do you know every name that appears after a dot?
+
+In the story, \texttt{count\_by} is the name to question.
+
+If the diff prints nothing, the file was not saved, or the assistant only answered in the chat. If it creates a new file, \texttt{git diff} does not show that file, and \texttt{git status} lists it as untracked.
+
+Question for the room. The tests pass, and the diff also shows that your \texttt{mean\_rating} lost its \texttt{ValueError} lines. Would you keep the change? No. The request did not ask for that, and one of your tests should also have noticed. Next, how to throw a change away.}
+\end{frame}
+
+\begin{frame}[fragile]{Reading Changes}
+\begin{lstlisting}
+git restore stats.py
+git status
+\end{lstlisting}
+
+\bigskip
+\centering
+\begin{tikzpicture}
+  \node[box] (a) {changed\\\ttfamily stats.py};
+  \node[hot,right=36mm of a] (b) {last committed\\\ttfamily stats.py};
+  \draw[arr] (a)--node[above]{\ttfamily restore} (b);
+\end{tikzpicture}
+
+\bigskip
+Uncommitted edits in that file are lost.
+\note{Minutes 38 to 40.
+The command \texttt{git restore stats.py} puts the file back to the version Git has staged, which in this routine is your last commit. It prints nothing when it works. Run \texttt{git status} afterward, and the working tree should be clean.
+
+Take the warning on the slide seriously. The command throws away every uncommitted edit in that file, including edits you typed yourself. There is no confirmation question, and Git keeps no copy of the discarded lines. So run \texttt{git diff} first, read what is about to disappear, and make sure your own work was committed before you asked the assistant for anything.
+
+Name one file in the command. That keeps other files as they are.
+
+If you already ran \texttt{git add .} on a bad change, this command does not bring the old version back. Raise your hand and the instructor will help you unstage it first.
+
+Afterward, run the tests again so you know where the project stands.
+
+The editor may need a moment to show the restored file. If the old lines still appear, close the tab without saving and open the file again.
+
+Question for the room. Which commands today only look, and which one destroys? The status and the diff only look. The restore discards. Now run the whole story on your own laptop, wrong answer included.}
+\end{frame}
+
+\begin{frame}{Guided Practice}
+\begin{itemize}
+  \item Worksheet Part 3
+  \item Write two tests, commit
+  \item Type the wrong answer
+  \item Test, diff, restore
+\end{itemize}
+\note{Minutes 40 to 47.
+Work through Part 3 of the worksheet in order. Add the import name and the two tests, run them, commit, type the wrong answer by hand into \texttt{stats.py}, save, run the tests, read the diff and restore the file. Do not ask the assistant for anything in this part.
+
+While circulating, check that the commit happens before the wrong answer is typed. Look for an unsaved \texttt{stats.py}, a function typed below the \texttt{if} block at the bottom, and \texttt{git add .} run on the wrong answer. Ask each student to point at the \texttt{E} line that names the missing attribute.}
+\end{frame}
+
+\begin{frame}[fragile]{Checkpoint}
+\begin{lstlisting}
+$ git status
+On branch main
+ ...
+nothing to commit, working tree clean
+$ python -m pytest
+ ...
+E   ImportError: cannot import name 'ratings_per_movie' ...
+\end{lstlisting}
+\note{Minutes 47 to 50.
+Pause here and run both commands. Silent work time. Students should see a clean working tree, possibly with a line saying the branch is ahead by one commit, and then the \texttt{ImportError} with \texttt{1 error}. The error is correct, since the wrong function is gone.
+
+The most common failure is a status that still lists \texttt{stats.py} as modified. The restore was skipped, or the editor saved the old text again. The fix is to close the editor tab without saving, then run \texttt{git restore stats.py} once more.}
+\end{frame}
+
+\begin{frame}[fragile]{Review Routine}
+Request for the assistant
+
+\begin{lstlisting}
+In stats.py, write ratings_per_movie(ratings).
+ratings is the DataFrame from load_ratings.
+Return a pandas Series with the number of
+ratings for each movieId, indexed by movieId.
+Change no other code.
+\end{lstlisting}
+
+\centering
+\begin{tikzpicture}
+  \node[box] (a) {name and input};
+  \node[box,right=8mm of a] (b) {return value};
+  \node[hot,right=8mm of b] (c) {limits};
+\end{tikzpicture}
+\note{Minutes 50 to 52.
+Here is the request for the real function. Compare it with a request such as \texttt{count ratings}, and notice what each line settles.
+
+The first line gives the file and the exact name, with the argument. Your import line depends on that name. The second line says what arrives, using a function the project already has. The third and fourth lines say what comes back. A pandas Series indexed by \texttt{movieId} is what your two tests expect, since they look up movie \texttt{10} and add up the counts. The last line limits the change.
+
+The request describes behavior and leaves the method open. You judge the method when you read the diff, and you judge the behavior when you run the tests.
+
+Keep the request in a note while you work, so that a second attempt can start from the same words and add one detail.
+
+Nothing private appears in the request. It contains names of functions and columns, and no rows.
+
+A likely surprise is that two students get different code from the same words. That is normal for these tools [sorry]. Both versions face the same tests.
+
+Question for the room. Suppose the answer returns a dictionary in place of a Series. Which test would fail? The second one, because a plain dictionary has no \texttt{sum} method. Next, the routine around the request.}
+\end{frame}
+
+\begin{frame}{Review Routine}
+\begin{algorithm}[H]
+\caption{Checked Request}
+\KwIn{committed tests and a written request}
+\KwOut{a committed function with passing tests}
+send the request and save the files\;
+read \texttt{git diff}\;
+\texttt{python -m pytest}\;
+\While{the diff or a test is wrong}{
+  \texttt{git restore stats.py}\;
+  improve the request, then send, read and test again\;
+}
+\texttt{git add .} and \texttt{git commit -m}\;
+\end{algorithm}
+\note{Minutes 52 to 54.
+This is the routine for the lab and for later use. The input is a set of committed tests and a written request. The output is a committed function that passes.
+
+Send the request and save the files. Read \texttt{git diff} before running anything, so that you know what you are about to run. Then run \texttt{python -m pytest}. While the diff shows something wrong or a test fails, restore \texttt{stats.py}, add the missing detail to the request, such as the failing line from the report, and go around again. When both checks are satisfied, add and commit with a message that states the change.
+
+If the assistant also changed the test file, run \texttt{git restore tests/test\_stats.py}. The key stays as you wrote it.
+
+After two or three failed rounds, stop asking and write the function yourself with the documentation open. A short pandas function is within your reach.
+
+Each round starts from the committed file, so earlier wrong answers never pile up on one another.
+
+Passing tests are evidence about the inputs you tried. They do not prove the code is right for every input, which is why you also read the diff.
+
+Question for the room. Which line of the routine protects your own work when the answer is bad? The restore, together with the commit made before the request. Your lab starts now.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Worksheet Part 5
+  \item Request \texttt{ratings\_per\_movie}
+  \item Read, test, then commit
+  \item Restore and retry failures
+\end{itemize}
+\note{Minutes 54 to 70.
+Work through Part 5 of the worksheet. Send the written request, save, read \texttt{git diff}, run the tests, and either restore and try again or commit. Write down one line of the diff that you checked by hand, and explain it to a neighbor.
+
+While circulating, ask each student what every name after a dot does and how that was confirmed. Look for commits made without reading the diff, edits to the test file, and extra changes elsewhere in \texttt{stats.py}. A student without a working assistant pairs with a neighbor, types the neighbor's request on the student's own laptop, or writes the function from the pandas documentation.}
+\end{frame}
+
+\begin{frame}[fragile]{Checkpoint}
+\begin{lstlisting}
+$ python -m pytest
+ ...
+collected 6 items
+
+tests/test_stats.py ......                   [100%]
+
+========== 6 passed in ... ==========
+$ git log --oneline
+HASH (HEAD -> main) Add ratings_per_movie
+ ...
+\end{lstlisting}
+\note{Minutes 70 to 73.
+Pause here and run both commands. Silent work time. Students should see \texttt{6 passed} and a newest commit that names \texttt{ratings\_per\_movie}. The code shown as \texttt{HASH} differs on every laptop.
+
+The most common failure is a \texttt{KeyError} or a wrong count in one of the two new tests, because the answer returned a table or a different index. The fix is to run \texttt{git restore stats.py}, repeat the sentence about a Series indexed by \texttt{movieId} in the request, and test again.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Worksheet Part 7
+  \item Reach eight tests
+  \item Finish four docstrings
+  \item Note, commit and push
+\end{itemize}
+\note{Minutes 73 to 87.
+Work through Part 7 of the worksheet. Add \texttt{test\_row\_count\_empty} and \texttt{test\_column\_names}, with \texttt{column\_names} added to the import line, and reach eight passing tests. Finish the docstrings of \texttt{load\_ratings}, \texttt{row\_count}, \texttt{column\_names} and \texttt{mean\_rating}. Add the note about AI-written code to \texttt{NOTES.md}, then run the tests, read the diff, commit and push.
+
+While circulating, check that the note names \texttt{ratings\_per\_movie} and one checked line, and that \texttt{.env} and \texttt{data} are absent from \texttt{git status}. Students who finish early try the stretch item. Warn the room at minute 83.}
+\end{frame}
+
+\begin{frame}{Confident Classmate}
+\centering
+\begin{tikzpicture}[node distance=9mm]
+  \node[box] (t) {tests};
+  \node[box,right=of t] (q) {request};
+  \node[box,right=of q] (d) {\ttfamily git diff};
+  \node[box,right=of d] (p) {\ttfamily pytest};
+  \node[hot,right=of p] (k) {commit or\\\ttfamily restore};
+  \draw[arr] (t)--(q); \draw[arr] (q)--(d); \draw[arr] (d)--(p); \draw[arr] (p)--(k);
+\end{tikzpicture}
+
+\bigskip
+The assistant is a fast, confident classmate, tests are the answer key.
+\note{Minutes 87 to 90.
+Here is the whole routine in one picture. Write the tests and commit them. Send a clear request. Read \texttt{git diff}. Run \texttt{python -m pytest}. Then commit, or run \texttt{git restore} and try again.
+
+Remember the sentence. The assistant is a fast, confident classmate, tests are the answer key.
+
+Go back to the example story. The call to \texttt{count\_by} sounded certain. A test that you could write in two lines showed in one run that the name did not exist. The student found the problem early and kept a working project.
+
+The four steps also work without an assistant. Code copied from a web page or from a friend deserves the same reading and the same tests before it enters your history.
+
+Check your folder before you leave. It should hold eight passing tests, four docstrings, \texttt{ratings\_per\_movie}, a note in \texttt{NOTES.md} and a pushed commit. If something is missing, write down the step and finish it before next week. Read the syllabus of each of your other courses before using an assistant on graded work there.
+
+Question for the room. You are about to ask for a new function tomorrow. What do you do first? Write its tests with answers worked out by hand, and commit.
+
+Say the answer to the person beside you before you close the laptop, and compare the order of your steps.
+
+Next week starts Docker, which packages your project so that it runs the same way on another computer. Bring the same laptop and your \texttt{movie-stats} folder.}
+\end{frame}
+
+\end{document}

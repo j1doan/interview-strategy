@@ -1,167 +1,103 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{Command Line Basics}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{Search and Statistics}
 \meeting{Week 1, Thursday}
 \begin{document}
 \maketitle
 
-Names \hrulefill
-\par\vspace{3mm}\hrulefill
+Name \hrulefill
 
+\begin{keyidea}[Analogy]
+A terminal is texting the computer.
+\end{keyidea}
 
-\begin{tabularx}{\linewidth}{lXr}
-\toprule
-Part & Activity & Minutes \\
-\midrule
-A & Warm-up on terminal and data & 10 \\
-B & Files and paths & 10 \\
-C & Text search and pipes & 15 \\
-D & Group script with roles & 20 \\
-E & Exit questions & 5 \\
-\bottomrule
-\end{tabularx}
+\subsection*{Terms defined in Week 1}
+A shell is the program inside the terminal that reads each typed command and runs the command. The shells used in this course are bash and zsh.
 
-\begin{notebox}[Group work]
-Work in groups of two to four. All of this is done in the room. Nothing is required at home. A file deleted with \lstinline|rm| does not go to the trash.
-\end{notebox}
+A path is the text that gives the location of a file or folder, such as \texttt{/home/maria/project/stats.py}.
 
-\section*{Part A. Warm-up}
-10 minutes.
-
-Suppose the current folder is \lstinline|/home/maria/movie-stats/data|. Write the absolute path that each name refers to.
-
-\renewcommand{\arraystretch}{1.8}
-\begin{tabular}{|l|p{0.6\linewidth}|}
-\hline
-\lstinline|.| & \\ \hline
-\lstinline|..| & \\ \hline
-\lstinline|../stats.py| & \\ \hline
-\lstinline|movies.csv| & \\ \hline
-\lstinline|~| (user maria) & \\ \hline
-\end{tabular}
-\renewcommand{\arraystretch}{1}
-
-Copy \lstinline|make_data.py| from the instructor into your home folder. Then each person runs these commands. The script writes invented movie data.
-\begin{lstlisting}
-cd
-mkdir movie-stats
-mv make_data.py movie-stats/
-cd movie-stats
-python3 make_data.py
-mv synthetic data
-ls data
-\end{lstlisting}
-What does \lstinline|ls data| print?\par\vspace{4mm}\hrulefill
-
-\section*{Part B. Files and paths}
-10 minutes.
-
-Take turns typing. The others predict the result before Enter is pressed.
+\section*{1. Warm Up (10 min)}
+Ungraded. Answer alone with the laptop closed, then compare and test.
 \begin{enumerate}
-  \item Print the absolute path of the current folder.\par\vspace{4mm}\hrulefill
-
-  \item Go into \lstinline|data|, print the path again, and return with a relative path. Write the commands.\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-  \item Copy \lstinline|data/movies.csv| to \lstinline|backup.csv|, rename the copy to \lstinline|old.csv|, then delete \lstinline|old.csv|.\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-  \item Make a folder \lstinline|scratch| and move into it. What does \lstinline|ls ../data| show?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
+\item What does \texttt{pwd} print?\wl
+\item The current folder is \texttt{/home/maria}. Write the relative path and the absolute path of \texttt{ratings.csv}, which is in the folder \texttt{data} inside \texttt{movie-stats} inside the home folder.\wl\wl
+\item Write the command that copies \texttt{note.txt} into the existing folder \texttt{backup}.\wl
 \end{enumerate}
-Return with \lstinline|cd ..| before the next part.
 
-\section*{Part C. Text search}
-15 minutes.
-
+\section*{2. File search (5 min)}
 \begin{enumerate}
-  \item Show the first 3 lines of \lstinline|data/movies.csv|.\par\vspace{4mm}\hrulefill
+\item Run the lines below. In nano, type two lines, press Ctrl-O, Enter and Ctrl-X.
+\begin{lstlisting}
+cd ~/movie-stats
+nano notes.txt
+cat notes.txt
+\end{lstlisting}
+\item Run \texttt{head -n 1 data/ratings.csv}. Output \hrulefill
+\item Run \texttt{head -n 1 data/movies.csv}. Output \hrulefill
+\item Run \texttt{grep -c Comedy data/movies.csv}. What does the number count?\wl
+\item Predict the output of \texttt{grep userId data/ratings.csv}, then run the command.\wl
+\end{enumerate}
 
-  \item How many lines do \lstinline|movies.csv| and \lstinline|ratings.csv| have? How many are data rows?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+\section*{3. Checkpoint (2 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{head -n 1 data/ratings.csv}. Number of column names \hrulefill
+\end{enumerate}
 
-  \item How many lines contain \lstinline|Comedy|? How many contain \lstinline|comedy|? Which option makes the second search find them?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+\section*{4. Documentation (7 min)}
+\begin{enumerate}
+\item Run \texttt{grep --help}. On macOS, use \texttt{man grep} if the command complains [sorry]. Which option ignores letter case?\wl
+\item Run \texttt{man head} and press \texttt{q} to leave. Which option sets the number of lines?\wl
+\item Run \texttt{python3}, then \texttt{help(round)}. Press \texttt{q} if a viewer stays open, then run \texttt{quit()}. What does the second argument of \texttt{round} control?\wl
+\item Stretch item. Find the page of the \texttt{csv} module on \texttt{docs.python.org}. Name one thing listed there.\wl
+\end{enumerate}
 
-  \item On which line number is \lstinline|Movie 07|?\par\vspace{4mm}\hrulefill
+\section*{5. Program stats.py (17 min)}
+\begin{enumerate}
+\item In \texttt{movie-stats}, run \texttt{nano stats.py} and type the program. Indent with four spaces. Save with Ctrl-O and Enter, and leave with Ctrl-X.
+\begin{lstlisting}[language=Python]
+import csv
+import sys
 
-  \item Run \lstinline|grep -c -F ",5.0," data/ratings.csv| to count ratings of 5.0. Why the commas?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+with open(sys.argv[1], newline="", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
 
-  \item Show the first 3 Comedy lines.\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
+print("rows:", len(rows))
+print("columns:", ", ".join(rows[0].keys()))
+total = sum(float(row["rating"]) for row in rows)
+print(f"mean rating: {total / len(rows):.2f}")
+\end{lstlisting}
+\item Run the program.
+\begin{lstlisting}
+python3 stats.py data/ratings.csv
+\end{lstlisting}
+Write the three output lines.\wl\wl\wl
+\item What text is in \texttt{sys.argv[1]} during this run?\wl
+\item Why is \texttt{float} applied to \texttt{row["rating"]}?\wl
+\end{enumerate}
 
-  \item Count the lines that contain both \lstinline|Drama| and \lstinline|Sci-Fi|.\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-  \item Write the Horror lines into \lstinline|picks.txt|, count them, append the Action lines, and count again. Can one movie appear twice?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-  \item Run \lstinline|echo $PATH| and \lstinline|which python3|. Is the folder holding \lstinline|python3| in the list?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-  \item Use \lstinline|grep --help| or \lstinline|man grep| to find what \lstinline|-v| does.\par\vspace{4mm}\hrulefill
-
+\section*{6. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run the program once more. Copy the line that starts with \texttt{columns}.\wl
 \end{enumerate}
 
 \newpage
-\section*{Part D. Group script}
-20 minutes.
-
-Choose roles and rotate the keyboard after 10 minutes. In a pair, the navigator also tests.
-
-\begin{tabularx}{\linewidth}{lX}
-\toprule
-Role and name & Task \\
-\midrule
-Driver \hrulefill & Types, using an editor such as \lstinline|nano count_lines.py| \\
-Navigator \hrulefill & Restates the problem and states the plan before typing starts \\
-Tester \hrulefill & Writes expected counts and runs the comparison \\
-\bottomrule
-\end{tabularx}
-
-\begin{example}{Lines containing a word}
-Input: a text file and a nonempty word
-
-Output: the number of lines containing the word, with letter case respected
-
-This command must work.
-\begin{lstlisting}
-python3 count_lines.py Comedy data/movies.csv
-\end{lstlisting}
-After \lstinline|import sys|, \lstinline|sys.argv[1]| is the first word after the script name and \lstinline|sys.argv[2]| the second.
-\end{example}
-
-Make two test files.
-\begin{lstlisting}
-printf 'the cat sat\ndog\nconcatenate\nCat cat\n' > words.txt
-touch empty.txt
-\end{lstlisting}
-Fill in the expected value first, then run both programs.
-
-\renewcommand{\arraystretch}{1.8}
-\begin{tabular}{|l|l|p{2.3cm}|p{2.3cm}|p{2.3cm}|}
-\hline
-Word & File & Expected & Script & \lstinline|grep -c -F| \\ \hline
-\lstinline|Comedy| & \lstinline|data/movies.csv| & & & \\ \hline
-\lstinline|Drama| & \lstinline|data/movies.csv| & & & \\ \hline
-\lstinline|cat| & \lstinline|words.txt| & & & \\ \hline
-\lstinline|zebra| & \lstinline|words.txt| & & & \\ \hline
-\lstinline|cat| & \lstinline|empty.txt| & & & \\ \hline
-\end{tabular}
-\renewcommand{\arraystretch}{1}
-
-Plan in plain words\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-How many times is each line of the file read?\par\vspace{4mm}\hrulefill
-
-\begin{taskbox}{Stretch for fast groups}
-First, make the script ignore letter case. Second, count every occurrence of the word instead of lines, and compare on \lstinline|words.txt| with \lstinline!grep -o cat words.txt | wc -l!.
-\end{taskbox}
-\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-\section*{Part E. Exit questions}
-5 minutes.
-
-Answer alone, then compare.
+\section*{7. Errors (16 min)}
+Predict each result before running the command.
 \begin{enumerate}
-  \item From \lstinline|movie-stats/data|, which command moves up one folder?\par\vspace{4mm}\hrulefill
-
-  \item What is the difference between \lstinline|>| and \lstinline|>>|?\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
-  \item How much does the line \lstinline|cat cat| add to \lstinline|grep -c cat|? Explain.\par\vspace{4mm}\hrulefill\par\vspace{4mm}\hrulefill
-
+\item Run \texttt{python3 stats.py data/movies.csv}. Lines printed before the error \wl\wl
+Last line of the error and its cause \wl\wl
+\item Run \texttt{python3 stats.py}. Last line of the error and its cause \wl\wl
+\item Run \texttt{python3 stats.py data/rating.csv}. Last line of the error and its cause \wl\wl
+\item Run \texttt{cd data} and then \texttt{python3 stats.py ratings.csv}. Why does the command fail? Return with \texttt{cd ..} afterward.\wl\wl
+\item Explain \texttt{stats.py} to a partner line by line. Write one sentence on what \texttt{csv.DictReader} produces.\wl\wl
 \end{enumerate}
+\begin{taskbox}{Stretch items}
+Add a fourth line that prints the largest rating. Write the code.\wl\wl
+Remove the new line again, so that the program prints three lines.
+\end{taskbox}
 \end{document}

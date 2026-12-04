@@ -1,19 +1,19 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\usepackage{multicol}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
 \setlength{\emergencystretch}{3em}
-\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=0pt}
-\title{GitHub Profile and Resume}
+\title{Tests and Docstrings}
 \meeting{Week 4, Tuesday}
-\begin{document}\maketitle
+\begin{document}
+\maketitle
 
 \begin{objectives}
 By the end of the meeting each student can
 \begin{enumerate}[nosep]
-  \item write three resume bullets, each with an action verb, an object or method, and a result or purpose;
-  \item list the changes their GitHub profile needs and make at least one;
-  \item show that a deleted secret is still in Git history, and stop tracking a \texttt{.env} file.
+\item write tests with \texttt{assert} in \texttt{tests/test\_stats.py} and run them with \texttt{python -m pytest};
+\item read a failure report and test an empty input with \texttt{pytest.raises};
+\item write a docstring that states the purpose, the argument and the return value.
 \end{enumerate}
 \end{objectives}
 
@@ -21,129 +21,138 @@ By the end of the meeting each student can
 
 \section{Room preparation}
 \begin{itemize}[nosep]
-  \item Open \texttt{slides/07\_resume\_and\_secrets.pdf}.
-  \item Print \texttt{handouts/week\_4/tues.pdf}, one per student.
-  \item Each laptop needs a terminal with Git and Python 3, and a GitHub account. Check with \texttt{git -{}-version} and \texttt{python3 -{}-version}. Windows students use WSL2.
-  \item Git needs a name and email before the first commit (set in week 3). Check with \texttt{git config user.name}.
-  \item Build a demonstration repository for slides 13 to 20 beforehand with steps 1 to 3 of part A.
-  \item Use only the fake strings on the worksheet. No real key is typed in this meeting.
+\item Project the deck \texttt{slides/07\_pytest\_docstrings.pdf}.
+\item Print the worksheet \texttt{handouts/week\_4/tues.pdf}, one per student.
+\item Students need network access for \texttt{pip install pytest} and \texttt{git push}.
+\item Prepare a demonstration copy of \texttt{movie-stats} with its own \texttt{.venv}, pandas installed and a \texttt{mean\_rating} without the \texttt{ValueError} lines. It holds no dataset.
+\item Keep the \texttt{stats.py} of \texttt{instructor/movie-stats/} at hand for students who lack the four functions. Remove \texttt{ratings\_per\_movie} and the \texttt{ValueError} lines before sharing it.
+\item Rehearse the whole worksheet in WSL2 or macOS [sorry].
 \end{itemize}
 
 \section{Timing}
-\begin{tabularx}{\textwidth}{llX}
+\begin{tabularx}{\linewidth}{llX}
 \toprule
-Minutes & Block & Content \\
+Minutes & Length & Content \\
 \midrule
-0--30 & Slides & Evidence and profile 1--6 (9 min), resume 7--12 (10 min), secrets 13--20 (11 min) \\
-30--35 & Warm-up & Secrets and repository names (5) \\
-35--55 & Part A & Secret drill (20) \\
-55--67 & Part B & Resume bullets and profile change (12) \\
-67--80 & Part C & Group review, round 1 (6) and round 2 (7) \\
-80--85 & Part D & Stretch, or time to finish (5) \\
-85--90 & Exit & Exit questions (5) \\
-\midrule
-90 & Total & 30 slides and 60 exercises \\
+0--12 & 12 & Slides 1--5. Example story, setup, first test file, passing run \\
+12--24 & 12 & Slide 6. Part 1, setup and first tests \\
+24--36 & 12 & Slides 7--11. Failure reports, edge cases, \texttt{pytest.raises} \\
+36--47 & 11 & Slide 12. Part 2, edge cases \\
+47--51 & 4 & Slide 13. Part 3, checkpoint \\
+51--57 & 6 & Slides 14--15. Docstrings and code names \\
+57--69 & 12 & Slide 16. Part 4, docstring and names \\
+69--72 & 3 & Slide 17. Part 5, checkpoint \\
+72--75 & 3 & Slide 18. Autograder reports \\
+75--87 & 12 & Slide 19. Part 6, report, README and push \\
+87--90 & 3 & Slide 20. Recap and preview of Thursday \\
 \bottomrule
 \end{tabularx}
 
-\section{Teaching and facilitation notes}
-\subsection*{Evidence and Profile}
-Slides 1 to 6. Show a made-up profile page. Do not project a student's profile unless the student asks. A likely confusion is that the profile README and a project README look like the same file, although each lives in its own repository. Students with an empty account should hear that one repository with a README is enough to start. Slide 3 carries a [sorry] on the profile README rule. Confirm it on GitHub before class.
+\section{Story and analogy}
+\subsection*{Example story}
+An empty file crashes \texttt{mean\_rating}. In the story, a student's version of the function divides the total of the ratings by the number of rows. A file with the header line and no ratings gives zero rows, and the program stops with \texttt{ZeroDivisionError}. The pandas version in the reference project does not crash on a table with zero rows and returns \texttt{nan} without a message. Both behaviors lead to the same decision, a \texttt{ValueError} with the message \texttt{no ratings}. Use the story on slides 1, 10 and 20.
 
-\subsection*{Resume}
-Slides 7 to 12. Rewrite one weak bullet live by asking the room what was done, with what, and what came of it. Students may think class work or a retail job does not count. Some invent a percentage because a bullet seems to need a number.
+\subsection*{Analogy}
+A test is tasting food before serving it.
 
-\subsection*{Committed Secrets}
-Slides 13 to 15. In the demonstration repository, run \texttt{cat load.py}, then \texttt{git grep}, then \texttt{git log -{}-oneline -S}. Pause before the last command and ask whether the key is gone. Deleting the line, deleting the file, or making the repository private can feel like removal.
+The spoonful is the small known input. Tasting is the comparison in \texttt{assert}. A problem found before serving is fixed before anyone else depends on the result.
 
-\subsection*{Prevention and Response}
-Slides 16 to 20. Run the program once without the variable and read the last line of the \texttt{KeyError}. Students may expect \texttt{.gitignore} to remove a file that is already tracked. Show that \texttt{git check-ignore} prints nothing until \texttt{git rm -{}-cached} has run.
-
-\subsection*{Exercise Facilitation}
-In part A, visit every pair by step 4 and ask for the prediction before the output. In part B, help students who say they have nothing to list by asking about class exercises and jobs. In part C, form groups from neighboring pairs and check that the Recruiter role moves in round 2. No student has to share a real resume or personal detail. At 85 minutes, move every group to the exit questions.
+\section{Teaching notes}
+\begin{itemize}[nosep]
+\item The student workflow is \texttt{test\_stats.py}, \texttt{assert}, \texttt{python -m pytest} and one docstring. Installation of pytest happens once.
+\item The command is \texttt{python -m pytest} throughout. It puts the current folder on the import path, so \texttt{from stats import ...} works from \texttt{movie-stats}.
+\item The \texttt{ValueError} in \texttt{mean\_rating} is added in this meeting, after the failing run.
+\item Doctests and a formatter are not taught.
+\item The Thursday project part needs six tests and four docstrings. Four tests and one docstring are expected today.
+\end{itemize}
 
 \section{Answer key}
-\subsection*{Warm-up}
-Circle the API key, the database password, and the \texttt{.env} file with a token. A name such as \texttt{tide-plotter} says what the project does.
-
-\subsection*{Part A. Secret Drill}
-Commit identifiers differ on every laptop. In step 4, \texttt{git grep} prints nothing. The key is still in history. The short log lists
-\begin{lstlisting}
-<id> Read key from environment
-<id> Add loader
-\end{lstlisting}
-and \texttt{git log -p} shows \texttt{-API\_KEY = "FAKE-12345"} in the newer commit and \texttt{+API\_KEY = "FAKE-12345"} in the older one.
-
-In step 5 the first run stops with a traceback ending in \texttt{KeyError: 'API\_KEY'}. The second prints \texttt{loading ratings}.
-
-In step 6 the first \texttt{git check-ignore} prints nothing because \texttt{.env} is tracked. \texttt{git rm -{}-cached} prints \texttt{rm '.env'}. The second check prints
-\begin{lstlisting}
-.gitignore:1:.env	.env
-\end{lstlisting}
-\texttt{git status} reports a clean working tree, \texttt{ls -a} still lists \texttt{.env}, and
-\texttt{git show HEAD\~{}1:.env}\linebreak[4] prints \texttt{API\_KEY=FAKE-67890}. With a real key, first revoke it at the service that issued it.
-
-In step 4 any honest prediction is acceptable. In step 6, \texttt{.gitignore} rules apply to untracked files, so the rule matches only after \texttt{git rm -{}-cached} stops tracking the file.
-
-\subsection*{Part B. Resume Bullets}
-These examples are made up.
-\begin{itemize}[nosep]
-  \item Wrote a Python script that averages 500 movie ratings by title.
-  \item Resolved a merge conflict with a partner on a shared practice repository.
-  \item Trained two new coworkers on closing the register at a cafe job.
-\end{itemize}
-Accept any bullet whose three slots are filled truthfully. A purpose can stand in for a result. Any one visible profile change, or its written text, counts.
-
-\subsection*{Part C. Group Review}
-\begin{tabularx}{\textwidth}{lX}
-\toprule
-Line & Problem \\
-\midrule
-Repository name & Says nothing about what the project does \\
-README & No purpose statement, run command, or example output \\
-\texttt{config.py} & Committed key. Revoke it, create a new one, and read it from the environment \\
-Bullet 1 & No method and no result or purpose \\
-Bullet 2 & No object, method, or way the number was measured \\
-Bullet 3 & Claims expert level in many tools, each open to follow-up questions \\
-\bottomrule
-\end{tabularx}
-A sample rewrite of bullet 1, with invented details, is \textit{Removed duplicate rows from a club sign-in sheet with a Python script.} In round 2, accept any table where each unticked box led to a revision.
-
-\subsection*{Part D. Stretch}
-The rule \texttt{.env} matches only a file with that exact name, so \texttt{git check-ignore -v .env.example} prints nothing. The example file holds a placeholder and shows which variable is needed. \texttt{git ls-files} prints
-\begin{lstlisting}
-.env.example
-.gitignore
-load.py
-\end{lstlisting}
-The last command lists the commits that touched \texttt{.env}, with identifiers that differ by laptop.
-\begin{lstlisting}
-<id> Stop tracking .env
-<id> Add settings
-\end{lstlisting}
-
-\subsection*{Exit Questions}
+\subsection*{Part 1}
 \begin{enumerate}[nosep]
-  \item Yes. Earlier commits keep it. The owner revokes or changes the password.
-  \item No. Run \texttt{git rm -{}-cached .env} and commit.
-  \item Action verb, object or method, result or purpose.
+\item \texttt{Successfully}
+\item No written answer. The file is saved inside \texttt{tests}.
+\item Two items. The last line reports \texttt{2 passed} followed by a time.
+\item $(4.0 + 5.0 + 3.0)/3 = 4.0$.
 \end{enumerate}
 
-\section{Common errors and fallback}
-\subsection*{Common errors}
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item \texttt{E       Failed: DID NOT RAISE <class 'ValueError'>}. The wording may differ between pytest versions.
+\item No written answer.
+\item \texttt{4 passed} followed by a time.
+\item Zero.
+\end{enumerate}
+
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item Four items collected, four passed.
+\end{enumerate}
+
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item One example is \texttt{Average the rating column.} The full docstring is below.
+\begin{lstlisting}[language=Python]
+def mean_rating(ratings):
+    """Average the rating column.
+
+    Argument: a DataFrame of ratings.
+    Return value: the mean as a decimal number.
+    Raises ValueError for a DataFrame with zero rows.
+    """
+    if len(ratings) == 0:
+        raise ValueError("no ratings")
+    return float(ratings["rating"].mean())
+\end{lstlisting}
+\item Any statement from the docstring, such as the error for zero rows.
+\item One example is below. Other descriptive names are acceptable.
+\begin{lstlisting}[language=Python]
+def highest_rating(ratings):
+    highest = ratings["rating"].max()
+    return highest
+\end{lstlisting}
+\item One example is \texttt{test\_highest\_rating\_one\_row}.
+\item \texttt{4 passed} followed by a time.
+\end{enumerate}
+
+\subsection*{Part 5}
+\begin{enumerate}[nosep]
+\item The docstring appears under the function name and the tests report \texttt{4 passed}. A missing description points to a misplaced or unsaved docstring.
+\end{enumerate}
+
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item \texttt{test\_mean\_rating\_empty}
+\item A table or file with zero rows.
+\item No written answer. One example sentence is \texttt{Run the tests from the project folder.}
+\item No written answer.
+\item Any of \texttt{tests/}, \texttt{README.md}, \texttt{requirements.txt} or \texttt{stats.py}. A new folder appears as \texttt{tests/}.
+\end{enumerate}
+
+\subsection*{Stretch item}
+The expected result is \texttt{0}.
+\begin{lstlisting}[language=Python]
+def test_row_count_empty():
+    assert row_count(RATINGS.head(0)) == 0
+\end{lstlisting}
+
+\section{Common errors}
 \begin{pitfall}
 \begin{itemize}[nosep]
-  \item \texttt{git init} run inside another repository or the home folder. Check the path with \texttt{pwd}.
-  \item For \texttt{Author identity unknown}, set \texttt{git config -{}-global user.name} and \texttt{user.email}.
-  \item \texttt{nothing to commit} after editing means the file was not saved.
-  \item If \texttt{git check-ignore} is silent after \texttt{git rm -{}-cached}, check the spelling in \texttt{.gitignore}.
-  \item With spaces, as in \texttt{API\_KEY = abc}, the shell reads \texttt{API\_KEY} as a command name.
-  \item PowerShell does not accept the \texttt{API\_KEY=abc python3} form. Use the WSL2 terminal.
+\item For \texttt{No module named pytest}, activate \texttt{.venv} and install again.
+\item For \texttt{externally-managed-environment}, the environment is not active.
+\item For \texttt{No module named 'stats'}, run \texttt{python -m pytest} from \texttt{movie-stats}. The bare command \texttt{pytest} also gives this error.
+\item For \texttt{No module named 'pandas'}, activate \texttt{.venv} and run \texttt{pip install -r requirements.txt}.
+\item For \texttt{collected 0 items}, check the \texttt{test\_} prefix of the file and the functions, and save the file.
+\item For \texttt{NameError} on \texttt{pytest}, add \texttt{import pytest}.
+\item If \texttt{DID NOT RAISE} remains, the new lines are unsaved or sit below \texttt{return}.
+\item For an \texttt{IndentationError}, align the \texttt{if} line with \texttt{return} and indent \texttt{raise} four more spaces.
+\item A rejected \texttt{git push} or a sign-in failure follows the steps of the GitHub meeting.
 \end{itemize}
 \end{pitfall}
 
-\subsection*{Fallback}
+\subsection*{Tooling fallback}
 \begin{notebox}
-If Git fails on a laptop, pair the student with a neighbor. If it fails for the room, run part A on the projector while students predict each output. Without GitHub access, students write the bio and README text in a local file for part B.
+A student whose install fails works beside a partner, alternates typing and repeats the parts on the student's own laptop before Thursday.
 \end{notebox}
 \end{document}

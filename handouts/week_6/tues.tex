@@ -1,173 +1,112 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{SQL Selection and Aggregates}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{SSH and tmux}
 \meeting{Week 6, Tuesday}
 \begin{document}
 \maketitle
-\lstset{basicstyle=\ttfamily\scriptsize,aboveskip=3pt,belowskip=3pt}
-\setlength{\parskip}{3pt}
 
-Group members \rule{10cm}{0.4pt}
+Name \hrulefill
 
-\rule{12.6cm}{0.4pt}
+\begin{keyidea}[Analogy]
+SSH is a remote control, tmux is laundry that keeps running.
+\end{keyidea}
 
-\begin{notebox}[Group work]
-Work in pairs or groups of 3 or 4. The exercises are done in class, and nothing is required at home. Write each query in \texttt{q.sql}, end it with a semicolon, and run \texttt{python sql.py q.sql}. The script \texttt{sql.py} is handed out in class and printed on the last page. Before running a query, say what one row of the result will stand for.
-\end{notebox}
+\subsection*{Terms defined in Week 6}
+A remote machine is a computer in another location that the student controls from the laptop over the network.
 
-\section*{Tables}
-\texttt{movies} has key \texttt{movieId}. \texttt{ratings} has the key pair \texttt{userId}, \texttt{movieId}. A \texttt{NULL} rating marks a movie that was watched and has no score.
+SSH is Secure Shell, a program that opens a terminal on a remote machine over an encrypted connection.
 
-{\setlength{\tabcolsep}{4pt}\footnotesize
-\begin{tabular}[t]{rll}\toprule movieId & title & genre \\ \midrule
-1 & Amber Road & Drama \\
-2 & Blue Harbor & Comedy \\
-3 & Copper Sky & Drama \\
-4 & Distant Bell & Horror \\
-5 & Evening Tide & Comedy \\
-6 & Frost Line & Drama \\
-7 & Glass Orchard & Horror \\
-8 & Hollow Pine & Comedy \\
-\bottomrule\end{tabular}\hfill
-\begin{tabular}[t]{rrr}\toprule userId & movieId & rating \\ \midrule
-1 & 1 & 4.5 \\
-1 & 2 & 3.0 \\
-1 & 3 & 5.0 \\
-1 & 4 & 2.0 \\
-2 & 1 & 4.0 \\
-2 & 3 & 4.5 \\
-2 & 5 & 3.5 \\
-3 & 1 & 5.0 \\
-3 & 2 & 2.5 \\
-\bottomrule\end{tabular}\hfill
-\begin{tabular}[t]{rrr}\toprule userId & movieId & rating \\ \midrule
-3 & 4 & 4.0 \\
-3 & 6 & 3.0 \\
-4 & 2 & 4.0 \\
-4 & 3 & 3.5 \\
-4 & 5 & 5.0 \\
-5 & 1 & 3.5 \\
-5 & 5 & 2.0 \\
-5 & 6 & NULL \\
-\bottomrule\end{tabular}}
+tmux is a program that keeps a terminal session running on the remote machine after the laptop disconnects.
 
-\enlargethispage{2\baselineskip}
-\section*{A. Warm-up, 8 min}
-On paper first, using the printed tables. Then run to compare.
+A cluster is a group of computers managed as one system.
 
-\begin{enumerate}[label=\textbf{A\arabic*.}]
-  \item How many rows does this query return? List them.
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT userId, movieId, rating FROM ratings
-WHERE userId = 3;
-\end{lstlisting}\par\vspace{14mm}
-  \item Write a query for the titles of all Comedy movies.\par\vspace{18mm}
-  \item Predict the output.
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT title FROM movies
-ORDER BY title
-LIMIT 3;
-\end{lstlisting}\par\vspace{14mm}
+DSMLP is the Data Science and Machine Learning Platform, the UC San Diego cluster that courses use for assignments.
+
+Names from the board. \texttt{USERNAME} \hrulefill\ \texttt{HOST} [sorry] \hrulefill
+
+\section*{1. SSH login (7 min)}
+Run \texttt{pwd} on the laptop, then the lines below with your own names. A password stays invisible while typed.
+\begin{lstlisting}
+ssh USERNAME@HOST
+pwd
+ls
+exit
+\end{lstlisting}
+\begin{enumerate}
+\item Output of \texttt{pwd} on the laptop \hrulefill
+\item Output of \texttt{pwd} on the remote machine \hrulefill
+\item What changes in the prompt after login? \wl
+\item Log in again and stay logged in for Part 2.
 \end{enumerate}
 
-\newpage
-\section*{B. Core queries, 25 min}
-One person types and one checks. Swap after each question. Write the final query under each item.
-
-\begin{enumerate}[label=\textbf{B\arabic*.}]
-  \item List \texttt{userId}, \texttt{movieId} and \texttt{rating} for every rating of 4.5 or higher. Highest first, ties by user then movie. Show five rows.\par\vspace{22mm}
-  \item Return one row holding the number of rows in \texttt{ratings}, the number of scores, the mean score rounded to 2 places, the lowest and the highest. Why do the first two differ?\par\vspace{26mm}
-  \item Titles of all Drama or Horror movies in alphabetical order.\par\vspace{22mm}
-  \item Which user and movie have a row without a score?\par\vspace{18mm}
-  \item For each movie with at least 3 scores, list \texttt{movieId}, number of scores and mean rounded to 2 places. Best mean first, ties by \texttt{movieId}.\par\vspace{30mm}
-  \item For each user with at least 2 scores of 4.0 or higher, list \texttt{userId} and how many such scores. Most first, ties by user. Which condition goes in \texttt{WHERE} and which in \texttt{HAVING}?\par\vspace{32mm}
+\section*{2. Project clone (5 min)}
+\begin{enumerate}
+\item On the laptop, run \texttt{git status} in \texttt{movie-stats}. If changes are listed, run \texttt{git add .}, \texttt{git commit -m "message"} and \texttt{git push}.
+\item On the remote machine, run the lines below. The first two lines are one command. \texttt{ORG} is the course organization. GitHub sign-in steps follow the instructor demonstration [sorry].
+\begin{lstlisting}
+git clone https://github.com/ORG/movie-stats-USERNAME.git \
+    movie-stats
+cd movie-stats
+ls
+\end{lstlisting}
+\item Name two items of the laptop folder that are absent from the clone. \wl
 \end{enumerate}
 
-\section*{C. Query repair, 15 min}
-Roles are Typist, Predictor (states the expected result before the run) and Reviewer (checks clause order, parentheses and \texttt{NULL}). A fourth member is the Explainer, who says the cause of the fault aloud; in smaller groups the Reviewer does this. Move roles one person along after each item. For each item, predict, run, name the fault, and write the repaired query.
-
-\begin{enumerate}[label=\textbf{C\arabic*.}]
-  \item Goal is the rows without a score.
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT userId, movieId FROM ratings
-WHERE rating = NULL;
-\end{lstlisting}\par\vspace{20mm}
-  \item Goal is the movies with at least 3 rows, with the row count, ordered by \texttt{movieId}.
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT movieId, COUNT(*) AS n FROM ratings
-WHERE COUNT(*) >= 3
-GROUP BY movieId
-ORDER BY movieId;
-\end{lstlisting}\par\vspace{20mm}
-  \item Goal is Drama or Horror titles with \texttt{movieId} above 3.
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT title FROM movies
-WHERE genre = 'Drama' OR genre = 'Horror'
-  AND movieId > 3
-ORDER BY movieId;
-\end{lstlisting}\par\vspace{20mm}
-  \item Goal is the three highest ratings, ties by user then movie.
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT userId, movieId, rating FROM ratings
-ORDER BY rating
-LIMIT 3;
-\end{lstlisting}\par\vspace{20mm}
+\section*{3. Checkpoint (3 min)}
+Work silently on the remote machine, inside \texttt{movie-stats}.
+\begin{enumerate}
+\item Run \texttt{git log --oneline}. Newest message \hrulefill
 \end{enumerate}
 
-\newpage
-\section*{D. Stretch, 7 min}
-\begin{taskbox}{Optional work}
-For groups that have finished Part C. Other groups use this time to finish Parts B and C.
+\section*{4. File copies (10 min)}
+Type every \texttt{scp} line on the laptop.
+\begin{lstlisting}
+cd ~/movie-stats
+scp requirements.txt USERNAME@HOST:
+scp USERNAME@HOST:requirements.txt ~/
+scp -r data USERNAME@HOST:movie-stats/
+\end{lstlisting}
+\begin{enumerate}
+\item In the second line, circle the source and underline the destination. \wl
+\item Log in and run \texttt{ls movie-stats/data}. File names listed \wl
+\item Purpose of \texttt{-r} \wl
+\item Write the command that fetches \texttt{movie-stats/NOTES.md} into the laptop home folder. \wl
+\end{enumerate}
+\section*{5. tmux practice (15 min)}
+Run these on the remote machine.
+\begin{enumerate}
+\item \texttt{tmux new -s job}. What appears at the bottom of the screen? \wl
+\item Run \texttt{date}. Hold Ctrl and press b, release, then press d. Message printed \wl
+\item Run \texttt{tmux ls}. Session name listed \hrulefill
+\item Run \texttt{tmux attach -t job}. Is the earlier date still visible? \hrulefill
+\item Detach, type \texttt{exit}, log in with \texttt{ssh} and attach again.
+\item Type \texttt{exit} inside the session. What does \texttt{tmux attach -t job} print now? \wl
+\end{enumerate}
+
+\section*{6. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{tmux new -s job}, then \texttt{date}, detach, \texttt{tmux ls} and attach. Line printed by \texttt{tmux ls} \wl
+\end{enumerate}
+
+\section*{7. Ten-minute job (17 min)}
+Start the job by minute 74.
+\begin{enumerate}
+\item Inside the session \texttt{job}, run the line below. It prints the time, waits 600 seconds and prints the time again.
+\begin{lstlisting}
+date; sleep 600; date
+\end{lstlisting}
+\item Detach, type \texttt{exit}, and close the laptop lid for one minute.
+\item While waiting, explain tmux to a partner with the laundry picture. Write one sentence. \wl\wl
+\item While waiting, write the five steps of a long remote job in order. \wl\wl\wl\wl\wl
+\item After ten minutes, run \texttt{ssh USERNAME@HOST} and \texttt{tmux attach -t job}. First time \hrulefill\ Second time \hrulefill
+\item Type \texttt{exit} to end the session, then \texttt{exit} to leave the machine.
+\end{enumerate}
+
+\begin{taskbox}{Stretch item}
+Create a second session named \texttt{extra}, detach and run \texttt{tmux ls}. Write the output, then end the session. \wl\wl
 \end{taskbox}
-
-\begin{enumerate}[label=\textbf{D\arabic*.}]
-  \item For users whose mean score is at least 3.5, list \texttt{userId} and mean rounded to 2 places. Best mean first, ties by user.\par\vspace{22mm}
-  \item For each user, list \texttt{userId} and the gap between highest and lowest score. Largest gap first, ties by user.\par\vspace{22mm}
-\end{enumerate}
-
-\section*{E. Exit questions, 5 min}
-Answer individually, then compare within the group.
-
-\begin{enumerate}[label=\textbf{E\arabic*.}]
-  \item What is the difference between \texttt{COUNT(*)} and \texttt{COUNT(rating)}?\par\vspace{16mm}
-  \item Why can \texttt{WHERE} not test a group size?\par\vspace{16mm}
-  \item How are the three highest rows obtained?\par\vspace{16mm}
-\end{enumerate}
-
-\newpage
-\section*{Script \texttt{sql.py}}
-{\lstset{basicstyle=\ttfamily\footnotesize}
-\begin{lstlisting}[language=Python,numbers=left]
-import sqlite3, sys
-
-db = sqlite3.connect(":memory:")
-db.executescript("""
-PRAGMA foreign_keys = ON;
-CREATE TABLE movies (movieId INTEGER PRIMARY KEY, title TEXT, genre TEXT);
-CREATE TABLE ratings (userId INTEGER, movieId INTEGER REFERENCES movies,
-                      rating REAL, PRIMARY KEY (userId, movieId));
-INSERT INTO movies VALUES
- (1,'Amber Road','Drama'),   (2,'Blue Harbor','Comedy'),
- (3,'Copper Sky','Drama'),   (4,'Distant Bell','Horror'),
- (5,'Evening Tide','Comedy'),(6,'Frost Line','Drama'),
- (7,'Glass Orchard','Horror'),(8,'Hollow Pine','Comedy');
-INSERT INTO ratings VALUES
- (1,1,4.5),(1,2,3.0),(1,3,5.0),(1,4,2.0),
- (2,1,4.0),(2,3,4.5),(2,5,3.5),
- (3,1,5.0),(3,2,2.5),(3,4,4.0),(3,6,3.0),
- (4,2,4.0),(4,3,3.5),(4,5,5.0),
- (5,1,3.5),(5,5,2.0),(5,6,NULL);
-""")
-
-# One query per ";". Do not put ";" inside a string or comment.
-with open(sys.argv[1]) as f:
-    for query in f.read().split(";"):
-        if query.strip():
-            cur = db.execute(query)
-            print(*[d[0] for d in cur.description], sep=" | ")
-            for row in cur:
-                print(*row, sep=" | ")
-            print()
-\end{lstlisting}}
 \end{document}

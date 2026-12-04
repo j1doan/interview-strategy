@@ -1,210 +1,150 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{Python Scripts and Environments}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{Virtual Environments and Scripts}
 \meeting{Week 2, Tuesday}
 \begin{document}
 \maketitle
-\sloppy
 
 \begin{objectives}
 By the end of the meeting each student can
 \begin{enumerate}[nosep]
-  \item create and activate a virtual environment and show which Python is in use,
-  \item run a script with a positional argument and an optional argument read by \texttt{argparse},
-  \item write duplicate removal that keeps order and state its expected cost.
+\item open \texttt{movie-stats} in VS Code and select an interpreter;
+\item create and activate a virtual environment and record it in \texttt{requirements.txt};
+\item rewrite \texttt{stats.py} as functions and import one from a second file.
 \end{enumerate}
 \end{objectives}
-The student worksheet is \texttt{handouts/week\_2/tues.tex}.
 
 \tableofcontents
 
 \section{Room preparation}
 \begin{itemize}[nosep]
-  \item Student laptops with a bash or zsh terminal (WSL2 on Windows), Python 3 and VS Code with the Python extension (also the WSL extension on Windows).
-  \item On Ubuntu under WSL, the \texttt{venv} step may need \texttt{sudo apt install python3-venv} [sorry].
-  \item Network access for \texttt{pip install}.
-  \item Print one worksheet per student. Share \texttt{warm.py} from the worksheet.
-  \item On the projector, prepare a folder \texttt{demo} containing \texttt{greet.py} below.
+\item Project the deck \texttt{slides/03\_venv\_scripts.pdf}.
+\item Print the worksheet \texttt{handouts/week\_2/tues.pdf}, one per student.
+\item Students need VS Code, Python 3, a network connection for \texttt{pip install} and the Week 1 folder \texttt{movie-stats} with \texttt{stats.py} and \texttt{data}.
+\item On Windows, rehearse \texttt{code .} from the WSL2 terminal with the WSL extension [sorry].
+\item On Ubuntu inside WSL2, \texttt{python3 -m venv} may need \texttt{sudo apt install python3-venv} [sorry].
+\item Rehearse the VS Code extension install and \texttt{Python: Select Interpreter} [sorry].
+\item Have the Week 1 program, \texttt{stats\_week1.py} in the reference project, ready for a student without one.
+\item The reference \texttt{stats.py} also holds docstrings, an empty-input check and \texttt{ratings\_per\_movie}. Those belong to Week 4. Show only the version on the worksheet.
 \end{itemize}
-\begin{lstlisting}[language=Python,numbers=left]
-import argparse
-
-
-def greet(name, times):
-    return "\n".join([f"Hello, {name}"] * times)
-
-
-def main():
-    parser = argparse.ArgumentParser(description="Print a greeting.")
-    parser.add_argument("name")
-    parser.add_argument("--times", type=int, default=1)
-    args = parser.parse_args()
-    print(greet(args.name, args.times))
-
-
-if __name__ == "__main__":
-    main()
-\end{lstlisting}
 
 \section{Timing}
-\begin{tabularx}{\linewidth}{@{}llXl@{}}
+\begin{tabularx}{\linewidth}{llX}
 \toprule
-Minutes & Block & Content & Slides\\
+Minutes & Length & Content \\
 \midrule
-0--6 & Slides & Scripts and script structure & 1--4\\
-6--12 & Slides & Command arguments and VS Code & 5--10\\
-12--18 & Slides & Virtual environments & 11--14\\
-18--30 & Slides & Duplicate removal and practice statement & 15--20\\
-30--35 & Exercise & Warm-up & 1--4\\
-35--47 & Exercise & Part A, environment setup & 9--14\\
-47--60 & Exercise & Part B, duplicate removal & 15--19\\
-60--75 & Exercise & Part C, genre script & 5--7, 20\\
-75--85 & Exercise & Group exercise, argument testing & 7\\
-85--90 & Exercise & Exit questions & none\\
+0--7 & 7 & Slides 1--3. Example story, terms, VS Code layout \\
+7--17 & 10 & Slide 4. Part 1, VS Code \\
+17--20 & 3 & Slide 5. Part 2, checkpoint \\
+20--29 & 9 & Slides 6--9. Analogy, terms, setup commands, interpreters \\
+29--41 & 12 & Slide 10. Part 3, virtual environment \\
+41--45 & 4 & Slide 11. Part 4, checkpoint \\
+45--52 & 7 & Slides 12--14. Cells to functions, \texttt{main}, \texttt{sys.argv} \\
+52--65 & 13 & Slide 15. Part 5, notebook to script \\
+65--69 & 4 & Slides 16--17. Running and importing \\
+69--84 & 15 & Slide 18. Part 6, lab \\
+84--87 & 3 & Slide 19. Part 7, checkpoint \\
+87--90 & 3 & Slide 20. Recap and preview of Thursday \\
 \bottomrule
 \end{tabularx}
-The optional stretch runs inside minutes 60--85 for groups that finish early.
+
+\section{Story and analogy}
+\subsection*{Example story}
+A student installs pandas and a program runs. The next day, in a new terminal, the same command ends with \texttt{ModuleNotFoundError}. The wrong interpreter is running. Use the story on slide 1 and return to it on slides 9 and 20.
+
+\subsection*{Analogy}
+A virtual environment is one backpack per class, requirements are the packing list.
+
+Each backpack is the separate set of packages of one project. The packing list lets another backpack be filled the same way.
 
 \section{Teaching notes}
-For scripts and their structure (slides 1--4), run \texttt{python3 greet.py Ana} live. Then start \texttt{python3} in the same folder, type \texttt{import greet} and call \texttt{greet.greet("Ana", 1)}. Students may expect a bare expression in a script to display, as in a notebook.
+\begin{itemize}[nosep]
+\item The student workflow is \texttt{python3 -m venv .venv}, \texttt{source .venv/bin/activate}, \texttt{pip install pandas} and \texttt{pip freeze > requirements.txt}, followed by running the script.
+\item Command-line arguments are read with \texttt{sys.argv} only.
+\item Demonstrate each block on an instructor copy before the matching practice.
+\end{itemize}
 
-For command arguments (slides 5--7), run \texttt{python3 greet.py -{}-help}, then \texttt{python3 greet.py}, then \texttt{python3 greet.py Ana -{}-times two}, and read the messages aloud. Watch for dashes written on a positional argument, and for \texttt{-{}-times 2} expected to arrive as an integer without \texttt{type=int}.
-
-In VS Code (slides 8--10), open the \texttt{demo} folder, then a terminal inside the editor. Save and run again after an edit. A folder opened from the Windows side may use a different Python; reopen it from WSL with \texttt{code .}
-
-For virtual environments (slides 11--14), run \texttt{which python3} before activation and \texttt{which python} after, and compare the paths. Open a second terminal to show that activation applies to one terminal session.
-
-For duplicate removal, ask for ideas before slide 16. If a pair proposes \texttt{list(set(items))}, run it on a list of strings and point out that a set does not promise the original order.
-
-During the exercises, form pairs at minute 30 and merge pairs into groups at minute 75. If Part A stalls on installation at minute 42, move that pair to Part B. Ask each pair to fill the Part B table before typing. In the group exercise, check that predictions are written before each run. Close by asking one reporter for the negative limit result.
-
-\newpage
 \section{Answer key}
-\subsection*{Warm-up}
-\texttt{python3 warm.py} prints \texttt{10} and then \texttt{\_\_main\_\_}. The import prints \texttt{10} and then \texttt{warm}. The bare call \texttt{double(4)} displays nothing.
-
-\subsection*{Part A}
-\texttt{which python} prints a path ending in \texttt{week2/.venv/bin/python}. After \texttt{deactivate}, \texttt{which python3} prints a path outside \texttt{.venv}. The pandas version and the lines of \texttt{requirements.txt} depend on the day of installation; the file includes a \texttt{pandas==} line and lines for dependencies such as \texttt{numpy} [sorry].
-
-\subsection*{Part B}
-\begin{center}
-\begin{tabular}{@{}lll@{}}
-\toprule
-Value read & Values seen & Result list\\
-\midrule
-4 & 4 & \texttt{[4]}\\
-2 & 2, 4 & \texttt{[4, 2]}\\
-4 & 2, 4 & \texttt{[4, 2]}\\
-4 & 2, 4 & \texttt{[4, 2]}\\
-7 & 2, 4, 7 & \texttt{[4, 2, 7]}\\
-2 & 2, 4, 7 & \texttt{[4, 2, 7]}\\
-\bottomrule
-\end{tabular}
-\end{center}
-\begin{lstlisting}[language=Python,numbers=left]
-def dedupe(items):
-    seen = set()
-    result = []
-    for x in items:
-        if x not in seen:
-            seen.add(x)
-            result.append(x)
-    return result
-\end{lstlisting}
-With the assert lines added, the file prints \texttt{[3, 1, 2]}. With a list membership check, each step may scan the whole result, so $n$ distinct values cost on the order of $n^2$ comparisons. The set version takes expected linear time for short values.
-
-\subsection*{Part C}
-\begin{lstlisting}[language=Python,numbers=left]
-import argparse
-import csv
-def dedupe(items):
-    seen = set()
-    result = []
-    for x in items:
-        if x not in seen:
-            seen.add(x)
-            result.append(x)
-    return result
-def read_genres(path):
-    genres = []
-    with open(path, newline="") as f:
-        for row in csv.DictReader(f):
-            genres.extend(row["genres"].split("|"))
-    return genres
-def main():
-    parser = argparse.ArgumentParser(description="List distinct genres.")
-    parser.add_argument("path", help="a movies CSV file")
-    parser.add_argument("--limit", type=int, help="print at most this many")
-    args = parser.parse_args()
-    for name in dedupe(read_genres(args.path))[:args.limit]:
-        print(name)
-if __name__ == "__main__":
-    main()
-\end{lstlisting}
-The first command prints \texttt{Drama}, \texttt{Comedy} and \texttt{Action}, one per line. With \texttt{-{}-limit 2} it prints \texttt{Drama} and \texttt{Comedy}. The help text shows \texttt{path} and \texttt{-{}-limit LIMIT}. The slice \texttt{[:None]} keeps the whole list when no limit is given.
-
-\subsection*{Group exercise}
-\begin{tabularx}{\linewidth}{@{}lX@{}}
-\toprule
-Arguments & Result of the script above\\
-\midrule
-\texttt{small.csv -{}-limit 0} & No output.\\
-\texttt{small.csv -{}-limit -1} & \texttt{Drama} and \texttt{Comedy}; the slice drops the last genre.\\
-\texttt{small.csv -{}-limit two} & Usage line, then \texttt{argument -{}-limit: invalid int value: 'two'}.\\
-\texttt{missing.csv} & Traceback ending in \texttt{FileNotFoundError}.\\
-(no arguments) & Usage line, then \texttt{the following arguments are required: path}.\\
-\bottomrule
-\end{tabularx}
-
-Add these lines after \texttt{parse\_args}. The run with \texttt{-1} then ends with \texttt{error: -{}-limit must be 0 or more}.
-\begin{lstlisting}[language=Python,numbers=left]
-    if args.limit is not None and args.limit < 0:
-        parser.error("--limit must be 0 or more")
-\end{lstlisting}
-
-\subsection*{Optional stretch}
-Add the two flags before \texttt{parse\_args}, and replace the loop in \texttt{main} with the lines after it.
-\begin{lstlisting}[language=Python,numbers=left]
-    parser.add_argument("--sort", action="store_true")
-    parser.add_argument("--count", action="store_true")
-    args = parser.parse_args()
-    names = dedupe(read_genres(args.path))
-    if args.sort:
-        names.sort()
-    if args.count:
-        print(len(names))
-        return
-    for name in names[:args.limit]:
-        print(name)
-\end{lstlisting}
-Keep the negative limit check after \texttt{parse\_args}. On \texttt{small.csv}, \texttt{-{}-sort} prints Action, Comedy and Drama, and \texttt{-{}-count} prints \texttt{3}.
-
-\subsection*{Exit questions}
+\subsection*{Part 1}
 \begin{enumerate}[nosep]
-  \item It prevents the entry point from running on import.
-  \item Check which Python runs the script and whether the environment is active.
-  \item The set gives expected constant-time membership checks and the list keeps the order.
+\item No written answer.
+\item A Python 3 version number, which differs between laptops.
+\item \texttt{movie-stats}
+\item At least \texttt{data} and \texttt{stats.py}.
 \end{enumerate}
+
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item \texttt{rows: 100836} and \texttt{columns: userId, movieId, rating, timestamp}
+\end{enumerate}
+
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item The prompt starts with \texttt{(.venv)}.
+\item \texttt{pandas==} followed by a version number.
+\item \texttt{movie-stats/.venv/bin/python3}
+\item The path no longer passes through \texttt{.venv}. It points at a Python elsewhere on the system.
+\item No written answer.
+\end{enumerate}
+
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item Yes.
+\item One line per installed package. The number depends on the pandas version.
+\end{enumerate}
+
+\subsection*{Part 5}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item The blanks are below.
+\begin{lstlisting}[language=Python]
+pd.read_csv(path)
+len(ratings)
+list(ratings.columns)
+ratings["rating"].mean()
+\end{lstlisting}
+\item Three.
+\item The text \texttt{data/ratings.csv}.
+\end{enumerate}
+
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item \texttt{3}, then \texttt{4.0}.
+\item On import, \texttt{\_\_name\_\_} holds \texttt{stats}, so the test at the bottom is false and \texttt{main} does not run.
+\item \texttt{IndexError: list index out of range}
+\item \texttt{FileNotFoundError}
+\item Before activation the path is outside \texttt{.venv}. After activation it ends in \texttt{.venv/bin/python3}.
+\item \texttt{requirements.txt}
+\item \texttt{pip freeze > requirements.txt}
+\end{enumerate}
+
+\subsection*{Part 7}
+\begin{enumerate}[nosep]
+\item \texttt{mean rating:} followed by the mean with two decimal places. The value is the student's own output [sorry].
+\item \texttt{3}, then \texttt{4.0}.
+\end{enumerate}
+
+\subsection*{Stretch item}
+It installs every package listed in the file into the active environment.
 
 \section{Common errors}
 \begin{pitfall}
 \begin{itemize}[nosep]
-  \item On \texttt{FileNotFoundError}, move the terminal to the folder that holds the CSV file.
-  \item If pip reports \texttt{externally-managed-environment}, activate the environment [sorry].
-  \item A \texttt{ModuleNotFoundError} for pandas can come from a Python outside \texttt{.venv}.
-  \item If \texttt{Drama|Comedy} prints as one item, \texttt{split("|")} is missing.
-  \item If single letters print, check what \texttt{extend} receives.
+\item For \texttt{No module named 'pandas'}, run \texttt{source .venv/bin/activate}.
+\item An error naming \texttt{ensurepip} calls for \texttt{sudo apt install python3-venv} [sorry].
+\item An \texttt{externally managed environment} message means \texttt{pip} ran outside the environment [sorry]. Activate and repeat.
+\item An environment made in the wrong folder can be left unused. Move to \texttt{movie-stats} and create it again.
+\item For \texttt{IndexError}, add the file name to the command.
+\item If nothing prints, check the last two lines of \texttt{stats.py} and save the file.
+\item For \texttt{No module named 'stats'}, move \texttt{try\_import.py} into \texttt{movie-stats}.
 \end{itemize}
 \end{pitfall}
 
-\section{Tooling fallback}
+\subsection*{Tooling fallback}
 \begin{notebox}
-\begin{itemize}[nosep]
-  \item Without network access, skip the install, version and \texttt{cat} lines. The other parts use the standard library.
-  \item If \texttt{venv} fails, continue with the system \texttt{python3} and pair the student with a working laptop for Part A.
-  \item If VS Code fails, use a text editor such as \texttt{nano} and the ordinary terminal.
-  \item If \texttt{printf} is unavailable, type the four lines of \texttt{small.csv} in an editor.
-\end{itemize}
+A student whose install fails works beside a partner, alternates typing and repeats Part 3 on the student's own laptop before Thursday. A student without VS Code uses any text editor and a terminal.
 \end{notebox}
 \end{document}

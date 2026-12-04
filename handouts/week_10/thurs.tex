@@ -1,159 +1,158 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\setlist{nosep}
-\title{Mock Behavioral and Tool Questions}
+\setlist{itemsep=1pt}
+\lstset{aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{5.5mm}\hrule}
+\title{Mock Interviews on Tools}
 \meeting{Week 10, Thursday}
 \begin{document}
 \maketitle
-Names \hrulefill
 
-\begin{notebox}[Group work]
-All work is done in class, in groups of 3. Parts A to E take 60 minutes. Share only events you are comfortable sharing. Invented practice stories are fine if the group is told.
-\end{notebox}
+Name \hrulefill
 
-\section*{Part A. Story Warm-up}
-Time 7 minutes.
+\begin{keyidea}[Analogy]
+A mock interview is a dress rehearsal.
+\end{keyidea}
 
-Alone, list two events from classes, jobs, clubs or daily life. For each, write which of the questions in Part C it could answer. Then read one event title to the group.
+\begin{keyidea}[Docker comparison]
+An image is a recipe, a container is the cooked meal.
+\end{keyidea}
 
-Event 1 \hrulefill
+\section*{Course terms}
+A terminal is a program that accepts typed commands and prints the results as text.
 
-Questions it answers \hrulefill
+A virtual environment is a folder that holds the packages for one project, separate from the packages of every other project. A requirements file is a text file named requirements.txt that lists every package the project needs, one package per line.
 
-Event 2 \hrulefill
+Git is a program that records snapshots of a project folder. Each snapshot is called a commit. GitHub is a website that stores a copy of a repository so that other people can download the repository and send changes.
 
-Questions it answers \hrulefill
+A test is a Python function that calls another function with a known input and checks the output with an assert statement. pytest is a Python package that finds every test in a project, runs each test, and reports which tests failed and why. An AI coding assistant is a program inside VS Code that writes code or explains code when the student types a request.
 
-\section*{Part B. Answer Drafts}
-Time 13 minutes.
+An image is a single file that holds a program together with the Python version, the packages and the operating system libraries the program needs. Docker is the program that builds images and runs images. A container is one running copy of an image. A Dockerfile is a text file that lists the steps Docker follows to build an image. A mount makes a folder on the laptop appear as a folder inside a container.
 
-\textbf{B1 (7 minutes).} Work in pairs (a group of 3 works together). Each member writes notes for one story, then a partner points out one sentence that needs more detail.
+SSH is Secure Shell, a program that opens a terminal on a remote machine over an encrypted connection. tmux is a program that keeps a terminal session running on the remote machine after the laptop disconnects. DSMLP is the Data Science and Machine Learning Platform, the UC San Diego cluster that courses use for assignments.
 
-Situation \par\medskip\hrule height 0.3pt\medskip
+A relational database is a program that stores data in tables. A table has named columns, and each row of the table is one record. SQL is Structured Query Language, the language used to create tables and to request rows from tables. A join is a query that combines rows from two tables by matching a foreign key to a primary key.
 
-Task \par\medskip\hrule height 0.3pt\medskip
-
-Action \par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-
-Result \par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
-
+\section*{Answer shape}
+Say what the tool does in one sentence. Name one command or file. Describe a true time it helped, if there is one. Stop. For an unfamiliar tool, say so, name the closest tool you know and name a next check.
 
 \newpage
-\textbf{B2 (6 minutes).} Write short notes for each tool question, then say one answer aloud.
-
-\begin{tabularx}{\linewidth}{p{4.2cm}XX}
-\toprule
-Question & What it does & Command or example\\
-\midrule
-What is a Git commit? & & \\[12mm]
-How do you find a word in many files? & & \\[12mm]
-Why use a virtual environment? & & \\[12mm]
-How do an image and a container differ? & & \\[12mm]
-\bottomrule
-\end{tabularx}
-
-\newpage
-\section*{Part C. Mock Behavioral Rounds}
-Time 21 minutes.
-
-Three rounds of 7 minutes with the roles below. A group of 4 runs four rounds of 5 minutes, with two observers.
-
-\begin{tabularx}{\linewidth}{lXXX}
-\toprule
-Round & Candidate & Interviewer & Observer\\
-\midrule
-1 & Member 1 & Member 2 & Member 3\\
-2 & Member 2 & Member 3 & Member 1\\
-3 & Member 3 & Member 1 & Member 2\\
-\bottomrule
-\end{tabularx}
-
-In each round the interviewer picks a question not yet used (1 minute), the candidate answers and takes two follow-ups (4 minutes), and the observer leads feedback (2 minutes).
-
-Questions
+\section*{1. Guided practice (10 min)}
 \begin{enumerate}
-\item Tell me about a time something broke.
-\item Tell me about something you had to learn quickly.
-\item Describe a disagreement or a misunderstanding in a team.
-\item Tell me about a mistake you made and what happened next.
+\item Run the lines one at a time and keep the output on screen.
+\begin{lstlisting}
+cd ~/movie-stats
+source .venv/bin/activate
+git log --oneline
+python -m pytest
+\end{lstlisting}
+\item Draft three tool cards in note form, a few words per line, and say each aloud to a partner.
 \end{enumerate}
-The follow-up questions are ``What did you do yourself?'' ``How did you know it worked?'' and ``What would you change?''
-
-\begin{tabularx}{\linewidth}{Xp{2cm}p{2cm}p{2cm}}
-\toprule
-Observer check (yes or no) & Round 1 & Round 2 & Round 3\\
-\midrule
-Answered the question asked & & & \\[5mm]
-Own actions were clear & & & \\[5mm]
-A result was stated & & & \\[5mm]
-Follow-ups got specific detail & & & \\[5mm]
-\bottomrule
+\begin{tabularx}{\linewidth}{|l|X|X|X|}
+\hline
+ & Card 1 & Card 2 & Card 3\\\hline
+Tool & & & \\[3mm]\hline
+What it does & & & \\[12mm]\hline
+Command or file & & & \\[10mm]\hline
+Time it helped & & & \\[12mm]\hline
 \end{tabularx}
 
-One thing to keep \hrulefill
-
-One thing to change \hrulefill
+\section*{2. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Newest commit line from \texttt{git log --oneline} \wl
+\item Last line of the output of \texttt{python -m pytest} \wl
+\end{enumerate}
 
 \newpage
-\section*{Part D. Mock Tool Rounds}
-Time 14 minutes.
+\section*{Roles}
+Groups of 3. Each turn lasts 4 minutes, with 3 minutes of questions and 1 minute of observer notes. Member 1 is candidate with Set A, member 2 with Set B and member 3 with Set C. The next member interviews, and the third observes. In a group of 4, turns last 3 minutes and member 4 takes Set A again. The observer writes on the candidate's worksheet.
 
-Three rounds of 4 minutes with the same roles. The candidate keeps the worksheet face down. The interviewer asks both questions on the card for that round, with the follow-up after each. A group of 4 runs four rounds of 3 minutes and uses all four cards.
-
-\begin{tabularx}{\linewidth}{lXX}
+\begin{tabularx}{\linewidth}{Xp{6cm}}
 \toprule
-Card & Question and follow-up & Question and follow-up\\
+Observer notes on your candidate turn & \\
 \midrule
-1 & What does \texttt{tmux} do? When is it useful? & What does \texttt{LEFT JOIN} keep? What fills the gaps? \\
-2 & What does \texttt{pytest} do? Name an edge case. & What is a merge conflict? How is it resolved? \\
-3 & How do you check code from an AI assistant? When must it stay unused? & A password was committed to a repository. What comes first? Is deleting the file enough? \\
-4 & What does \texttt{PATH} hold? When does it matter? & What does \texttt{scp} do? Which side is remote? \\
+Answered the question asked & \\[4mm]
+Own action was clear & \\[4mm]
+Claim survived the follow-up & \\[4mm]
+Keep one thing & \\[4mm]
+Change one thing & \\[4mm]
 \bottomrule
 \end{tabularx}
 
-Feedback notes for your own round
-\par\medskip\hrule height 0.3pt\medskip
-\par\medskip\hrule height 0.3pt\medskip
+\section*{3. Round 1 (12 min)}
+\begin{example}{Round 1. Terminal, Git and pytest}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Set & Questions, asked in order\\
+\midrule
+A & What does a terminal do? What is a commit? Have you used Kubernetes? \\
+B & How are Git and GitHub different? What does pytest do? Have you used Apache Spark? \\
+C & Why write a test for an empty table? What happens between editing a file and seeing it on GitHub? Have you used Tableau? \\
+\bottomrule
+\end{tabularx}
+After each answer, ask one of these. What did you type? How did you know it worked? What went wrong?
+\end{example}
+\begin{enumerate}
+\item The follow-up you received \wl
+\end{enumerate}
 
+\section*{4. Round 2 (12 min)}
+\begin{example}{Round 2. Docker and remote machines}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Set & Questions, asked in order\\
+\midrule
+A & What is Docker? What does SSH do? \\
+B & How are an image and a container different? Why run a job inside tmux? \\
+C & Why does the project image leave out the data folder? How does a file get from the remote machine to the laptop? \\
+\bottomrule
+\end{tabularx}
+After each answer, ask one of these. What did you type? How did you know it worked? What went wrong?
+\end{example}
+\begin{enumerate}
+\item One sentence from your answer that worked \wl
+\end{enumerate}
 
-\textbf{Next-step card (last 2 minutes of Part D).} Acting on the card is optional.
+\section*{5. Checkpoint (3 min)}
+Work silently. Rewrite your weakest answer so far.
+\begin{enumerate}
+\item What the tool does \wl
+\item A command or file \wl
+\item A true time it helped, or the word none \wl
+\end{enumerate}
 
-One skill \hrulefill
+\section*{6. Round 3 (12 min)}
+\begin{example}{Round 3. Environments, SQL and AI assistants}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Set & Questions, asked in order\\
+\midrule
+A & Why use a virtual environment? What does GROUP BY do? \\
+B & What is a join, and why does the project need one? How do you check code written by an AI assistant? \\
+C & How does another person install the same packages? How would you undo an unwanted change to a file before committing it? \\
+\bottomrule
+\end{tabularx}
+After each answer, ask one of these. What did you type? How did you know it worked? What went wrong?
+\end{example}
+\begin{enumerate}
+\item One claim you could support after a follow-up \wl
+\end{enumerate}
 
-One small action \hrulefill
+\section*{7. Next steps (9 min)}
+\begin{enumerate}
+\item One skill \wl
+\item One small action \wl
+\item One date \wl
+\item One person to tell \wl
+\item Explain an image and a container in two sentences.\wl\wl
+\item What do you say when a tool is unfamiliar?\wl\wl
+\item Why does each answer end with a pause?\wl
+\end{enumerate}
 
-One date \hrulefill
-
-One person to tell \hrulefill
-
-\section*{Optional Stretch}
-For groups that finish early.
-
-\begin{taskbox}{Stretch task}
-\textbf{S1.} Answer ``Tell me about a tool you have not used'' with an honest gap, a link to known work and a next check.
+\begin{taskbox}{Stretch item}
+Pick the tool on your card. Write a follow-up question that needs more detail, and your answer.\wl
 \end{taskbox}
-\par\medskip\hrule height 0.3pt\medskip
-
-\begin{taskbox}{Stretch task}
-\textbf{S2.} Cut your Part C story to about 30 seconds. Write the sentences you kept.
-\end{taskbox}
-\par\medskip\hrule height 0.3pt\medskip
-
-
-\section*{Part E. Exit Questions}
-Time 5 minutes.
-
-\textbf{E1.} Which part of a story should get the most time?
-\par\medskip\hrule height 0.3pt\medskip
-
-\textbf{E2.} What can you say about a tool you have never used?
-\par\medskip\hrule height 0.3pt\medskip
-
-\textbf{E3.} Name one change from today's feedback.
-\par\medskip\hrule height 0.3pt\medskip
-
 \end{document}

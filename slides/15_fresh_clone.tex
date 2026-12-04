@@ -1,0 +1,416 @@
+% !TeX root = 15_fresh_clone.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{Fresh Clone}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{New Teammate}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {author laptop\\the project runs};
+  \node[hot,right=36mm of a] (b) {teammate laptop\\the project stops};
+  \draw[arr] (a)--node[above]{share} (b);
+\end{tikzpicture}
+
+\bigskip
+An example story about a new teammate
+\note{Minutes 0 to 2.
+Here is an example story. A student team has a small program that reads a data file and prints a few results. It runs well on the laptop of the person who wrote it. A new teammate joins, downloads the project and opens it. The only instruction says to run the program. The teammate types the command, and Python stops because a package is missing. After guessing at the package, the teammate runs it again, and now the program cannot find the data file. Which folder was it supposed to be in? Nothing in the project says. The author is in class and does not answer. By the end of the evening, the new teammate cannot run the project.
+
+Nobody in this story wrote bad code. The missing part was information that lived only in the memory of the author. The author had installed the package weeks earlier and had stopped noticing it.
+
+Take ten seconds and think about your own \texttt{movie-stats} folder. What is already installed or saved on your laptop that a stranger would lack? Maybe a package, a data folder or a database file.
+
+Today you find out. A partner downloads your repository and tries to run it with your written instructions and nothing else, and you do the same with the project of your partner. First, here is the picture for the day.}
+\end{frame}
+
+\begin{frame}{New Teammate}
+\centering
+\begin{tikzpicture}
+\node[box] (r) {\ttfamily README.md};
+  \node[hot,right=22mm of r] (t) {new\\teammate};
+  \node[box,right=22mm of t] (p) {running\\project};
+  \draw[arr] (r)--node[above]{reads} (t);
+  \draw[arr] (t)--node[above]{types} (p);
+\end{tikzpicture}
+
+\bigskip
+A new teammate's first day.
+\note{Minutes 2 to 4.
+Here is the picture to keep in your head. A new teammate's first day.
+
+On a first day, a new teammate knows how to use a computer and knows nothing about your habits. The teammate cannot see that you always activate the virtual environment first. The teammate cannot see where you put the data. The only guide is what the team wrote down. In your project, that written guide is \texttt{README.md}, the text file in the top folder that states the purpose of the project and the commands that run it.
+
+Today your partner plays the new teammate for your project, and you play the new teammate for the project of your partner. Each of you works on your own laptop. You follow the file, line by line, and you write down every place where it fails.
+
+A failure today is useful information. It is cheaper to hear it from a classmate this week than to discover it months from now, when you have forgotten how the project fits together. Please report problems plainly and politely. Describe the command and the message, and leave the person out of it.
+
+Question for the room. On your first day with an unfamiliar project, what is the first file you would open, and what do you hope it tells you? Next comes one setup step, which lets your partner download your repository.}
+\end{frame}
+
+\begin{frame}{Repository Access}
+\centering
+\begin{tikzpicture}
+\node[box] (o) {owner};
+  \node[hot,right=28mm of o] (g) {private\\repository};
+  \node[box,right=28mm of g] (p) {partner};
+  \draw[arr] (o)--node[above]{invites} (g);
+  \draw[arr] (p)--node[above]{accepts} (g);
+\end{tikzpicture}
+
+\bigskip
+Setup step before any clone [sorry]
+\note{Minutes 4 to 6.
+Your repository on GitHub is stored in the course organization, and your partner may not be able to see it yet. Granting access is a setup step. You do it once for this partner, before any command.
+
+You are the owner of your own repository. Open its page on GitHub in a browser. Choose Settings, then the page for collaborators, then the button that adds people [sorry]. Type the GitHub user name of your partner, check the spelling, and send the invitation. Your partner then opens the invitation from email or from GitHub notifications and accepts it [sorry]. After that, send your partner the address of your repository. The green Code button on the repository page shows the address for HTTPS [sorry].
+
+Give access only to the partner assigned to you. Never share a password or a token. Your partner signs in with a separate account.
+
+Two errors are common. The first is an invitation sent to a wrong user name that looks almost right. The second is a partner who never accepts, and in that case the later download reports that the repository is not found [sorry]. If your settings page has no way to add people, raise your hand, because the instructor can grant access instead.
+
+During this step, your partner also has to be signed in to GitHub from the terminal, as set up in Week 3. Now do both directions of the invitation.}
+\end{frame}
+
+\begin{frame}{Guided Practice}
+\begin{itemize}
+  \item Worksheet Part 1
+  \item Exchange GitHub user names
+  \item Invite and accept [sorry]
+  \item Send the repository address
+\end{itemize}
+\note{Minutes 6 to 12.
+Work through Part 1 of the worksheet. Write down the user name of your partner, invite that user name to your repository, accept the invitation that arrives for you, and copy the repository address of your partner onto your sheet.
+
+While circulating, check that pairs are formed and that a room with an odd count has one group of three working in a ring. Look for misspelled user names, unaccepted invitations and students signed in to the wrong account. Anyone whose work was never pushed should run \texttt{git push} now from \texttt{movie-stats}. Settle every access problem before minute 23.}
+\end{frame}
+
+\begin{frame}{Fresh Clone}
+\centering
+\begin{tikzpicture}
+\node[box] (g) {GitHub\\repository};
+  \node[hot,right=34mm of g] (c) {partner laptop\\new folder};
+  \draw[arr] (g)--node[above]{\ttfamily git clone} (c);
+  \node[below=4mm of c] (m) {no \texttt{data/}, no \texttt{.venv/}};
+\end{tikzpicture}
+
+\bigskip
+Only committed and pushed files arrive
+\note{Minutes 12 to 14.
+Git cloning copies a repository from GitHub into a new folder, along with its recorded history. The word fresh matters. The folder is new, so it holds nothing that you added by hand on your own laptop.
+
+Look at what arrives. Every file that the owner committed and pushed is there. A file that was never committed stays on the laptop of the owner. A commit that was never pushed stays there too.
+
+Look at what is missing on purpose. The \texttt{.gitignore} file leaves out \texttt{data/}, \texttt{.venv/}, \texttt{.env} and \texttt{movies.db}. None of those travel. The partner has to create the virtual environment again from \texttt{requirements.txt}, and build the database again with a script.
+
+The data folder is the one thing you copy separately. You already have your own copy of the two dataset files in your own \texttt{movie-stats} folder. You copy that folder into the clone. The README has to say what to name the folder and where it goes. If it says nothing, that is a breakage.
+
+Question for the room. Suppose a script exists on the laptop of the owner and was never added to Git. Who notices first? Usually nobody on that laptop, because everything works there. A fresh clone shows it at the first command that needs the script. Here are the commands.}
+\end{frame}
+
+\begin{frame}[fragile]{Fresh Clone}
+\begin{lstlisting}
+mkdir -p ~/partner
+cd ~/partner
+git clone URL
+cd movie-stats-USERNAME
+cat README.md
+\end{lstlisting}
+
+\bigskip
+Replace \texttt{URL} and \texttt{USERNAME} with your partner's.
+\note{Minutes 14 to 17.
+These five commands are the whole workflow before the README takes over. Open a new terminal window first. If your prompt starts with \texttt{(.venv)}, your own environment is active, and it would hide missing packages. Type \texttt{deactivate} or use the new window.
+
+Line one makes a folder named \texttt{partner} in your home folder, and \texttt{-p} avoids an error if the folder exists, so the work of your partner stays apart from yours. Line two moves into it. Line three downloads the repository. Replace the word \texttt{URL} with the address on your sheet. Git prints a line that starts \texttt{Cloning into} and names the new folder. Line four moves into that folder. Replace \texttt{USERNAME} with the GitHub user name of your partner. Line five prints the README in the terminal. You can also open the folder in VS Code and read it there.
+
+One likely error says the repository is not found [sorry]. Check the address, then check that you accepted the invitation and signed in with the invited account. Another says the destination path already exists. That means a clone with this name is already in the folder. Raise your hand before changing anything.
+
+Run \texttt{ls} after line four. You should see files such as \texttt{README.md}, \texttt{stats.py} and \texttt{requirements.txt}. You should see no \texttt{data} folder.
+
+Question for the room. Why work in a separate folder instead of your own \texttt{movie-stats}? Two projects with the same file names are easy to confuse. Next, the rules for reading the file.
+
+Type the commands one at a time and read the output of each before the next.}
+\end{frame}
+
+\begin{frame}{README Rules}
+\centering
+\begin{tikzpicture}
+\node[box] (r) {read the\\next line};
+  \node[box,right=14mm of r] (t) {run it as\\written};
+  \node[hot,right=14mm of t] (w) {record any\\breakage};
+  \draw[arr] (r)--(t); \draw[arr] (t)--(w);
+  \draw[arr] (w.south) to[bend left=20] (r.south);
+\end{tikzpicture}
+
+\bigskip
+Follow only \texttt{README.md}.
+\note{Minutes 17 to 19.
+The rule of the day is short. Follow only \texttt{README.md}. Read the next instruction, run it as written, and record any breakage before moving on. A breakage is any place where a new reader gets stuck, gets an error or has to guess.
+
+Your memory of your own project is the thing to hold back. You know how your project runs, and the project of your partner may look similar. If you fill a gap from memory, the gap stays hidden. When you notice yourself guessing, write it down first.
+
+One safety rule comes with this. You are about to run commands that another person wrote. Read each line before you press Enter. If a line starts with \texttt{sudo} or \texttt{rm}, or you do not understand what it does, stop and ask the instructor.
+
+The owner stays nearby and stays quiet. When you are fully stuck, write the entry, then ask the owner for the one missing line. Add that line to your entry and continue. This way a single gap early in the file does not end the session.
+
+Do not edit the files of your partner, and do not run \texttt{git add}, \texttt{git commit} or \texttt{git push} in the clone. The owner makes every fix on Thursday.
+
+Question for the room. Which is more helpful to the owner, a silent workaround or a written note? Next, what a good note contains.}
+\end{frame}
+
+\begin{frame}{Breakage List}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {README\\step};
+  \node[box,right=8mm of a] (b) {command\\typed};
+  \node[box,right=8mm of b] (c) {last line\\of output};
+  \node[hot,right=8mm of c] (d) {what was\\expected};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\end{tikzpicture}
+
+\bigskip
+Four fields for every breakage
+\note{Minutes 19 to 21.
+Each breakage gets four fields. The first is the step in the README, so the owner can find the place. The second is the command exactly as you typed it. The third is the last line of the output. In Week 2 you learned to read a traceback from the last line upward, and that last line carries the error message. The fourth is what you expected to see.
+
+Copy text exactly. A message that is retold from memory loses the detail that points to the cause. A file name with one wrong letter can be the whole problem.
+
+Not every breakage prints an error. The README may skip a step, name a file that does not exist, or leave you unsure which folder to be in. Those count too. For the third field, write that nothing was printed, or write the question you had.
+
+Compare two notes. The first says the tests are broken. The second gives the step, the command, the last line and the expectation. The owner can act on the second note within a minute of reading it, and the first note only starts a conversation.
+
+Question for the room. If the README says to run the program and you do not know whether to type \texttt{python} or \texttt{python3}, is that a breakage? It is, because you had to guess. The next slide shows a filled entry.}
+\end{frame}
+
+\begin{frame}[fragile]{Breakage List}
+Example entry
+\begin{lstlisting}
+Step      Run, first command
+Typed     python3 stats.py data/ratings.csv
+Last line ModuleNotFoundError: No module
+          named 'pandas'
+Expected  three printed lines
+\end{lstlisting}
+\note{Minutes 21 to 23.
+Here is a filled entry, written as an example. The step is the first command in the run section. The command is copied in full. The last line says \texttt{ModuleNotFoundError}, with the words \texttt{No module named} and then \texttt{pandas}. The reader expected three printed lines.
+
+What could cause this? One cause is that the README never says to create and activate a virtual environment and install from \texttt{requirements.txt}. Another is that those steps are there but \texttt{requirements.txt} does not list the package. The entry does not need to decide. It records what happened, and the owner investigates on Thursday.
+
+If you have a guess, you may add it on a separate line and label it as a guess. Keep the four facts apart from the guess.
+
+Keep going after an entry. When one step fails, later steps may still be testable. If a later step depends on the failed one, ask the owner for the missing line, add it to the entry and run again.
+
+Number your entries in the order you find them. The earliest ones often matter most, since a reader who is stopped at setup never reaches the tests.
+
+Question for the room. If the missing package were added and the next run said it cannot find \texttt{data/ratings.csv}, is that the same entry or a new one? It is a new one. Now clone, read, and place the data.}
+\end{frame}
+
+\begin{frame}{Guided Practice}
+\begin{itemize}
+  \item Worksheet Part 2
+  \item Open a new terminal
+  \item Clone and read README
+  \item Copy \texttt{data} separately
+\end{itemize}
+\note{Minutes 23 to 33.
+Work through Part 2 of the worksheet. Open a new terminal, run the five commands, and read the whole README once before running anything in it. Then copy your own data folder into the clone with \texttt{cp -r \textasciitilde/movie-stats/data .} and the dot at the end. The option \texttt{-r} copies a folder with its contents. If the README does not say where the data goes, record that as a breakage first.
+
+While circulating, check that each terminal is inside the clone of the partner and that no prompt shows an old virtual environment. Look for failed sign-ins, a missing invitation and a \texttt{cp} command run from the wrong folder. Ask owners to stay quiet unless asked for one missing line.}
+\end{frame}
+
+\begin{frame}[fragile]{Checkpoint}
+\begin{lstlisting}
+$ pwd
+.../partner/movie-stats-USERNAME
+$ ls
+README.md  data  requirements.txt  stats.py ...
+\end{lstlisting}
+\note{Minutes 33 to 36.
+Pause here and run both commands. Silent work time. Students should see a path that ends in \texttt{partner}, then the repository name of the partner, and a file list that includes \texttt{README.md} and the copied \texttt{data} folder. The order and the other names differ between projects.
+
+The most common failure is a missing \texttt{data} folder because \texttt{cp} ran from a different folder or without \texttt{-r}. The fix is \texttt{cd \textasciitilde/partner/movie-stats-USERNAME}, then \texttt{cp -r \textasciitilde/movie-stats/data .} again.}
+\end{frame}
+
+\begin{frame}[fragile]{Expected Output}
+\begin{lstlisting}
+$ python3 stats.py data/ratings.csv
+rows: 100836
+columns: userId, movieId, rating, timestamp
+mean rating: ...
+\end{lstlisting}
+
+\bigskip
+Run it only as the README directs
+\note{Minutes 36 to 38.
+Now the README takes over. It should tell you to create a virtual environment, activate it, and install the packages from \texttt{requirements.txt}. In this course those commands are \texttt{python3 -m venv .venv}, then \texttt{source .venv/bin/activate}, then \texttt{pip install -r requirements.txt}. Run what the file says. If the file leaves one out, record it.
+
+When the program works, it prints three lines. The row count is 100836. The column line lists \texttt{userId}, \texttt{movieId}, \texttt{rating} and \texttt{timestamp}. The third line starts with \texttt{mean rating} and ends in a number. The slide leaves that number as three dots.
+
+Compare your screen with the slide line by line. A different row count suggests a different data file. A missing line is a breakage even when no error appears.
+
+One likely error mentions an externally managed environment during \texttt{pip install}. The virtual environment is not active. Check the README for the activation line. Another is \texttt{FileNotFoundError} with the path of the ratings file. The data folder is missing, misnamed or in another place.
+
+Question for the room. Why should the new virtual environment live inside the clone? It then holds only what \texttt{requirements.txt} asks for, which is the thing under test. Work through setup and the program now.
+
+Record what you see even when the result matches, so the table shows which steps work.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Worksheet Part 4
+  \item Follow README setup steps
+  \item Run the main program
+  \item Record every breakage
+\end{itemize}
+\note{Minutes 38 to 52.
+Work through Part 4 of the worksheet. Follow the setup lines of the README, then the command that runs \texttt{stats.py}. Compare the printed lines with the slide you just saw. Write each breakage in the table with all four fields before you try anything else.
+
+While circulating, read a few entries and ask for the exact last line where a student wrote a summary. Look for an owner who takes over the keyboard, a partner who fixes a file silently, and a prompt without \texttt{(.venv)} after activation. A project that runs cleanly still needs the steps marked as working.}
+\end{frame}
+
+\begin{frame}{Expected Output}
+\centering
+\begin{tikzpicture}
+\node[box,align=left] (t) {\ttfamily python -m pytest\\no failed test};
+  \node[box,align=left,right=6mm of t] (d) {\ttfamily docker run\\the same three lines};
+  \node[hot,align=left,below=8mm of t] (l) {\ttfamily load\_db.py\\builds movies.db};
+  \node[hot,align=left,below=8mm of d] (q) {\ttfamily run\_sql.py\\queries and rows};
+  \draw[arr] (l)--(q);
+\end{tikzpicture}
+\note{Minutes 52 to 54.
+A complete README also gives the commands for the tests, the image and the queries. Here is what success looks like for each one.
+
+The tests run with \texttt{python -m pytest}. The last line reports passed tests and no failures. A project with the eight required tests reports eight passed.
+
+The image needs two commands, \texttt{docker build -t movie-stats:week5 .} and then \texttt{docker run} with the \texttt{-v} option that mounts the data folder. The run prints the same three lines as the program. If Docker is not working on your laptop, mark the step as not checked. That is a fact about your laptop, and it does not belong on the list of your partner.
+
+The queries need two commands in order. First \texttt{python3 load\_db.py} builds the database file \texttt{movies.db}, and it prints nothing when it works. Then \texttt{python3 run\_sql.py sql/queries.sql} prints each query followed by its rows. The first query counts the rows of the ratings table, and the result is 100836.
+
+A likely error is a message that says there is no such table. The database was not built first. If the README gives the wrong order, record it.
+
+Question for the room. Which of these steps depends on a file that Git leaves out? Both the image run and the database need your copied data.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Worksheet Part 5
+  \item Run the tests
+  \item Build and run image
+  \item Load and query database
+\end{itemize}
+\note{Minutes 54 to 70.
+Work through Part 5 of the worksheet. Run the tests, then the two Docker commands, then the two database commands, each only as the README writes them. Record the result of every step, whether it works, breaks, is missing from the README or cannot be checked on your laptop.
+
+While circulating, check that commands run inside the clone with the new environment active. Look for \texttt{No module named pytest}, a Docker program that was never started, and \texttt{run\_sql.py} before \texttt{load\_db.py}. A long image build is expected on a slow network, so continue with the database steps in a second terminal and activate the environment there.}
+\end{frame}
+
+\begin{frame}[fragile]{Checkpoint}
+\begin{lstlisting}
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+nothing to commit, working tree clean
+\end{lstlisting}
+
+\bigskip
+Breakage table complete
+\note{Minutes 70 to 73.
+Pause. Finish your table, then run \texttt{git status} inside the clone. Silent work time. Students should see \texttt{nothing to commit, working tree clean}, and a table where every step has a result.
+
+The most common failure is a status that lists untracked files such as \texttt{.venv/}, \texttt{data/} or \texttt{movies.db}. Following the README created them, and the \texttt{.gitignore} of the owner does not cover them. The fix belongs to the owner, so add it to the table as a breakage. If a tracked file shows as modified, tell the owner what changed it. Do not commit anything.}
+\end{frame}
+
+\begin{frame}{Common Breakages}
+\centering
+\begin{tikzpicture}
+\node[box,align=left] (a) {missing step\\in README};
+  \node[box,align=left,right=7mm of a] (b) {package absent from\\\ttfamily requirements.txt};
+  \node[box,align=left,below=7mm of a] (c) {file never\\committed};
+  \node[box,align=left,below=7mm of b] (d) {path that exists\\on one laptop};
+\end{tikzpicture}
+\note{Minutes 73 to 75.
+Most entries tend to fall into a few kinds, and each kind has a recognizable sign.
+
+A missing step in the README shows up as an error right after the author assumed something, such as an activated environment. A package absent from \texttt{requirements.txt} shows up as \texttt{ModuleNotFoundError} after a successful install. The usual case is a package installed after the last \texttt{pip freeze}. A file that was never committed shows up as a message that a file cannot be found, for a file the owner can see on the owner laptop. A path that exists on one laptop shows up when a command or a line of code names a folder that includes the user name of the owner.
+
+None of these is a sign of weak programming. Each one is information that stayed on one machine.
+
+Naming the kind helps the owner choose a fix, so add the kind next to each entry if you can. If you cannot tell, leave it blank. A correct record without a label is better than a confident wrong label.
+
+Question for the room. Which kind did you meet today, and which command revealed it? Take a few seconds with your partner.
+
+Next, you hand the list to the owner and walk through it together, so nothing is lost before Thursday.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Worksheet Part 7
+  \item Walk through the list
+  \item Copy entries into \texttt{NOTES.md}
+  \item Plan the first fix
+\end{itemize}
+\note{Minutes 75 to 85.
+Work through Part 7 of the worksheet. Give your table to the owner and walk through each entry, showing the message on your screen when it is still there. Then, as owner, copy your own list into \texttt{NOTES.md} in your own \texttt{movie-stats} folder under a heading named Breakages, and mark which entry you will fix first. Save the file.
+
+While circulating, check that the list reaches the owner in writing. A photo of the sheet is a good backup. Steer talk toward commands and messages. A pair with an empty list should compare the README with the project requirements.}
+\end{frame}
+
+\begin{frame}{Breakage List}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {partner\\finds};
+  \node[hot,right=18mm of a] (b) {list in\\\ttfamily NOTES.md};
+  \node[box,right=18mm of b] (c) {owner fixes\\Thursday};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+\note{Minutes 85 to 87.
+Look at where the information is now. At the start of the meeting, the gaps in your project were invisible to you. Now they are written down in your own \texttt{NOTES.md}, with a step, a command, a last line and an expectation for each.
+
+Keep the clone of your partner in the \texttt{partner} folder. You do not need to change anything in it. On Thursday you make a second fresh clone to check the fixes, so the first one can stay as a record of today.
+
+You can leave the fixes for Thursday. If you want to think about them before then, read your own entries and ask where each missing piece of information belongs. Many belong in the README. A missing package belongs in \texttt{requirements.txt}. A missing file belongs in a commit.
+
+If your list is empty, check two things before you celebrate. Did your partner run every command in your README? Does your README include the program, the tests, the image and the queries? A command that is absent cannot fail, and its absence is an entry.
+
+Question for the room. Which single entry on your list would stop a new reader earliest? That one is a good first fix. One last picture, and then a preview of the next meeting.
+
+Keep the paper sheet too, as a second copy of the list.}
+\end{frame}
+
+\begin{frame}{New Teammate}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {\ttfamily clone};
+  \node[box,right=12mm of a] (b) {\ttfamily README.md};
+  \node[hot,right=12mm of b] (c) {breakage\\list};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+
+\bigskip
+A new teammate's first day.
+\note{Minutes 87 to 90.
+Here is the whole workflow. Get access. Make a new folder, clone the repository into it, move inside and read the README. Copy the data separately. Then follow only what is written, and record every breakage with its step, command, last line and expectation.
+
+Remember the picture. A new teammate's first day.
+
+Go back to the example story. The new teammate in that story could not run the project, and the author never learned the exact reason. Your situation is better. You have a written list from a real first day on your own project, and you have a meeting set aside to act on it.
+
+Answer one question in your head before you pack up. Your program runs on your laptop and fails in a fresh clone with a missing module. Which file do you look at first? The answer is \texttt{requirements.txt}, followed by the setup lines of the README.
+
+On Thursday you fix the entries in your own folder, run \texttt{git add .}, \texttt{git commit -m} and \texttt{git push}, and your partner checks the result with another fresh clone. Bring the same laptop, your list and your worksheet. Keep your own \texttt{movie-stats} folder as it is tonight, or start fixing if you have time, and push nothing that you have not read in \texttt{git diff}. Thank you, and see you Thursday.
+
+Before closing the laptop, check that your copied list in the notes file is saved.
+
+If an entry is unclear to you, ask your partner now, while both screens are still open.}
+\end{frame}
+
+\end{document}

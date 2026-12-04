@@ -1,105 +1,52 @@
-# Data Science and Engineering Internship Interview Preparation
+# Data Science Tools and Skills
 
-[Course number], UC San Diego, Winter 2027
+[Course number], UC San Diego, Winter 2027. An informal seminar on the software tools of Data Science classes, for freshmen and the occasional sophomore. Python is the only prerequisite.
 
 | Item | Detail |
 |----|----|
 | Instructor | [Instructor name and contact] |
-| Meetings | Tuesday and Thursday, 3:30 to 5:00 p.m., January 5 to March 11, 2027 |
-| Location | [Location] |
-| Audience | Freshman and sophomore data science and engineering students looking for a first internship |
-| Prerequisite | Python programming |
-| Credit and grading | No credit. Pass or no pass |
-| Homework | None required. Practice happens in class, and you can take worksheets home |
-
-## Course description
-
-This course gets you ready for first internship interviews. You work with the terminal, Git, testing, SQL, Docker, remote machines and AI coding assistants, solve short beginner algorithm problems and practice talking about your own work. If you have a file ending in `_final_FINALv2`, the early meetings on Git are for you.
-
-## Learning outcomes
-
-By the end of the quarter you should be able to
-
-- solve a short coding problem out loud, test it and say how its cost grows;
-- save and share work with Git and GitHub;
-- write basic tests and SQL queries, and check code that an AI assistant wrote;
-- explain what the terminal, Docker and a remote machine are for;
-- answer behavioral questions and describe a piece of your technical work.
-
-## Meeting format
-
-Each meeting lasts 90 minutes. The first 30 are slides with live demonstrations. In the other 60 you work through a printed worksheet in pairs or small groups.
+| Meetings | Planned for Tuesday and Thursday, 3:30 to 5:00 p.m., January 5 to March 11, 2027. Time to be confirmed |
+| Location | To be confirmed |
 
 ## Schedule
 
-| No. | Week | Date | Topic | Coding practice |
-|----|----|----|----|----|
-| 1 | 1 | Tu Jan 5 | First internship interviews | Most common genre |
-| 2 | 1 | Th Jan 7 | Command line, files, paths, search | Count matching lines |
-| 3 | 2 | Tu Jan 12 | Python scripts and virtual environments | Remove duplicates |
-| 4 | 2 | Th Jan 14 | Tracebacks, debugger, asking for help | Second largest value |
-| 5 | 3 | Tu Jan 19 | Git local history | None |
-| 6 | 3 | Th Jan 21 | GitHub branches and pull requests | Merge two sorted lists |
-| 7 | 4 | Tu Jan 26 | GitHub profile and resume | None |
-| 8 | 4 | Th Jan 28 | Testing with pytest | Median with edge cases |
-| 9 | 5 | Tu Feb 2 | Big-O, hash maps and sets | Two sum, anagram |
-| 10 | 5 | Th Feb 4 | AI coding assistants | Ratings per movie |
-| 11 | 6 | Tu Feb 9 | SQL filtering and aggregates | Query practice |
-| 12 | 6 | Th Feb 11 | SQL keys and joins | Query practice |
-| 13 | 7 | Tu Feb 16 | Two pointers and stacks | Palindrome, parentheses |
-| 14 | 7 | Th Feb 18 | Docker images and containers | None |
-| 15 | 8 | Tu Feb 23 | Remote machines with SSH and tmux | None |
-| 16 | 8 | Th Feb 25 | pandas and notebooks | Group and average |
-| 17 | 9 | Tu Mar 2 | Behavioral interviews | None |
-| 18 | 9 | Th Mar 4 | Explaining technical work | None |
-| 19 | 10 | Tu Mar 9 | Mock coding and SQL interviews | Mixed review |
-| 20 | 10 | Th Mar 11 | Mock behavioral and tool interviews | None |
+| No. | Week | Date | Topic |
+|----|----|----|----|
+| 1 | 1 | Tu Jan 5 | Files and folders |
+| 2 | 1 | Th Jan 7 | File search and a first script |
+| 3 | 2 | Tu Jan 12 | VS Code, virtual environments and scripts |
+| 4 | 2 | Th Jan 14 | Tracebacks, debugger and notebooks |
+| 5 | 3 | Tu Jan 19 | Git local history |
+| 6 | 3 | Th Jan 21 | GitHub and README files |
+| 7 | 4 | Tu Jan 26 | Tests and docstrings |
+| 8 | 4 | Th Jan 28 | AI coding assistants |
+| 9 | 5 | Tu Feb 2 | Docker containers |
+| 10 | 5 | Th Feb 4 | Docker images |
+| 11 | 6 | Tu Feb 9 | SSH, file copies and tmux |
+| 12 | 6 | Th Feb 11 | Jobs on DSMLP |
+| 13 | 7 | Tu Feb 16 | SQL selection and aggregates |
+| 14 | 7 | Th Feb 18 | SQL joins and Python queries |
+| 15 | 8 | Tu Feb 23 | Fresh clone with a partner |
+| 16 | 8 | Th Feb 25 | Fixes and final submission |
+| 17 | 9 | Tu Mar 2 | Internship interviews, profile and resume |
+| 18 | 9 | Th Mar 4 | Behavioral and technical explanation |
+| 19 | 10 | Tu Mar 9 | Mock interviews on project code |
+| 20 | 10 | Th Mar 11 | Mock interviews on project tools |
 
-Martin Luther King, Jr. Day (January 18) and Presidents' Day (February 15) are Mondays, so no meeting is lost. Dates follow the UC San Diego academic calendar for 2026 to 2027.
-
-## Passing the course
-
-Attend at least 80% of meetings, which is 16 of 20. If you need to miss more than four, you must tell the instructor.
-
-Attendance is recorded when you scan the QR code on the first or last slide.
-
-## Equipment
-
-Bring a laptop running Windows, macOS or Linux, and its charger. Software gets installed in class, starting with Python and a terminal in week 1. See [REQUIREMENTS.md](REQUIREMENTS.md).
-
-## AI assistants
-
-AI coding assistants become a course topic in week 5. Keep them closed during mock interviews and timed coding practice unless the exercise says otherwise. Your other UC San Diego courses set their own rules on AI use.
-
-## Policies
-
-### Academic integrity
-
-The UC San Diego Policy on Integrity of Scholarship applies.
-
-### Accessibility
-
-If you need accommodations, contact the Office for Students with Disabilities and share your authorization letter with the instructor early in the quarter.
-
-### Illness
-
-Stay home when you are ill. The attendance allowance covers those absences.
-
-## After this course
-
-A separate spring course is built around a project. AI does much of the project work while you apply these tools, and the focus is your engineering skill.
+Details are in `syllabus/syllabus.tex` and `syllabus/project.tex`. See [REQUIREMENTS.md](REQUIREMENTS.md) for software.
 
 ## Repository layout
 
 | Path | Contents |
 |----|----|
-| `syllabus/` | Syllabus |
+| `syllabus/` | Syllabus and course project |
 | `slides/` | 20 decks and the shared preamble |
 | `handouts/week_N/` | Student worksheets |
 | `instructor/week_N/` | Instructor notes and answer keys |
 | `instructor/data/` | Synthetic practice data generator |
+| `instructor/movie-stats/` | Reference solution of the course project |
 | `lecturenotes.tex` | Shared look of the syllabus, worksheets and instructor files |
-| `scripts/` | Attendance QR code and PASS/FAIL scripts |
+| `scripts/` | Attendance QR code and tally scripts |
 
 Answer keys are part of this repository. Keep it private while the course runs, or remove `instructor/` before publishing.
 
@@ -116,14 +63,9 @@ Slides show speaker notes on a second screen. For an audience-only PDF, comment 
 
 Synthetic practice data comes from `python instructor/data/make_data.py`.
 
-## Attendance
+## Attendance QR code
 
-1. At the start of the term, run `python scripts/make_qr_attendance.py` and paste the Google Forms link. It writes `slides/qr.png`.
-2. Rebuild the slides. The same code appears on the title and closing slides of every deck.
-3. The form collects email, name and date of attendance. Use a date question for the date.
-4. At the end of the term, export the responses as CSV and run `python scripts/attendance.py responses.csv`.
-
-The script counts each student once per session date, passes students with at least 16 sessions and lists the session count for the rest. Rows with dates outside the 20 meetings are printed for a manual check. A student who never submitted the form does not appear in either list.
+Attendance is not required. For an optional head count, run `python scripts/make_qr_attendance.py` with a form link and rebuild the slides. The older `scripts/attendance.py` prints a pass list from the retired course and is not used.
 
 ## License
 

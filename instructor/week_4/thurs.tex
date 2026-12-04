@@ -1,18 +1,19 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\usepackage{multicol}
-\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=0pt}
-\title{Testing with pytest}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{AI Coding Assistants}
 \meeting{Week 4, Thursday}
-\begin{document}\maketitle
+\begin{document}
+\maketitle
 
 \begin{objectives}
 By the end of the meeting each student can
 \begin{enumerate}[nosep]
-  \item write pytest tests for typical and edge-case inputs and run them;
-  \item read a failure report and name the failing test, line, and actual value;
-  \item write a docstring with two doctests and run them.
+\item ask an AI coding assistant to explain a traceback or a function and check one claim;
+\item write tests before asking for a function, then read the change with \texttt{git diff};
+\item undo a wrong change with \texttt{git restore} and commit a function whose tests pass.
 \end{enumerate}
 \end{objectives}
 
@@ -20,217 +21,158 @@ By the end of the meeting each student can
 
 \section{Room preparation}
 \begin{itemize}[nosep]
-  \item Open \texttt{slides/08\_pytest\_edge\_cases.pdf}.
-  \item Print \texttt{handouts/week\_4/thurs.pdf}, one per student.
-  \item The warm-up creates a folder with a virtual environment and needs network. Students who arrive early can run the setup commands before the slides.
+\item Project the deck \texttt{slides/08\_ai\_assistants.pdf}.
+\item Print the worksheet \texttt{handouts/week\_4/thurs.pdf}, one per student.
+\item Choose the AI coding assistant, confirm the student price and write down the sign-in steps and the location of the chat panel in VS Code [sorry].
+\item Ask students to sign in before the meeting, and rehearse the three requests of Part 2 on the instructor machine [sorry].
+\item Check the data and privacy terms of the chosen assistant [sorry].
+\item Prepare a demonstration copy of \texttt{movie-stats} that matches the end of the Tuesday meeting, with four passing tests and a clean working tree. It holds no dataset and no key.
+\item Keep a copy of the Tuesday test file, listed below, for students who missed the meeting. They also need the \texttt{ValueError} lines in \texttt{mean\_rating}.
 \end{itemize}
-\begin{lstlisting}
-mkdir ~/week4 && cd ~/week4
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install pytest
-python3 -m pytest --version
+\begin{lstlisting}[language=Python]
+import pandas as pd
+import pytest
+
+from stats import mean_rating, row_count
+
+RATINGS = pd.DataFrame(
+    {"userId": [1, 1, 2], "movieId": [10, 20, 10],
+     "rating": [4.0, 5.0, 3.0], "timestamp": [1, 2, 3]})
+
+
+def test_row_count():
+    assert row_count(RATINGS) == 3
+
+
+def test_mean_rating():
+    assert mean_rating(RATINGS) == 4.0
+
+
+def test_mean_rating_one_row():
+    assert mean_rating(RATINGS.head(1)) == 4.0
+
+
+def test_mean_rating_empty():
+    with pytest.raises(ValueError):
+        mean_rating(RATINGS.head(0))
 \end{lstlisting}
-\begin{itemize}[nosep]
-  \item If creating the environment fails on Ubuntu under WSL2, follow the install command in the error message [sorry].
-  \item Prepare the same folder on the projector with the buggy \texttt{median.py}.
-\end{itemize}
 
 \section{Timing}
-\begin{tabularx}{\textwidth}{llX}
+\begin{tabularx}{\linewidth}{llX}
 \toprule
-Minutes & Block & Content \\
+Minutes & Length & Content \\
 \midrule
-0--30 & Slides & Asserts and pytest 1--5 (8 min), failures and edge cases 6--11 (9 min), docstrings 12--14 (5 min), median 15--20 (8 min) \\
-30--35 & Warm-up & Setup and assert predictions (5) \\
-35--50 & Part A & Bug search (15) \\
-50--60 & Part B & Repair (10) \\
-60--68 & Part C & Docstring (8) \\
-68--80 & Part D & Group function (12) \\
-80--85 & Part E & Stretch, or time to finish (5) \\
-85--90 & Exit & Exit questions (5) \\
-\midrule
-90 & Total & 30 slides and 60 exercises \\
+0--10 & 10 & Slide 1. Part 1, warm-up \\
+10--20 & 10 & Slides 2--6. Analogy, term, course rule, requests, private text \\
+20--30 & 10 & Slide 7. Part 2, assistant requests \\
+30--40 & 10 & Slides 8--12. Tests first, example story, \texttt{git diff}, \texttt{git restore} \\
+40--47 & 7 & Slide 13. Part 3, tests first \\
+47--50 & 3 & Slide 14. Part 4, checkpoint \\
+50--54 & 4 & Slides 15--16. Written request and routine \\
+54--70 & 16 & Slide 17. Part 5, lab on the new function \\
+70--73 & 3 & Slide 18. Part 6, checkpoint \\
+73--87 & 14 & Slide 19. Part 7, lab on the project part \\
+87--90 & 3 & Slide 20. Recap \\
 \bottomrule
 \end{tabularx}
 
-\section{Teaching and facilitation notes}
-\subsection*{Asserts and pytest}
-Slides 1 to 5. Type one passing and one failing assert in the interpreter. Then create the test file live and run it. A likely confusion is that silence after a true assert looks like nothing happened. A file or function that misses the naming pattern is never run.
+\section{Story and analogy}
+\subsection*{Example story}
+The assistant confidently calls a pandas function that does not exist, and a test catches the call. In the story, a student asks for \texttt{ratings\_per\_movie} and receives a one-line answer that calls \texttt{count\_by}. The tests written beforehand fail with \texttt{AttributeError}. The answer was written for this course, and no product produced it. Use the story on slides 2, 10 and 20.
 
-\subsection*{Failure Reports}
-Slides 6 to 7. Have students vote on which test fails before running. Read the report from the test name down to the \texttt{E} lines. Students may wonder why the \texttt{where} line shows \texttt{[1, 2, 3, 4]} although the test wrote \texttt{[4, 1, 3, 2]}. The function reordered the list.
+\subsection*{Analogy}
+The assistant is a fast, confident classmate, tests are the answer key.
 
-\subsection*{Edge Cases}
-Slides 8 to 11. Collect inputs from the room into the four groups on slide 9. Ask for the expected output before any code runs. Some expect a \texttt{pytest.raises} block to pass when nothing is raised.
+The classmate answers quickly and sounds equally sure when right or wrong. The answer key exists before the answer and is not edited by the classmate.
 
-\subsection*{Docstrings and Median}
-Slides 12 to 14. Run \texttt{help(median)} after importing. Break a doctest on purpose by expecting \texttt{2.0}. Watch for a missing space after \texttt{>>>}, and expected output indented differently from the call. On slides 15 to 20, trace the even case with indexes on the board. Ask why the fixed code uses \texttt{sorted} where the buggy code used \texttt{sort}. Watch for off-by-one errors on the two middle indexes, and \texttt{/} against \texttt{//}.
-
-\subsection*{Exercise Facilitation}
-During the warm-up, pair a student whose install fails with a working laptop. In part A, ask pairs to read one \texttt{E} line aloud before fixing anything. In part B, remind pairs to keep their assertions unchanged. In part D, form groups from two neighboring pairs and check that no code changes before four tests exist. Groups still in part D at 80 minutes finish it in place of the stretch.
+\section{Teaching notes}
+\begin{itemize}[nosep]
+\item The student workflow is two tests, the AI-written \texttt{ratings\_per\_movie}, \texttt{python -m pytest}, \texttt{git diff} and \texttt{git restore}.
+\item The commit before the request matters. \texttt{git restore} discards every uncommitted edit in the named file.
+\item Part 2 changes no file. Part 3 uses no assistant.
+\item Real answers differ between students and may be correct on the first try. The planted answer in Part 3 gives every student one failure to read.
+\end{itemize}
 
 \section{Answer key}
-\subsection*{Warm-up}
-\texttt{assert 3 == 3.0} is silent. \texttt{assert [1, 2] == [2, 1]} raises because order matters. \texttt{assert 0.1 + 0.2 == 0.3} raises because of decimal approximation. \texttt{assert [0]} is silent because a nonempty list counts as true. \texttt{assert []} raises.
-
-\begin{multicols}{2}
-\subsection*{Part A. Bug Search}
-\begin{lstlisting}[language=Python,numbers=left]
-import pytest
-from median import median
-
-def test_odd_length():
-    assert median([3, 1, 2]) == 2
-
-def test_even_length():
-    assert median([4, 1, 3, 2]) == 2.5
-
-def test_one_value():
-    assert median([7]) == 7
-
-def test_two_values():
-    assert median([1, 2]) == 1.5
-
-def test_repeats_and_negatives():
-    assert median([-5, -5, 0, 10]) == -2.5
-
-def test_decimals():
-    assert median([0.1, 0.2]) == pytest.approx(0.15)
-
-def test_input_unchanged():
-    values = [3, 1, 2]
-    median(values)
-    assert values == [3, 1, 2]
-
-def test_empty_raises():
-    with pytest.raises(ValueError):
-        median([])
-\end{lstlisting}
-Against the buggy file this set reports \texttt{6 failed, 2 passed}. The passing tests are odd length and one value.
-
-\begin{tabularx}{\linewidth}{lX}
-\toprule
-Failing test & Reason \\
-\midrule
-even length & \texttt{assert 3 == 2.5}, only the upper middle value returned \\
-two values & \texttt{assert 2 == 1.5}, same cause \\
-repeats and negatives & \texttt{assert 0 == -2.5}, same cause \\
-decimals & returns \texttt{0.2}, expected about \texttt{0.15} \\
-input unchanged & list became \texttt{[1, 2, 3]} \\
-empty raises & \texttt{IndexError} raised in place of \texttt{ValueError} \\
-\bottomrule
-\end{tabularx}
-
-\subsection*{Part B. Repair}
-The original code ignores the even case and has no empty check, and \texttt{values.sort()} changes the list of the caller. Accept any extra test with a correct expected value, such as an unsorted list of even length. The fixed code appears below with the part C docstring.
-\begin{lstlisting}[language=Python,numbers=left]
-def median(values):
-    """Return the median of a nonempty list of numbers.
-
-    Args:
-        values: list of int or float. The list is not changed.
-
-    Returns:
-        The middle value in sorted order, or the mean of
-        the two middle values when the length is even.
-
-    Raises:
-        ValueError: if values is empty.
-
-    >>> median([3, 1, 2])
-    2
-    >>> median([4, 1, 3, 2])
-    2.5
-    """
-    if not values:
-        raise ValueError("median of empty list")
-    s = sorted(values)
-    mid = len(s) // 2
-    if len(s) % 2 == 1:
-        return s[mid]
-    return (s[mid - 1] + s[mid]) / 2
-\end{lstlisting}
-\subsection*{Part C. Docstring}
-With the eight tests above, the part C command ends with \texttt{9 passed} (the docstring counts as one test). Timing and platform lines differ between machines.
-
-\subsection*{Part D. Group Function}
-\begin{lstlisting}[language=Python,numbers=left]
-from spread import value_range
-
-def test_typical():
-    assert value_range([3, 9, 4]) == 6
-
-def test_one_value():
-    assert value_range([5]) == 0
-
-def test_negatives():
-    assert value_range([-4, -1]) == 3
-
-def test_empty():
-    assert value_range([]) == 0
-\end{lstlisting}
-Before the fix, \texttt{python3 -m pytest test\_spread.py} reports \texttt{1 failed, 3 passed} because \texttt{test\_empty} gets a \texttt{ValueError} from \texttt{max}. After this fix it reports \texttt{4 passed}.
-\begin{lstlisting}[language=Python,numbers=left]
-def value_range(values):
-    """Return largest minus smallest, or 0 for an empty list."""
-    if not values:
-        return 0
-    return max(values) - min(values)
-\end{lstlisting}
-Step 2 records \texttt{1 failed, 3 passed} and step 3 records \texttt{4 passed}. In step 4, accept any input with a correct expected value, such as \texttt{[2, 2, 2]} with \texttt{0}.
-
-\subsection*{Part E. Stretch}
-\begin{lstlisting}[language=Python,numbers=left]
-import pytest
-from spread import value_range
-
-@pytest.mark.parametrize("values, expected", [
-    ([3, 9, 4], 6),
-    ([5], 0),
-    ([-4, -1], 3),
-    ([], 0),
-])
-def test_rows(values, expected):
-    assert value_range(values) == expected
-\end{lstlisting}
-With the fixed function, \texttt{python3 -m pytest test\_rows.py} reports \texttt{4 passed}, one test for each row.
-\end{multicols}
-
-\subsection*{Exit Questions}
+\subsection*{Part 1}
 \begin{enumerate}[nosep]
-  \item A file named \texttt{test\_*.py} and a function named \texttt{test\_*}.
-  \item Any two of empty list, one value, even length, repeats, negatives.
-  \item Put the call inside \texttt{with pytest.raises(ValueError):}.
+\item Files and functions whose names start with \texttt{test\_}.
+\item The compared values or the reason for the failure.
+\item When the code inside the block raises \texttt{ValueError}.
 \end{enumerate}
 
-\section{Common errors and fallback}
-\subsection*{Common errors}
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item \texttt{ValueError: no ratings}
+\item One example claim is that the table has zero rows. The line \texttt{if len(ratings) == 0:} and the \texttt{raise} below it confirm the claim.
+\item One example is that the function takes a file path and returns a DataFrame. Reading the call to \texttt{pd.read\_csv} or the pandas documentation checks it.
+\item Answers differ. A correct answer may call \texttt{max}.
+\end{enumerate}
+
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item \texttt{ImportError}. The report ends with \texttt{1 error}.
+\item No written answer.
+\item No written answer.
+\item Two failed, four passed. The reason is \texttt{AttributeError: 'DataFrame' object has no attribute 'count\_by'}.
+\item \texttt{+def ratings\_per\_movie(ratings):} or the \texttt{return} line with its plus sign.
+\item Nothing, since the file matches the last commit.
+\end{enumerate}
+
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item \texttt{nothing to commit, working tree clean}, and a summary line with \texttt{1 error}.
+\end{enumerate}
+
+\subsection*{Part 5}
+One correct function, from the reference project, is below.
+\begin{lstlisting}[language=Python]
+def ratings_per_movie(ratings):
+    return ratings.groupby("movieId").size()
+\end{lstlisting}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item The expected answer is that only the new function and possibly blank lines changed.
+\item \texttt{6 passed} followed by a time.
+\item For example, the sentence that the result is a Series indexed by \texttt{movieId}.
+\item For the reference line, \texttt{groupby("movieId")} makes one group per movie and \texttt{size()} counts the rows of each group. A check by hand on \texttt{RATINGS} gives 2 for movie 10 and 1 for movie 20.
+\item No written answer.
+\end{enumerate}
+
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item Six passed. The newest message is \texttt{Add ratings\_per\_movie}.
+\end{enumerate}
+
+\subsection*{Part 7}
+\begin{enumerate}[nosep]
+\item No written answer.
+\item Eight.
+\item One example is \texttt{Return value: a list of column names.} The four docstrings are in \texttt{instructor/movie-stats/stats.py}.
+\item One example is \texttt{ratings\_per\_movie was written by an AI coding assistant. Checked by hand: return ratings.groupby("movieId").size()}
+\item No written answer.
+\end{enumerate}
+
+\subsection*{Stretch item}
+The expected value is \texttt{5.0}, the largest of \texttt{4.0}, \texttt{5.0} and \texttt{3.0}.
+
+\section{Common errors}
 \begin{pitfall}
 \begin{itemize}[nosep]
-  \item For \texttt{no tests ran}, check the file name, the function names, and the current folder.
-  \item With \texttt{ModuleNotFoundError: No module named 'median'}, the files are in different folders, or one was saved under another name.
-  \item With \texttt{No module named pytest}, the environment is not active, or the install went to another Python.
-  \item \texttt{assert median(x)} without a comparison passes for any nonzero result.
-  \item Comparing the input list to itself after the call, so mutation goes unnoticed.
-  \item A doctest expects \texttt{2.0} while the function returns \texttt{2}.
+\item \texttt{ImportError} after the request means the function has another name, sits in another file or is unsaved.
+\item \texttt{NameError} at import means the function or an import it uses is missing.
+\item A \texttt{KeyError} in a new test means the result is not indexed by \texttt{movieId}.
+\item An empty \texttt{git diff} means the file is unsaved, already added, or the answer stayed in the chat.
+\item After \texttt{git add .} on a wrong answer, run \texttt{git restore --staged stats.py} and then \texttt{git restore stats.py}.
+\item If the wrong answer was committed, replace the function, run the tests and commit again.
+\item If the assistant edited the test file, run \texttt{git restore tests/test\_stats.py} after confirming that no uncommitted test of the student is lost.
+\item A pasted key is treated as exposed and replaced at the service that issued it.
 \end{itemize}
 \end{pitfall}
 
-\subsection*{Fallback without pytest}
+\subsection*{Tooling fallback}
 \begin{notebox}
-If installation fails, students keep plain asserts in \texttt{check.py} and run \texttt{python3 check.py}. Doctests run with \texttt{python3 -m doctest -v median.py}. With the fixed function the script below prints \texttt{all checks passed}.
-\begin{lstlisting}[language=Python,numbers=left]
-from median import median
-
-assert median([3, 1, 2]) == 2
-assert median([4, 1, 3, 2]) == 2.5
-try:
-    median([])
-except ValueError:
-    print("all checks passed")
-else:
-    raise AssertionError("empty list was accepted")
-\end{lstlisting}
+A student without a working assistant pairs with a neighbor and types the resulting function on the student's own laptop, or writes the function from the pandas documentation. \texttt{NOTES.md} then states how the function was written.
 \end{notebox}
 \end{document}

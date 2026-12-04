@@ -11,9 +11,9 @@
 \begin{objectives}
 By the end of the meeting each student can
 \begin{enumerate}[nosep]
-\item create a repository and record at least three commits with descriptive messages;
-\item read a \texttt{git diff} and discard an unwanted edit with \texttt{git restore};
-\item keep a virtual environment, data and a secrets file out of a repository with \texttt{.gitignore}.
+\item write a \texttt{.gitignore} that leaves out data, the virtual environment and secret keys;
+\item turn \texttt{movie-stats} into a repository and record commits with descriptive messages;
+\item read a \texttt{git diff} before recording a change.
 \end{enumerate}
 \end{objectives}
 
@@ -21,11 +21,14 @@ By the end of the meeting each student can
 
 \section{Room preparation}
 \begin{itemize}[nosep]
-\item Project the deck \texttt{slides/05\_git\_local\_history.pdf}. \\ Print the worksheet \texttt{handouts/week\_3/tues.pdf}, one per student.
-\item Git on every laptop, checked with \texttt{git --version}. Version 2.34 or higher covers \texttt{switch} and \texttt{restore}.
-\item If Git is missing on WSL2 or Ubuntu, install it with the command\\ \texttt{sudo apt update \&\& sudo apt install git}.\\ On macOS, run \texttt{xcode-select --install}.
-\item On the instructor machine, open an empty demonstration folder in a large terminal font, with \texttt{nano} or VS Code.
-\item No network or accounts are needed once Git is installed.
+\item Project the deck \texttt{slides/05\_git\_local\_history.pdf}.
+\item Print the worksheet \texttt{handouts/week\_3/tues.pdf}, one per student.
+\item Check Git on the instructor machine with \texttt{git --version}.
+\item If Git is missing on WSL2 or Ubuntu, run \texttt{sudo apt update} and then \texttt{sudo apt install git}. On macOS, run \texttt{xcode-select --install}.
+\item Rehearse Clear All Outputs in the VS Code notebook toolbar [sorry].
+\item Prepare a starter folder \texttt{movie-stats} for students without one. It holds \texttt{stats.py}, \texttt{top\_movies.py} and \texttt{requirements.txt} from the reference project, a short \texttt{NOTES.md} and a one-cell \texttt{explore.ipynb}. It holds no dataset.
+\item Open a demonstration copy of the starter folder in a large terminal font.
+\item No network or account is needed once Git is installed.
 \end{itemize}
 
 \section{Timing}
@@ -33,136 +36,111 @@ By the end of the meeting each student can
 \toprule
 Minutes & Length & Content \\
 \midrule
-0--30 & 30 & Slides 1--20. Setup (1--4), staging and commits (5--9), history and diffs (10--13), undo and ignored files (14--18), interview talk and practice (19--20) \\
-30--35 & 5 & Part 1, warm-up \\
-35--53 & 18 & Part 2, setup and commits \\
-53--65 & 12 & Part 3, diffs and undo \\
-65--80 & 15 & Part 4, group repository audit \\
-80--85 & 5 & Part 5, optional stretch \\
-85--90 & 5 & Part 6, exit questions \\
+0--8 & 8 & Slides 1--3. Example story, terms, setup commands \\
+8--15 & 7 & Slide 4. Part 1, Git setup \\
+15--27 & 12 & Slides 5--10. Ignored files, analogy, \texttt{git init}, notebook outputs, first commit \\
+27--38 & 11 & Slide 11. Part 2, first commit \\
+38--41 & 3 & Slide 12. Part 3, checkpoint \\
+41--51 & 10 & Slides 13--16. Diffs, commit cycle, history \\
+51--62 & 11 & Slide 17. Part 4, diff and second commit \\
+62--65 & 3 & Slide 18. Part 5, checkpoint \\
+65--87 & 22 & Slide 19. Part 6, lab \\
+87--90 & 3 & Slide 20. Recap and preview of Thursday \\
 \bottomrule
 \end{tabularx}
 
+\section{Story and analogy}
+\subsection*{Example story}
+A student saves a copy of a Python program as \texttt{final} before a risky change, then \texttt{final2} after another fix, then \texttt{final\_REAL}. A week later the names do not show which file runs correctly, which holds the newest fix or what changed. Use the story on slide 1 and return to it on slides 13, 16 and 20.
+
+\subsection*{Analogy}
+\texttt{add} packs the box, \texttt{commit} seals and labels it like a game save point.
+
+The packed box is the chosen content. Sealing and labeling it corresponds to the commit and its message. The save point is a recorded state that stays available while work continues.
+
 \section{Teaching notes}
-\subsection*{Setup, slides 1--4}
-Run \texttt{git init} and \texttt{ls -a} live. Separate Git from GitHub and say that nothing leaves the laptop today. Watch for a repository created in the home folder. If \texttt{git status} lists personal folders, check \texttt{pwd} before doing anything else.
+\begin{itemize}[nosep]
+\item The student workflow is \texttt{.gitignore}, \texttt{git init}, \texttt{git add .}, \texttt{git commit -m} and \texttt{git log --oneline}. The commands \texttt{git status} and \texttt{git diff} are used for looking.
+\item Demonstrate each block on the starter copy before the matching practice.
+\item Read every \texttt{git status} list in Part 2 before the student runs \texttt{git add .}.
+\item GitHub sign-in and \texttt{git push} belong to Thursday.
+\end{itemize}
 
-\subsection*{Staging, slides 5--9}
-Demonstrate one file moving through \texttt{git status} after each of edit, add and commit. Then edit a file after adding it, so it appears both staged and unstaged. Point out that \texttt{commit} leaves out edits made after \texttt{add}.
-
-\subsection*{History, slides 10--13}
-Make a one-line change and ask the room to predict the \texttt{git diff} output before running it. After \texttt{git add}, run \texttt{git diff} again and let them explain the empty output.
-
-\subsection*{Undoing, slides 14--15}
-Show \texttt{restore --staged} first, since it loses nothing. Before plain \texttt{restore}, stop and read the diff aloud. An editor that still shows the old text may need the file reloaded.
-
-\subsection*{Ignored files, slides 16--18}
-Create a fake \texttt{.env} and show it disappearing from \texttt{git status} once ignored. Then ask what happens if it had been committed first. State that adding the ignore rule leaves the file tracked.
-
-\subsection*{Interview talk, slide 19}
-Model a 30 second answer from the demonstration just given. Ask for the problem, the command and the result.
-
-\subsection*{Group formation}
-Form pairs or groups of three or four before the slides start. In groups of two, one person is both navigator and checker.
-
-\subsection*{Parts 1 to 3}
-Collect two warm-up answers aloud. During Part 2, check each screen for the folder name \texttt{practice} before the first commit. Hold groups at question 1 of Part 3 until they have written a prediction.
-
-\subsection*{Parts 4 to 6}
-Announce the role rotation after question 2. Ask each explainer, or checker in smaller groups, to tell a neighbouring group what \texttt{git show} revealed. Groups still working at minute 80 finish Part 4 in place of the stretch. Collect no worksheets; read exit answers aloud.
-
-\newpage
 \section{Answer key}
 \subsection*{Part 1}
 \begin{enumerate}[nosep]
-\item The names omit what changed and why. They also give no reliable order or date.
-\item A repository is a project folder plus its commits. A commit is a recorded snapshot with a message. The staging area holds the content selected for the next commit.
+\item The text \texttt{git version} followed by a number. The number differs between laptops.
+\item The student's own name.
+\item \texttt{movie-stats}
 \end{enumerate}
+
 \subsection*{Part 2}
-The program prints \texttt{4.5}. Before the first add, \texttt{mean.py} is untracked.
-\begin{lstlisting}
-git add mean.py
-git commit -m "Add mean function"
-echo "# Rating statistics" > README.md
-git add README.md
-git commit -m "Add README"
-# edit mean.py
-git diff
-git add mean.py
-git diff            # prints nothing
-git diff --staged   # shows the change
-git commit -m "Use three ratings"
-git log --oneline
-\end{lstlisting}
-The diff body, without the file header lines, is below.
-\begin{lstlisting}
-@@ -1,4 +1,4 @@
- def mean(values):
-     return sum(values) / len(values)
- 
--print(mean([4, 5]))
-+print(mean([4, 5, 3]))
-\end{lstlisting}
-\texttt{git diff} compares the working folder with the staging area. \texttt{git diff --staged} compares the staging area with the last commit. The log messages, newest first, are \texttt{Use three ratings}, \texttt{Add README} and \texttt{Add mean function}. Identifiers differ on every laptop.
+\begin{enumerate}[nosep]
+\item The dataset is large compared with the code and can be downloaded again.
+\item \texttt{Initialized empty Git}
+\item No written answer. The notebook shows code cells without outputs and is saved.
+\item At least \texttt{.gitignore}, \texttt{NOTES.md}, \texttt{explore.ipynb}, \texttt{requirements.txt}, \texttt{stats.py} and \texttt{top\_movies.py}. Other files from earlier meetings may appear.
+\item No written answer. None of the three appears.
+\item One example is \texttt{create mode 100644 stats.py}.
+\end{enumerate}
 
 \subsection*{Part 3}
 \begin{enumerate}[nosep]
-\item \texttt{git diff} shows the added line B. \texttt{git diff --staged} shows the added line A.
-\item The output is \texttt{MM mean.py}. The first \texttt{M} is a staged change and the second is an unstaged change.
-\item Line B is left out. Afterwards the short status is \texttt{ M mean.py}.
-\item Line B is removed from the file. Line A remains.
-\item The line is still in the file, now unstaged.
-\item \texttt{git restore mean.py}
+\item \texttt{nothing to commit, working tree clean}
+\item One line, a short identifier followed by \texttt{(HEAD -> main) Add project files}.
 \end{enumerate}
 
 \subsection*{Part 4}
 \begin{enumerate}[nosep]
-\item \texttt{git ls-files} lists \texttt{.env}, a \texttt{.pyc} file under \texttt{\_\_pycache\_\_/}, \texttt{data/r.csv} and \texttt{tools.py}. All but \texttt{tools.py} should stay out. The \texttt{.pyc} name depends on the Python version.
-\item The files stay tracked, since ignore rules apply to untracked files.
-\item The commands are below.
-\end{enumerate}
+\item The lines are below. A student file from earlier weeks may word the line differently.
 \begin{lstlisting}
-printf '.env\ndata/\n__pycache__/\n.venv/\n' > .gitignore
-git rm --cached .env
-git rm -r --cached data __pycache__
-git add .gitignore
-git commit -m "Stop tracking secrets, data and caches"
-git ls-files          # .gitignore and tools.py
+-    print(f"mean rating: {mean_rating(ratings):.2f}")
++    print(f"mean rating: {mean_rating(ratings):.3f}")
 \end{lstlisting}
-\begin{enumerate}[nosep,start=4]
-\item The log lists both commits. \texttt{git show} on the older one prints \texttt{API\_KEY=fake-123}. A real key would have to be revoked and replaced.
-\item One example is \texttt{Add double function}.
+\item Nothing, since the file matches the last commit.
+\item No written answer.
+\item \texttt{+\# Print the three summary lines.}
+\item The change can be checked and corrected before it is recorded. After \texttt{git add .}, plain \texttt{git diff} no longer shows it.
 \end{enumerate}
 
 \subsection*{Part 5}
 \begin{enumerate}[nosep]
-\item \texttt{git show} (or \texttt{git show HEAD})
-\item The file holds \texttt{print(mean([4, 5]))} and prints \texttt{4.5}.
-\item \texttt{git restore --source=HEAD mean.py}. Plain \texttt{git restore mean.py} also works, since nothing is staged.
+\item \texttt{Add comment to main}, then \texttt{Add project files}.
 \end{enumerate}
 
 \subsection*{Part 6}
 \begin{enumerate}[nosep]
-\item Add selects the current content of files for the next snapshot. Commit records the staged snapshot with a message.
-\item The edit may already be staged, so \texttt{git diff --staged} shows it. A new untracked file also does not appear.
-\item No. The file is still tracked and old commits contain it. Revoke the key, issue a new one, and stop tracking the file.
+\item The file is not listed, because \texttt{.gitignore} names it. With no other change, the status reports a clean working tree.
+\item Any message that states the change, such as \texttt{Add note about Git history}.
+\item Three commits after items 1 and 2. The newest message is the student's own.
+\item \texttt{git add .} packs the current changes, leaving out ignored files. \texttt{git commit -m} records them as a labeled commit.
+\item One example is \texttt{Fix sort order in top movies}.
+\item Any two of an unsaved file, a change already added, a new untracked file, or an edit that was changed back.
+\item Ignore rules have no effect on files Git already records, and a recorded file stays in the history.
+\item They are lost with the laptop, since no other copy exists yet.
 \end{enumerate}
 
-\subsection*{Common errors}
+\subsection*{Stretch item}
+The output gives the identifier, author, date and message of the newest commit, followed by its diff.
+
+\section{Common errors}
 \begin{pitfall}
 \begin{itemize}[nosep]
-\item For \texttt{fatal: not a git repository}, run \texttt{cd \textasciitilde/practice}.
-\item For \texttt{Please tell me who you are}, repeat the two \texttt{user} settings.
-\item An editor opens after \texttt{git commit} without \texttt{-m}. In nano, type a message, save with Ctrl-O and Enter, exit with Ctrl-X. In Vim, \texttt{:q!} leaves without committing.
-\item A branch named \texttt{master} means the repository predates the setting. Run \texttt{git branch -m main}.
-\item If the file was saved as \texttt{.gitignore.txt}, rename it with \texttt{mv}.
-\item If the log or diff fills the screen, press \texttt{q}.
-\item If \texttt{python3 -c "import tools"} creates no cache folder, check that the command ran inside \texttt{audit}.
+\item For \texttt{command not found}, install Git as described under room preparation.
+\item For \texttt{fatal: not a git repository}, run \texttt{cd \textasciitilde/movie-stats}.
+\item For \texttt{Author identity unknown}, repeat the two \texttt{user} settings.
+\item A lone \texttt{>} prompt means an open quotation mark. Press Ctrl-C and retype the line.
+\item An editor opens after \texttt{git commit} without \texttt{-m}. In nano, type a message, press Ctrl-O, Enter and Ctrl-X. In Vim, press Esc, type \texttt{:q!} and press Enter.
+\item A viewer that fills the screen closes with \texttt{q}.
+\item If ignored files still appear, check that the file is named \texttt{.gitignore}, is saved and sits inside \texttt{movie-stats}.
+\item A branch named \texttt{master} means \texttt{git init} ran before the branch setting. Run \texttt{git branch -m main} on the student laptop.
+\item If \texttt{git init} ran in the home folder, stop the student before \texttt{git add .}. Confirm with the student that the home folder had no earlier repository, then delete only the new \texttt{.git} folder there.
+\item If \texttt{data/} or a secret was committed, handle it before Thursday's push, since adding an ignore rule leaves the file recorded. For a repository created today, the instructor can delete the \texttt{.git} folder inside \texttt{movie-stats} and repeat Part 2. This erases the whole history and keeps the project files. A real key must also be replaced.
 \end{itemize}
 \end{pitfall}
 
 \subsection*{Tooling fallback}
 \begin{notebox}
-If Git cannot be installed on a laptop, that student joins a groupmate's laptop and they alternate typing at each part. If the room machine fails, demonstrate Parts 2 and 3 on a student laptop connected to the projector.
+A student whose laptop cannot run Git works beside a partner, alternates typing and repeats the parts on the student's own laptop before Thursday.
 \end{notebox}
 \end{document}

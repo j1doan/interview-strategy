@@ -1,132 +1,136 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\newcommand{\wl}{\par\vspace{7mm}\hrule}
-\title{Testing with pytest}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{AI Coding Assistants}
 \meeting{Week 4, Thursday}
-\begin{document}\maketitle
+\begin{document}
+\maketitle
 
-Names \hrulefill
+Name \hrulefill
 
-\vspace{3mm}
-Group members \hrulefill
+\begin{keyidea}[Analogy]
+The assistant is a fast, confident classmate, tests are the answer key.
+\end{keyidea}
 
-This worksheet is done in class. Total time is 60 minutes.
+\subsection*{Terms defined in Week 4}
+An AI coding assistant is a program inside VS Code that writes code or explains code when the student types a request.
 
-\section*{Warm-up}
-Time is 5 minutes. Work in pairs. If the folder is not set up yet, run these commands.
-\begin{lstlisting}
-mkdir ~/week4 && cd ~/week4
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install pytest
-python3 -m pytest --version
-\end{lstlisting}
+\begin{notebox}[Course policy]
+Each UC San Diego course sets a separate rule on AI-written submissions. Students read the syllabus of each course before using an AI coding assistant on graded work.
+\end{notebox}
 
-Predict which lines are silent and which raise \texttt{AssertionError}. Then check in \texttt{python3}.
+Assistant used in this course, sign-in steps and student price [sorry] \hrulefill
 
-\begin{tabularx}{\textwidth}{|l|X|X|}
-\hline
-Line & Prediction & Result \\ \hline
-\texttt{assert 3 == 3.0} & & \\[3mm] \hline
-\texttt{assert [1, 2] == [2, 1]} & & \\[3mm] \hline
-\texttt{assert 0.1 + 0.2 == 0.3} & & \\[3mm] \hline
-\texttt{assert [0]} & & \\[3mm] \hline
-\texttt{assert []} & & \\[3mm] \hline
-\end{tabularx}
-
-\section*{Part A. Bug Search}
-Time is 15 minutes. Work in pairs, with one person typing. Swap after the third test.
-
-\begin{example}{Median}
-Save this as \texttt{median.py} exactly as written.
-\begin{lstlisting}[language=Python,numbers=left]
-def median(values):
-    values.sort()
-    mid = len(values) // 2
-    return values[mid]
-\end{lstlisting}
-Correct behavior is to return the middle value in sorted order, or the mean of the two middle values, to raise \texttt{ValueError} for an empty list, and to leave the input list unchanged.
-\end{example}
-
-\newpage
-In \texttt{test\_median.py}, write at least six tests that include odd length, even length, one value, repeated or negative values, unchanged input, and empty list. Start with
-\begin{lstlisting}[language=Python,numbers=left]
-import pytest
-from median import median
-
-def test_odd_length():
-    assert median([3, 1, 2]) == 2
-\end{lstlisting}
-Run \texttt{python3 -m pytest test\_median.py}. Record each failing test and the value on its \texttt{E} line.
-
-
-\begin{tabularx}{\textwidth}{|X|X|}
-\hline
-Failing test & Value on the \texttt{E} line \\ \hline
- & \\[4mm] \hline
- & \\[4mm] \hline
- & \\[4mm] \hline
- & \\[4mm] \hline
- & \\[4mm] \hline
- & \\[4mm] \hline
-\end{tabularx}
-
-\section*{Part B. Repair}
-Time is 10 minutes. Fix \texttt{median.py} until every test passes. Keep every test as strict as before. Then swap laptops with another pair and try to add a test that breaks their function.
-
-What was wrong in the original code?\wl\wl\wl
-
-Which new test did you try on the other pair?\wl
-
-\section*{Part C. Docstring}
-Time is 8 minutes. Add a docstring that states the purpose, argument, return value, and error. Add two doctests. Run
-\begin{lstlisting}
-python3 -m pytest --doctest-modules median.py test_median.py
-\end{lstlisting}
-How many tests passed, and why that number?\wl\wl
-
-\section*{Part D. Group Function}
-Time is 12 minutes. Form groups of 3 or 4 on one laptop in the \texttt{week4} folder. Roles are Tester (writes tests from the docstring), Coder (changes the function), Breaker (proposes new inputs), and, in a group of 4, Recorder (fills in this sheet).
-
-\begin{example}{Value range}
-Save as \texttt{spread.py}.
-\begin{lstlisting}[language=Python,numbers=left]
-def value_range(values):
-    """Return largest minus smallest, or 0 for an empty list."""
-    return max(values) - min(values)
-\end{lstlisting}
-\end{example}
-
+\section*{1. Warm-up (10 min)}
+Answer alone with the laptop closed. Nothing is graded.
 \begin{enumerate}
-  \item The Tester writes four tests in \texttt{test\_spread.py} before any code changes, covering a typical list, one value, negative values, and an empty list.
-  \item Run \texttt{python3 -m pytest test\_spread.py}. Record the result.\wl
-  \item The Coder fixes the function. Run the tests again and record the result.\wl
-  \item The Breaker proposes one more input. Write it with the expected output, then test it.\wl\wl
+\item Which file names and function names does pytest search for?\wl
+\item In a failure report, what do the lines that begin with \texttt{E} show?\wl
+\item When does a test with \texttt{with pytest.raises(ValueError):} pass?\wl
 \end{enumerate}
 
-\section*{Part E. Stretch}
-\begin{taskbox}{Parametrized test}
-Time is 5 minutes. This part is optional for fast groups. Others use the time to finish. Save as \texttt{test\_rows.py} and add rows until the list covers all four cases of part D.
-\begin{lstlisting}[language=Python,numbers=left]
-import pytest
-from spread import value_range
-
-@pytest.mark.parametrize("values, expected", [
-    ([3, 9, 4], 6),
-])
-def test_rows(values, expected):
-    assert value_range(values) == expected
+\section*{2. Assistant requests (10 min)}
+Never paste a password, a key, rows from \texttt{data} or details about people.
+\begin{enumerate}
+\item Run the lines below. The second line ends in a traceback on purpose.
+\begin{lstlisting}
+git status
+python -c "import pandas as pd; from stats import mean_rating; mean_rating(pd.DataFrame({'rating': []}))"
 \end{lstlisting}
+Last line of the traceback \hrulefill
+\item Ask the assistant to explain the traceback. One claim from the answer and the line of \texttt{stats.py} that confirms or rejects it\wl\wl
+\item Paste \texttt{load\_ratings} and ask what it takes and returns. One sentence of the answer and a way to check it\wl\wl
+\item Ask for a function \texttt{highest\_rating(ratings)} that returns the largest value of the \texttt{rating} column. Ask for the answer in the chat only. Change no file. One name after a dot in the answer\wl
+\end{enumerate}
+
+\section*{3. Tests first (7 min)}
+\begin{enumerate}
+\item Add \texttt{ratings\_per\_movie} to the \texttt{from stats import} line of \texttt{tests/test\_stats.py}. Add the tests below and save.
+\begin{lstlisting}[language=Python]
+def test_ratings_per_movie():
+    assert ratings_per_movie(RATINGS)[10] == 2
+
+
+def test_ratings_per_movie_total():
+    assert ratings_per_movie(RATINGS).sum() == 3
+\end{lstlisting}
+\item Run \texttt{python -m pytest}. Name of the error \hrulefill
+\item Commit the tests.
+\begin{lstlisting}
+git add .
+git commit -m "Add tests for ratings_per_movie"
+\end{lstlisting}
+\item Type the wrong answer below, written for this course, into \texttt{stats.py} above \texttt{def main():}. Save.
+\begin{lstlisting}[language=Python]
+def ratings_per_movie(ratings):
+    return ratings.count_by("movieId")
+\end{lstlisting}
+\item Run \texttt{python -m pytest}. Number failed \hrulefill\ Number passed \hrulefill
+\item Run \texttt{git diff}. Copy one added line.\wl
+\item Run \texttt{git restore stats.py}, then \texttt{git diff}. What is printed?\wl
+\end{enumerate}
+
+\section*{4. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{git status} and \texttt{python -m pytest}. Last line of each \wl\wl
+\end{enumerate}
+
+\section*{5. New function (16 min)}
+\begin{enumerate}
+\item Send the request below to the assistant. Put the answer in \texttt{stats.py} above \texttt{def main():} and save.
+\begin{lstlisting}
+In stats.py, write ratings_per_movie(ratings).
+ratings is the DataFrame from load_ratings.
+Return a pandas Series with the number of
+ratings for each movieId, indexed by movieId.
+Change no other code.
+\end{lstlisting}
+\item Run \texttt{git diff}. Did anything else change?\wl
+\item Run \texttt{python -m pytest}. Last line \hrulefill
+\item If the diff or a test is wrong, run \texttt{git restore stats.py}, add the missing detail to the request and repeat. Detail added, if any\wl
+\item One line of the diff checked by hand, and how it was checked\wl\wl
+\item Commit.
+\begin{lstlisting}
+git add .
+git commit -m "Add ratings_per_movie"
+\end{lstlisting}
+\end{enumerate}
+
+\section*{6. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{python -m pytest} and \texttt{git log --oneline}. Number passed \hrulefill\ Newest message \hrulefill
+\end{enumerate}
+
+\section*{7. Project part (14 min)}
+\begin{enumerate}
+\item Add \texttt{column\_names} to the import line. Add the two tests below and save.
+\begin{lstlisting}[language=Python]
+def test_row_count_empty():
+    assert row_count(RATINGS.head(0)) == 0
+
+
+def test_column_names():
+    assert column_names(RATINGS) == ["userId", "movieId", "rating", "timestamp"]
+\end{lstlisting}
+\item Run \texttt{python -m pytest}. Number passed \hrulefill
+\item Give \texttt{load\_ratings}, \texttt{row\_count}, \texttt{column\_names} and \texttt{mean\_rating} a docstring with the purpose, the argument and the return value. Write the docstring line for the return value of \texttt{column\_names}.\wl
+\item In \texttt{NOTES.md}, state that \texttt{ratings\_per\_movie} was written by an AI coding assistant, and copy the line of the diff checked by hand.
+\item Run the lines in order.
+\begin{lstlisting}
+python -m pytest
+git status
+git diff
+git add .
+git commit -m "Finish tests, docstrings and note"
+git push
+\end{lstlisting}
+\end{enumerate}
+
+\begin{taskbox}{Stretch item}
+Write a test for \texttt{highest\_rating} on \texttt{RATINGS} before asking the assistant for the function. Expected value and a reason\wl\wl
 \end{taskbox}
-How many tests does pytest report, and why?\wl\wl
-
-\newpage
-\section*{Exit Questions}
-Time is 5 minutes.
-\begin{enumerate}
-  \item What names let pytest find a test without configuration?\wl\wl
-  \item Give two edge cases for median.\wl\wl
-  \item How is an expected error tested?\wl\wl
-\end{enumerate}
 \end{document}

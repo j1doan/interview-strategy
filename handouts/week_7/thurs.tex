@@ -1,163 +1,138 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\lstset{basicstyle=\ttfamily\scriptsize,aboveskip=3pt,belowskip=0pt}
-\setlength{\parskip}{2pt}
-\title{Docker Images and Containers}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{SQLite Joins}
 \meeting{Week 7, Thursday}
-\begin{document}\maketitle
-\newcommand{\wline}{\par\vspace{15pt}\hrule}
-\newcommand{\wlines}{\wline\wline\wline}
+\begin{document}
+\maketitle
 
-Group members (pairs or groups of 3 to 4)\wline\wline
-\medskip
+Name \hrulefill
 
-\begin{notebox}[Group work]
-All work happens in class and takes 60 minutes. One shared laptop per group is enough. Rotate the keyboard at the start of each part. Type in a bash or zsh terminal (WSL2 on Windows).
-\end{notebox}
-
-\begin{tabularx}{\textwidth}{lXr}
-\toprule
-Part & Content & Minutes \\
-\midrule
-1 & Docker check & 7 \\
-2 & Container experiments & 10 \\
-3 & Image build & 14 \\
-4 & Folder mount & 8 \\
-5 & Group cache exercise & 16 \\
-6 & Exit questions & 5 \\
-\bottomrule
-\end{tabularx}
-
-\section*{1. Docker check (7 minutes)}
-Predict the output of the last command, then run all three.
-\begin{lstlisting}
-docker --version
-docker run hello-world
-docker run --rm python:3.12-slim python -c "print(2 + 2)"
-\end{lstlisting}
-Prediction and result\wline\wline
-
-\section*{2. Container experiments (10 minutes)}
-Open a shell in a new container, make a file, and leave.
-\begin{lstlisting}
-docker run -it --rm python:3.12-slim bash
-python --version
-touch /note.txt
-ls /
-exit
-\end{lstlisting}
-Python version inside the container\wline
-
-Predict whether \texttt{note.txt} appears in a second container. Then run the first command again, followed by \texttt{ls /} and \texttt{exit}.\wline\wline
-
-Explain the result using the words image and container.\wlines
-
-\section*{3. Image build (14 minutes)}
-Make a folder \texttt{movie-count} with a subfolder \texttt{data}, and copy \texttt{movies.csv} (synthetic data from the instructor) into \texttt{data}. Create these four files in \texttt{movie-count}.
-
-\texttt{count.py}
-\begin{lstlisting}[language=Python,numbers=left]
-import csv
-from collections import Counter
-
-counts = Counter()
-with open("data/movies.csv", newline="") as f:
-    for row in csv.DictReader(f):
-        counts.update(row["genres"].split("|"))
-for genre, n in counts.most_common(3):
-    print(genre, n)
-\end{lstlisting}
-\texttt{requirements.txt} (stands in for a project's package list)
-\begin{lstlisting}
-tabulate==0.9.0
-\end{lstlisting}
-\texttt{.dockerignore}
-\begin{lstlisting}
-data/
-\end{lstlisting}
-\texttt{Dockerfile} (no extension)
-\begin{lstlisting}
-FROM python:3.12-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY count.py .
-CMD ["python", "count.py"]
-\end{lstlisting}
-Build the image from inside \texttt{movie-count}, then list images.
-\begin{lstlisting}
-docker build -t movie-count:v1 .
-docker images
-\end{lstlisting}
-Next to each Dockerfile line above, write in a few words what the line does.
-
-\section*{4. Folder mount (8 minutes)}
-Predict the result of each command before pressing Enter.
-\begin{lstlisting}
-docker run --rm movie-count:v1
-docker run --rm -v "$(pwd)/data:/app/data" movie-count:v1
-\end{lstlisting}
-Output of the first command, last line only\wline\wline
-
-Output of the second command\wlines
-
-Why do the two results differ?\wline\wline
-
-\section*{5. Cache exercise (16 minutes)}
-\begin{tabularx}{\textwidth}{lX}
-\toprule
-Role & Task \\
-\midrule
-Driver & Types the commands \\
-Predictor & States which build steps will be repeated before each build \\
-Checker & Reads the build output and finds each step marked \texttt{CACHED} \\
-Recorder & Fills in the tables \\
-\bottomrule
-\end{tabularx}
-
-In a group of 3, the checker also records. In a pair, one drives and the other holds the remaining roles. Rotate roles after each change.
-
-\subsection*{Cache predictions (10 minutes)}
-Make the changes one after another. Before change C, move the line \texttt{COPY count.py .}, rewritten as \texttt{COPY . .}, above the \texttt{RUN} line and build once. Then edit \texttt{count.py} and build again. Restore the original order afterwards.
-\begin{lstlisting}
-docker build -t movie-count:v2 .
-\end{lstlisting}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.36\textwidth}XX}
-\toprule
-Change & Predicted repeated steps & Observed repeated steps \\
-\midrule
-A. Add \texttt{print("done")} at the end of \texttt{count.py} & & \\[30pt]
-B. Add a blank line to \texttt{requirements.txt} & & \\[30pt]
-C. Wrong order, then edit \texttt{count.py} & & \\[30pt]
-\bottomrule
-\end{tabularx}
-
-\subsection*{Background container (6 minutes)}
-\begin{lstlisting}
-docker run -d --name nap python:3.12-slim \
-  python -u -c "import time; print('started'); time.sleep(300)"
-docker ps
-docker logs nap
-docker stop nap
-docker ps
-docker ps -a
-docker rm nap
-\end{lstlisting}
-What differs between the output of \texttt{docker ps} and \texttt{docker ps -a} after the stop?\wline\wline
+\section*{1. Warm Up (10 min)}
+Ungraded. Work alone with the laptop closed. Write each query on paper. The table \texttt{ratings} has the columns \texttt{user\_id}, \texttt{movie\_id}, \texttt{rating} and \texttt{rating\_time}.
+\begin{enumerate}
+\item The number of rows with a rating of 5.0.\wl\wl
+\item The number of rows for each rating value.\wl\wl\wl
+\item For each \texttt{user\_id}, the number of rows with a rating of at least 4.\wl\wl\wl
+\end{enumerate}
 
 \newpage
-\begin{taskbox}{Optional stretch}
-For fast groups. Change \texttt{count.py} so the number of genres printed comes from the environment variable \texttt{TOP}, with 3 as the value when \texttt{TOP} is not set. Python reads a variable with \texttt{os.environ.get("TOP", "3")}, after \texttt{import os}. Build with tag \texttt{v3} and run with the mount and \texttt{-e TOP=5}. Write the output.
+\begin{keyidea}[Analogy]
+A join matches ticket stubs to seats by \texttt{movieId}.
+\end{keyidea}
+In the database, the column \texttt{movieId} is named \texttt{movie\_id}.
+
+\subsection*{Terms defined in Week 7}
+A primary key is a column whose value is different in every row, so the value identifies one row.
+
+A foreign key is a column in one table that holds primary key values from a second table.
+
+A join is a query that combines rows from two tables by matching a foreign key to a primary key.
+
+\section*{2. Joins (10 min)}
+Practice tables \texttt{movies} (left) and \texttt{ratings} (right), typed by hand.
+
+\medskip
+\begin{tabular}{cl}
+\toprule \texttt{movie\_id} & \texttt{title} \\ \midrule
+10 & A (2000) \\ 20 & B (2001) \\ \bottomrule
+\end{tabular}\qquad
+\begin{tabular}{cccc}
+\toprule \texttt{user\_id} & \texttt{movie\_id} & \texttt{rating} & \texttt{rating\_time} \\ \midrule
+1 & 10 & 5.0 & 2 \\ 1 & 20 & 3.0 & 1 \\ 2 & 10 & 4.0 & 3 \\ \bottomrule
+\end{tabular}
+
+\begin{enumerate}
+\item Name the primary key of \texttt{movies} and the foreign key of \texttt{ratings}.\wl
+\item On paper, write the title and rating pairs of an inner join of the two tables.\wl\wl
+\item Add question 8 to \texttt{sql/queries.sql} below question 7, with a comment line, and run the file. Question 8 asks for the title and rating of every row with \texttt{user\_id} equal to 1.
+\begin{lstlisting}[language=SQL]
+SELECT movies.title, ratings.rating
+FROM ratings
+INNER JOIN movies
+  ON ratings.movie_id = movies.movie_id
+WHERE ratings.user_id = 1;
+\end{lstlisting}
+\item Write the rows question 8 returns on the practice tables.\wl
+\end{enumerate}
+
+\section*{3. Checkpoint (3 min)}
+Work silently. Run \texttt{python run\_sql.py sql/queries.sql}.
+\begin{enumerate}
+\item First row printed under question 8 \hrulefill
+\end{enumerate}
+
+\newpage
+\section*{4. Python (7 min)}
+\begin{enumerate}
+\item Copy the supplied file \texttt{read\_sql.py} into \texttt{movie-stats} and run \texttt{python read\_sql.py}. Column names printed \hrulefill
+\item Which earlier question gives the same counts? \hrulefill
+\item Replace the query string with the join below, run, and write the column names. Then restore the original string.\wl
+\begin{lstlisting}[language=Python]
+"""SELECT movies.title, COUNT(*) AS n FROM ratings
+INNER JOIN movies ON ratings.movie_id = movies.movie_id
+GROUP BY movies.movie_id ORDER BY n DESC LIMIT 10"""
+\end{lstlisting}
+\item Type of object returned by \texttt{pd.read\_sql} \hrulefill
+\end{enumerate}
+
+\section*{5. Checkpoint (3 min)}
+Work silently. Run \texttt{python read\_sql.py}.
+\begin{enumerate}
+\item Name of the second column \hrulefill
+\end{enumerate}
+
+\section*{6. Lab (16 min)}
+\begin{enumerate}
+\item Add question 9, the ten titles with the most ratings, with the counts. Write the line that groups the rows.\wl
+\item Add question 10, the ten titles with the highest mean rating, with the means. Write the query.\wl\wl\wl\wl
+\item Run the whole file. Number of queries that print without an error \hrulefill
+\item On the practice tables, write the results of questions 9 and 10.\wl\wl
+\item A movie has one rating, a 5.0. What is its mean, and why read question 10 with care?\wl\wl
+\end{enumerate}
+
+\begin{taskbox}{Stretch item}
+A \texttt{LEFT JOIN} keeps every row of the table written before it. In \texttt{sql/check.sql}, list every movie with its number of ratings, including zero, smallest first, limited to 20.
+\begin{lstlisting}[language=SQL]
+SELECT movies.title, COUNT(ratings.movie_id) AS n
+FROM movies
+LEFT JOIN ratings ON ratings.movie_id = movies.movie_id
+GROUP BY movies.movie_id
+ORDER BY n
+LIMIT 20;
+\end{lstlisting}
+Add a movie 30 with no ratings to the practice table on paper. What is its row in the result?\wl
 \end{taskbox}
-\wlines
 
-\section*{6. Exit questions (5 minutes)}
-Remove containers made today (\texttt{docker ps -a} lists them). Then answer.
+\newpage
+\section*{7. README push (9 min)}
+\begin{enumerate}
+\item In \texttt{README.md}, give the command for each part of the project.
+\begin{lstlisting}
+python stats.py data/ratings.csv
+python -m pytest
+docker build -t movie-stats:week5 .
+docker run -v "$(pwd)/data:/app/data" movie-stats:week5
+python load_db.py
+python run_sql.py sql/queries.sql
+python read_sql.py
+\end{lstlisting}
+\item Run \texttt{python -m pytest}. Last line of the output \hrulefill
+\item Run \texttt{git status}. Check that \texttt{movies.db} and \texttt{data/} are not listed.
+\item Run the commands.
+\begin{lstlisting}
+git add .
+git commit -m "Add SQLite queries"
+git push
+\end{lstlisting}
+\item Reason for leaving \texttt{movies.db} out of Git\wl\wl
+\end{enumerate}
 
-What is the difference between an image and a container?\wline\wline
-
-What does \verb|-v "$(pwd)/data:/app/data"| do?\wline\wline
-
-Why is \texttt{requirements.txt} copied before the program?\wline\wline
+\section*{8. Checkpoint (3 min)}
+Work silently. Run \texttt{git status}.
+\begin{enumerate}
+\item Last line of the output \hrulefill
+\end{enumerate}
 \end{document}

@@ -1,190 +1,181 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\setlist{nosep}
-\title{Mock Coding and SQL Interviews}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt}
+\setlength{\emergencystretch}{3em}
+\title{Mock Interviews on Functions}
 \meeting{Week 10, Tuesday}
 \begin{document}
 \maketitle
 
 \begin{objectives}
 By the end of the meeting each student can
-\begin{enumerate}
-\item solve a new short problem aloud, from clarifying questions to a tested function;
-\item write a join query with grouping and predict its rows before running it;
+\begin{enumerate}[nosep]
+\item open a question on a project function by restating, asking, giving an example and planning;
+\item write and test the function while describing each step aloud;
 \item give feedback tied to a minute or a line of code.
 \end{enumerate}
 \end{objectives}
 
 \tableofcontents
 
-\section{Room Preparation}
-\begin{itemize}
-\item Slides \texttt{D:/course/slides/19\_mock\_coding\_sql.pdf}.
-\item Worksheet \texttt{D:/course/handouts/week\_10/tues.pdf}, one copy per student. Print single-sided so that packets can be kept covered.
-\item Python 3 on laptops. Check with \texttt{python3 --version} (or \texttt{python}). The script in Part B needs only the standard \texttt{sqlite3} module.
-\item Post the Part B script as \texttt{gear.py} where students can copy it.
-\item A visible timer, and spare paper.
+\section{Room preparation}
+\begin{itemize}[nosep]
+\item Project the deck \texttt{slides/19\_mock\_functions.pdf}.
+\item Print the worksheet \texttt{handouts/week\_10/tues.pdf}, one per student, single-sided so that packets stay covered.
+\item Rehearse the five commands \texttt{mkdir}, \texttt{cd}, \texttt{source}, \texttt{python3 practice.py} and \texttt{python -m pytest test\_practice.py}.
+\item Post the invented table from Part 1 where students can copy it. No dataset is used.
+\item Check that the project environment holds pandas and pytest.
+\item Bring a visible timer.
 \end{itemize}
-
 \section{Timing}
-\begin{tabularx}{\linewidth}{rlX}
+\begin{tabularx}{\linewidth}{llX}
 \toprule
-Minutes & Block & Content\\
+Minutes & Length & Content \\
 \midrule
-30 & Slides & Format 1--2, opening 3--4, interviewer 5--6, patterns 7--9, worked mock 10--14, SQL 15--17, stuck moments 18, feedback 19--20\\
-7 & Part A & Pattern warm-up\\
-12 & Part B & SQL in pairs\\
-36 & Part C & Three mock coding rounds of 12\\
-5 & Part D & Exit questions\\
-\midrule
-90 & Total & \\
+0--9 & 9 & Slides 1--4. Example story, analogy, round format \\
+9--20 & 11 & Slides 5--9. Opening, procedure, worked mock \\
+20--28 & 8 & Slide 10. Part 1, guided practice \\
+28--32 & 4 & Slides 11--12. Interviewer role, stuck moments \\
+32--35 & 3 & Slide 13. Part 2, checkpoint \\
+35--37 & 2 & Slide 14. Feedback sheet \\
+37--49 & 12 & Slide 15. Part 3, round 1 \\
+49--61 & 12 & Slide 16. Part 4, round 2 \\
+61--64 & 3 & Slide 17. Part 5, checkpoint \\
+64--76 & 12 & Slide 18. Part 6, round 3 \\
+76--87 & 11 & Slide 19. Part 7, second attempt and exit questions \\
+87--90 & 3 & Slide 20. Recap and preview of Thursday \\
 \bottomrule
 \end{tabularx}
+The lengths sum to 90 minutes.
 
-The optional stretch has no time of its own.
+\section{Story and analogy}
+\subsection*{Example story}
+A candidate in a practice interview is asked for a function that returns the mean rating in a table. The candidate types in silence, and the interviewer cannot tell where help is needed. On a second attempt the candidate speaks while coding, names the detail that is missing and receives help with it. Use the story on slide 1 and return to it on slides 11, 12 and 20.
 
-\section{Teaching Notes}
-\subsection*{Opening and Interviewer, slides 1--6}
-Play a 1 minute interviewer for a volunteer and stay quiet after the prompt. Student interviewers tend to explain the solution; ask them to use the hints in order.
+\subsection*{Analogy}
+A mock interview is a dress rehearsal.
 
-\subsection*{Patterns, slides 7--9}
-Ask for the pattern before revealing the right column of slide 7. Trace slide 9 with an actual list, using \texttt{append} and \texttt{pop}.
+A rehearsal runs the whole performance while problems can still be fixed. A frozen moment or a skipped empty case in a mock round is a finding of this kind.
 
-\subsection*{Worked Mock, slides 10--14}
-Type the function live after the room has proposed a plan. A common slip is testing only whether each letter exists, which accepts \texttt{noon} from \texttt{nose}. Keep this section moving so that SQL gets its time.
+\section{Teaching notes}
+\begin{itemize}[nosep]
+\item For the worked mock on slides 7--9, play the candidate and let one volunteer read the question. Answers are that zero rows raise \texttt{ValueError} and that no rounding is done.
+\item Call minutes 2, 9 and 12 of every round. Stop coding at minute 9.
+\item Student interviewers tend to explain the solution. Point them to the numbered hints.
+\item A group of 4 shares the candidate role in round 3 and uses turns of about 2 minutes in Part 7.
+\end{itemize}
 
-\subsection*{SQL, slides 15--17}
-Run the query with \texttt{LEFT JOIN}, then change the keyword and rerun. Students may write the join condition in the wrong place or count rows with \texttt{COUNT(*)}.
+\section{Answer key}
+\subsection*{Part 1}
+\begin{enumerate}[nosep]
+\item No written answer. The folder exists and the environment is active.
+\item No written answer. The file holds six rows.
+\item Any small table and count, such as three rows giving 3.
+\item \texttt{6}
+\item \texttt{['userId', 'movieId', 'rating', 'timestamp']}
+\end{enumerate}
+\begin{lstlisting}[language=Python]
+def row_count(ratings):
+    return len(ratings)
 
-\subsection*{Part A and Part B}
-Take one answer per row of Part A after 5 minutes. In Part B, ask each pair for predicted rows before they run anything.
-
-\subsection*{Part C}
-Call minutes 2, 9 and 12 in every round. Walk between groups and check that candidates cannot see the packet. Stop coding at minute 9 even if the function is unfinished.
-
-\newpage
-\section{Answer Key}
-\subsection*{Part A}
-The rows in order are hash map, start an empty dictionary and add one per word. Two pointers, put an index at each end. Stack, push each edit and pop the latest. Join, use \texttt{LEFT JOIN} from products to orders, then group by product.
-
-\subsection*{B1}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.name, COUNT(l.mid) AS n FROM members AS m
-LEFT JOIN loans AS l ON l.mid = m.mid
-GROUP BY m.mid, m.name ORDER BY n DESC, m.name;
+def column_names(ratings):
+    return list(ratings.columns)
 \end{lstlisting}
+\subsection*{Part 2}
+\begin{enumerate}[nosep]
+\item \texttt{6}, then \texttt{['userId', 'movieId', 'rating', 'timestamp']}.
+\end{enumerate}
+\subsection*{Observer sheet}
+Minutes and comments depend on the round. A useful comment names a minute or a line, such as ``minute 1, asked about the empty table.''
+\subsection*{Part 3}
+\begin{enumerate}[nosep]
+\item Any question that was asked, such as the type of the result or the empty table.
+\end{enumerate}
+\subsection*{Part 4}
+\begin{enumerate}[nosep]
+\item Any prediction from Packet 2, such as movie 30 with 3 before movie 10 with 2.
+\end{enumerate}
+\subsection*{Part 5}
+\begin{enumerate}[nosep]
+\item The line depends on the last \texttt{print} call. Member 2 sees the result of the last Round 2 test that was printed. Member 3 sees the list of column names.
+\item One concrete change or observation.
+\end{enumerate}
+\subsection*{Part 6}
+\begin{enumerate}[nosep]
+\item A line reporting \texttt{3 passed}, followed by a run time.
+\end{enumerate}
+\subsection*{Part 7}
+\begin{enumerate}[nosep]
+\item The change named in feedback.
+\item Whether it appeared, with the moment.
+\item Any two of saying what is unclear, working a tiny case, checking one line and asking for a hint.
+\item A prediction made first shows what correct means and keeps the output from being accepted just because it appeared.
+\item One example is ``What are you thinking right now?''
+\end{enumerate}
+\subsection*{Stretch item}
+The expected sum is 6.
+\begin{lstlisting}[language=Python]
+from practice import RATINGS, ratings_per_movie
 
-Output of the script's print loop
-\begin{lstlisting}[language=]
-('Ana', 3)
-('Ben', 1)
-('Chi', 1)
-('Dee', 0)
+def test_ratings_per_movie_total():
+    assert ratings_per_movie(RATINGS).sum() == 6
 \end{lstlisting}
-
-\subsection*{B2}
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.name, SUM(l.days) AS total FROM members AS m
-INNER JOIN loans AS l ON l.mid = m.mid
-WHERE l.days > 1
-GROUP BY m.mid, m.name ORDER BY total DESC, m.name LIMIT 2;
-\end{lstlisting}
-
-Rows \texttt{('Ben', 6)} and \texttt{('Ana', 5)}.
 
 \subsection*{Packet 1}
-\begin{lstlisting}[language=Python,numbers=left]
-def sorted_squares(nums):
-    result = [0] * len(nums)
-    left, right = 0, len(nums) - 1
-    for k in range(len(nums) - 1, -1, -1):
-        if abs(nums[left]) > abs(nums[right]):
-            result[k] = nums[left] ** 2
-            left += 1
-        else:
-            result[k] = nums[right] ** 2
-            right -= 1
-    return result
+\begin{lstlisting}[language=Python]
+def ratings_per_movie(ratings):
+    return ratings.groupby("movieId").size()
 \end{lstlisting}
-
-Results in packet order are \texttt{[0, 1, 9, 16, 100]}, \texttt{[]}, \texttt{[4, 9, 25]}, \texttt{[4, 4]}. Time is $O(n)$ for $n$ values. Squaring and then calling \texttt{sorted} is a correct slower plan at $O(n \log n)$.
+Results are the counts 2, 1 and 3 for movies 10, 20 and 30, then 3, then 0. Follow-up. The counts add up to the number of rows, 6.
 
 \subsection*{Packet 2}
-\begin{lstlisting}[language=Python,numbers=left]
-def typed(keys):
-    out = []
-    for ch in keys:
-        if ch != "#":
-            out.append(ch)
-        elif out:
-            out.pop()
-    return "".join(out)
+\begin{lstlisting}[language=Python]
+def top_movies(ratings, n):
+    counts = ratings.groupby("movieId").size()
+    ordered = counts.sort_values(ascending=False)
+    return ordered.head(n)
 \end{lstlisting}
-
-Results are \texttt{"car"}, \texttt{""}, \texttt{"a"}, \texttt{""}, \texttt{"d"}. Time is $O(n)$ for $n$ key presses.
+Results are movie 30 with 3 then movie 10 with 2, then 3, then 0. Follow-up. The first test catches an ascending sort, which gives movie 20 and then movie 10.
 
 \subsection*{Packet 3}
-\begin{lstlisting}[language=Python,numbers=left]
-def first_repeat(items):
-    seen = set()
-    for x in items:
-        if x in seen:
-            return x
-        seen.add(x)
-    return None
+\begin{lstlisting}[language=Python]
+def mean_rating(ratings):
+    if len(ratings) == 0:
+        raise ValueError("no ratings")
+    return float(ratings["rating"].mean())
 \end{lstlisting}
+\begin{lstlisting}[language=Python]
+import pytest
 
-Results are \texttt{"a"}, \texttt{None}, \texttt{None}, \texttt{"z"}.
+from practice import RATINGS, mean_rating
 
-\subsection*{Observer Sheet}
-Entries depend on the round. A useful entry names a minute and an action, such as ``minute 4, tested the empty list before running.''
+def test_mean_rating():
+    assert mean_rating(RATINGS) == 3.5
 
-\subsection*{Stretch}
-S1 returns \texttt{('Dee',)}.
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.name FROM members AS m
-LEFT JOIN loans AS l ON l.mid = m.mid
-WHERE l.mid IS NULL;
+def test_mean_rating_one_row():
+    assert mean_rating(RATINGS.head(1)) == 4.0
+
+def test_mean_rating_empty():
+    with pytest.raises(ValueError):
+        mean_rating(RATINGS.head(0))
 \end{lstlisting}
+Results are 3.5, 4.0 and a \texttt{ValueError}, and pytest reports 3 passed. Follow-up. A returned zero would look like a real mean although no rating exists.
 
-S2. \texttt{same\_text("ab\#c", "ad\#c")} is \texttt{True} and \texttt{same\_text("a\#", "a")} is \texttt{False}.
-\begin{lstlisting}[language=Python,numbers=left]
-def same_text(a, b):
-    return typed(a) == typed(b)
-\end{lstlisting}
-
-S3 gives \texttt{(1, 3)} for \texttt{["b", "a", "c", "a", "b"]} and \texttt{None} for \texttt{["a"]}.
-\begin{lstlisting}[language=Python,numbers=left]
-def repeat_positions(items):
-    seen = {}
-    for i, x in enumerate(items):
-        if x in seen:
-            return (seen[x], i)
-        seen[x] = i
-    return None
-\end{lstlisting}
-
-\subsection*{Exit Questions}
-D1. They differ when a row of the left table has no match. \texttt{LEFT JOIN} keeps it with \texttt{NULL} in the right columns.
-
-D2. Any two of saying what is unclear, working a tiny case, writing a slow solution, asking for a hint.
-
-D3. The set version takes expected $O(n)$ time, with at most one membership check and one insertion per value, each expected constant time. A version that searches the earlier part of the list for every value can take $O(n^2)$.
-
-\subsection*{Common Errors}
+\section{Common errors}
 \begin{pitfall}
-\begin{itemize}
-\item B1 with \texttt{INNER JOIN} loses Dee. With \texttt{COUNT(*)}, Dee shows 1.
-\item B2 without \texttt{WHERE} counts the loans of 1 day and changes the totals.
-\item Packet 1 comparing the raw values instead of absolute values fails on negative numbers. A loop that stops while one value remains leaves a zero.
-\item Packet 2 popping an empty list raises \texttt{IndexError} on \texttt{"\#a"}.
-\item Packet 3 adding the value before checking returns the first item every time.
+\begin{itemize}[nosep]
+\item No output from \texttt{python3 practice.py} means that no \texttt{print} call exists or the file is unsaved.
+\item For \texttt{ModuleNotFoundError} or \texttt{No module named pytest}, repeat the \texttt{source} command.
+\item A \texttt{KeyError} usually comes from a misspelled column name such as \texttt{movieID}.
+\item An ascending sort in Packet 2 lists movie 20 first.
+\item A call that raises \texttt{ValueError} left in \texttt{practice.py} stops the import in the test file. Delete that line.
+\item If the test file cannot import \texttt{practice}, check with \texttt{pwd} that the terminal is in the \texttt{mock} folder.
 \end{itemize}
 \end{pitfall}
 
-\subsection*{Tooling Fallback}
+\subsection*{Tooling fallback}
 \begin{notebox}
-If Python fails on a laptop, pair with a neighbor. If it fails for the room, run Part C on paper with a hand trace of each test input, and have pairs write the Part B queries and predicted rows for checking on the instructor machine.
+A student whose laptop cannot run pandas pairs with a neighbor. If the room cannot run it, hold the rounds on paper and trace each test by hand against the six rows.
 \end{notebox}
 \end{document}

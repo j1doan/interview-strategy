@@ -1,155 +1,139 @@
 % !TeX root = tues.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\newcommand{\wl}{\par\vspace{7mm}\hrule}
-\title{GitHub Profile and Resume}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{Tests and Docstrings}
 \meeting{Week 4, Tuesday}
-\begin{document}\maketitle
+\begin{document}
+\maketitle
 
-Names \hrulefill
+Name \hrulefill
 
-\vspace{3mm}
-Group members \hrulefill
+\begin{keyidea}[Analogy]
+A test is tasting food before serving it.
+\end{keyidea}
 
-This worksheet is done in class. Total time is 60 minutes. The strings that look like keys are fake. Never type a real key.
+\subsection*{Terms defined in Week 4}
+A test is a Python function that calls another function with a known input and checks the output with an assert statement.
 
-\section*{Warm-up}
-Time is 5 minutes. Work in pairs.
+pytest is a Python package that finds every test in a project, runs each test, and reports which tests failed and why.
+
+An edge case is an input at the limit of what a function accepts, such as an empty list or a list with one value.
+
+A docstring is the text in triple quotes on the first line of a function. The docstring states what the function does, the arguments and the return value.
+
+An autograder is a program that runs a set of tests against a student submission and reports a score. Gradescope is the website UC San Diego courses use to run autograders.
+
+\section*{1. First tests (12 min)}
 \begin{enumerate}
-  \item Circle each item that should stay out of a repository.
+\item Run the lines one at a time.
+\begin{lstlisting}
+cd ~/movie-stats
+source .venv/bin/activate
+pip install pytest
+pip freeze > requirements.txt
+mkdir tests
+\end{lstlisting}
+First word of the last line printed by \texttt{pip install} \hrulefill
+\item In VS Code, create \texttt{tests/test\_stats.py} with the code below and save.
+\begin{lstlisting}[language=Python]
+import pandas as pd
 
-  an API key \quad a README \quad a database password \quad a \texttt{.env} file with a token \quad a list of movie genres
-  \item Write a better repository name for \texttt{hw3\_final}, a program that plots tide heights.\wl
+from stats import mean_rating, row_count
+
+RATINGS = pd.DataFrame(
+    {"userId": [1, 1, 2], "movieId": [10, 20, 10],
+     "rating": [4.0, 5.0, 3.0], "timestamp": [1, 2, 3]})
+
+
+def test_row_count():
+    assert row_count(RATINGS) == 3
+
+
+def test_mean_rating():
+    assert mean_rating(RATINGS) == 4.0
+\end{lstlisting}
+\item Run \texttt{python -m pytest}. Number of items collected \hrulefill\ Last line \hrulefill
+\item Reason that the expected mean is \texttt{4.0}\wl
 \end{enumerate}
 
-\section*{Part A. Secret Drill}
-Time is 20 minutes. Work in pairs. One person types and the other reads the steps and predicts. Swap at step 4.
+\section*{2. Edge cases (11 min)}
+\begin{enumerate}
+\item Add \texttt{import pytest} below \texttt{import pandas as pd}. Add the two tests below at the end of the file and save.
+\begin{lstlisting}[language=Python]
+def test_mean_rating_one_row():
+    assert mean_rating(RATINGS.head(1)) == 4.0
 
-Step 1. Make a new throwaway repository.
-\begin{lstlisting}
-mkdir ~/leak
-cd ~/leak
-git init
-\end{lstlisting}
-Step 2. Create \texttt{load.py} in an editor with these two lines, then commit it.
-\begin{lstlisting}[language=Python,numbers=left]
-API_KEY = "FAKE-12345"
-print("loading ratings")
-\end{lstlisting}\begin{lstlisting}
-git add load.py
-git commit -m "Add loader"
-\end{lstlisting}
-Step 3. Change \texttt{load.py} to these three lines, then commit.
-\begin{lstlisting}[language=Python,numbers=left]
-import os
-key = os.environ["API_KEY"]
-print("loading ratings")
-\end{lstlisting}\begin{lstlisting}
-git commit -am "Read key from environment"
-\end{lstlisting}
-\newpage
-Step 4. Predict, then run. Is the fake key gone? Press \texttt{q} to leave the log viewer.
-\begin{lstlisting}
-git grep FAKE-12345
-git log --oneline -S FAKE-12345
-git log -p -S FAKE-12345
-\end{lstlisting}
-What did you predict, and what did you see?\wl\wl
 
-Step 5. Run the program twice and explain the difference.
-\begin{lstlisting}
-python3 load.py
-API_KEY=abc python3 load.py
+def test_mean_rating_empty():
+    with pytest.raises(ValueError):
+        mean_rating(RATINGS.head(0))
 \end{lstlisting}
-Explanation\wl\wl
+\item Run \texttt{python -m pytest} before changing \texttt{stats.py}. Copy the line that begins with \texttt{E}.\wl
+\item In \texttt{stats.py}, add the two lines below inside \texttt{mean\_rating}, above \texttt{return}, and save.
+\begin{lstlisting}[language=Python]
+    if len(ratings) == 0:
+        raise ValueError("no ratings")
+\end{lstlisting}
+\item Run \texttt{python -m pytest} again. Last line \hrulefill
+\item Number of rows in \texttt{RATINGS.head(0)} \hrulefill
+\end{enumerate}
 
-Step 6. Commit a settings file by mistake, then repair it.
+\section*{3. Checkpoint (4 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{python -m pytest}. Items collected \hrulefill\ Passed \hrulefill
+\end{enumerate}
+
+\section*{4. Readable code (12 min)}
+\begin{enumerate}
+\item Directly under the line \texttt{def mean\_rating(ratings):}, write or complete a docstring with the purpose, the argument, the return value and the \texttt{ValueError}. Save, then copy the first line of the docstring.\wl
+\item Run the command below. The option \texttt{-c} runs the Python code written in the quotation marks. Press \texttt{q} if a viewer stays open. One thing the output tells a reader\wl
 \begin{lstlisting}
-echo "API_KEY=FAKE-67890" > .env
-git add .env
-git commit -m "Add settings"
-echo ".env" >> .gitignore
-git check-ignore -v .env
-git rm --cached .env
-git check-ignore -v .env
-git add .gitignore
-git commit -m "Stop tracking .env"
+python -c "from stats import mean_rating; help(mean_rating)"
+\end{lstlisting}
+\item Rewrite the function below with names that say what the values hold.
+\begin{lstlisting}[language=Python]
+def f(d):
+    x = d["rating"].max()
+    return x
+\end{lstlisting}
+\wl\wl\wl
+\item Write a test name for the highest rating of a table with one row.\wl
+\item Run \texttt{python -m pytest}. Last line \hrulefill
+\end{enumerate}
+
+\section*{5. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run the \texttt{help} command again and then the tests. Are both results as expected? Describe any difference.\wl\wl
+\end{enumerate}
+
+\section*{6. Report, push (12 min)}
+The list below is an example written for this course, and a real Gradescope report has a different layout [sorry].
+\begin{lstlisting}
+test_row_count            passed
+test_mean_rating          passed
+test_mean_rating_empty    failed
+\end{lstlisting}
+\begin{enumerate}
+\item Name of the failed test \hrulefill
+\item Input to try first on the laptop \hrulefill
+\item In \texttt{README.md}, add one sentence about the tests and the line \texttt{python -m pytest}. Save.
+\item Run the lines in order. Check that no file in \texttt{data} or \texttt{.venv} is listed.
+\begin{lstlisting}
+python -m pytest
 git status
-ls -a
-git show HEAD~1:.env
+git diff
+git add .
+git commit -m "Add tests and docstring"
+git push
 \end{lstlisting}
-Why do the two \texttt{check-ignore} commands behave differently?\wl\wl
-
-With a real key, what is the first thing to do?\wl
-
-
-\newpage
-\section*{Part B. Resume Bullets}
-Time is 12 minutes. Each person writes on their own sheet, then asks the partner for help. Pick real things you did, such as a class exercise, a program from this course, a club, or a job. To keep details private, use made-up ones.
-
-\begin{tabularx}{\textwidth}{|c|X|X|X|}
-\hline
- & Action verb & Object and method & Result or purpose \\ \hline
-1 & & & \\[8mm] \hline
-2 & & & \\[8mm] \hline
-3 & & & \\[8mm] \hline
-\end{tabularx}
-
-
-Make one profile change (bio, profile README, repository name, or pinned repository). Without an account at hand, write the new text here. List two more changes to make later if you wish.\wl\wl\wl
-
-\newpage
-\section*{Part C. Group Review}
-Time is 13 minutes. Form groups of 3 or 4. Roles are Recruiter (asks questions), Writer (writes the group answer), Checker (tests each claim), and, in a group of 4, Timekeeper.
-
-\subsection*{Round 1}
-Time is 6 minutes. Sam is a made-up student. Sam's page shows the following.
-\begin{lstlisting}
-Repository name   final_FINALv2
-README            my project
-config.py         API_KEY = "FAKE-99999"
-Bullet 1          Worked on data stuff.
-Bullet 2          Increased efficiency by 300 percent.
-Bullet 3          Expert in Python, Git, SQL, Docker, and machine learning.
-\end{lstlisting}
-Write one problem for each of the six lines.\wl\wl\wl\wl\wl\wl
-
-\vspace{3mm}
-Rewrite bullet 1. You may invent details, and mark them as invented.\wl\wl
-
-\subsection*{Round 2}
-Time is 7 minutes. Rotate roles. Each member reads one bullet from part B. The Recruiter asks how it was done. The Checker ticks the boxes, and the author revises.
-
-\begin{tabularx}{\textwidth}{|X|c|c|c|}
-\hline
-Member & Numbers can be counted & Own part clear & No private data \\ \hline
- & & & \\[6mm] \hline
- & & & \\[6mm] \hline
- & & & \\[6mm] \hline
- & & & \\[6mm] \hline
-\end{tabularx}
-
-\section*{Part D. Stretch}
-\begin{taskbox}{Example file}
-Time is 5 minutes. This part is optional for fast groups. Others use the time to finish. In the \texttt{leak} folder, run
-\begin{lstlisting}
-echo "API_KEY=replace-me" > .env.example
-git add .env.example
-git commit -m "Add example settings"
-git check-ignore -v .env.example
-git ls-files
-git log --oneline -- .env
-\end{lstlisting}
-\end{taskbox}
-Why is \texttt{.env.example} tracked while \texttt{.env} is ignored?\wl\wl
-
-What does the last command show?\wl\wl
-
-\section*{Exit Questions}
-Time is 5 minutes.
-\begin{enumerate}
-  \item A commit deletes a password. Can someone with the repository still read it? What should the owner do?\wl\wl
-  \item \texttt{.env} is already tracked. Does adding it to \texttt{.gitignore} stop tracking it?\wl\wl
-  \item Name the three parts of a resume bullet.\wl\wl
+\item One file listed by \texttt{git status} before the commit \hrulefill
 \end{enumerate}
+
+\begin{taskbox}{Stretch item}
+Write a docstring for \texttt{row\_count} and a test that calls \texttt{row\_count} on \texttt{RATINGS.head(0)}. Write the expected result.\wl\wl
+\end{taskbox}
 \end{document}

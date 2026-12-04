@@ -1,0 +1,124 @@
+% !TeX root = project.tex
+% !LW recipe=latexmk (xelatex)
+\input{../lecturenotes}
+\newcommand\doctype{Course Project}
+\renewcommand\coursename{UC San Diego}
+\title{Data Science Tools and Skills Course Project}
+\meeting{Winter 2027}
+\renewcommand\bannerterm{}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\maketitle
+
+\section*{Overview}
+Each student builds one project across seven weeks. The project computes statistics on movie ratings, and each week adds one part to the same folder, named \texttt{movie-stats}. The work is individual. Each weekly part is due before Meeting 1 of the following week, and the Week 7 part is due one week after Meeting 2 of Week 7. A weekly part is complete when every numbered requirement is met. There is no grade.
+
+\section*{Dataset}
+The project uses \texttt{ratings.csv} and \texttt{movies.csv} from the MovieLens ml-latest-small dataset, which holds 100,836 ratings of 9,742 movies by 610 users. The ratings were made between March 29, 1996 and September 24, 2018. The source is the GroupLens ml-latest-small README. Both files are stored in the folder \texttt{data} inside the project folder.
+
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule File & Column & Meaning \\ \midrule
+\texttt{ratings.csv} & \texttt{userId} & Whole number that identifies one user \\
+ & \texttt{movieId} & Whole number that identifies one movie \\
+ & \texttt{rating} & Number from 0.5 to 5.0 in steps of 0.5 \\
+ & \texttt{timestamp} & Seconds since January 1, 1970 \\
+\texttt{movies.csv} & \texttt{movieId} & Whole number that identifies one movie \\
+ & \texttt{title} & Movie title with the release year in parentheses \\
+ & \texttt{genres} & Genre names separated by the character \texttt{|} \\
+\bottomrule
+\end{tabularx}
+
+\section*{Submission rules}
+\begin{itemize}[nosep]
+\item The Week 1 and Week 2 parts stay on the laptop and are checked in class.
+\item From Week 3 onward, each part is saved with \texttt{git add .}, \texttt{git commit -m} and \texttt{git push} on the branch \texttt{main}.
+\item The \texttt{data} folder, the \texttt{.venv} folder, \texttt{movies.db} and every API key stay out of every commit.
+\item An AI coding assistant is permitted from Meeting 2 of Week 4.
+\item From Week 4 onward, \texttt{README.md} gains the command that runs the new part.
+\end{itemize}
+
+\section*{Week 1. Program run from the terminal}
+\begin{enumerate}[nosep]
+\item A folder \texttt{movie-stats} exists in the home folder and holds a folder \texttt{data} with both CSV files.
+\item \texttt{stats.py} imports only standard library modules, such as \texttt{csv} and \texttt{sys}.
+\item \texttt{python3 stats.py data/ratings.csv} runs without an error, and the file name is read from the command line.
+\item The program prints the three lines below, with the mean rounded to two decimal places.
+\end{enumerate}
+\begin{lstlisting}
+rows: 100836
+columns: userId, movieId, rating, timestamp
+mean rating: <mean of the rating column>
+\end{lstlisting}
+
+\section*{Week 2. Functions, virtual environment, debugger and notebook}
+\begin{enumerate}[nosep]
+\item A virtual environment \texttt{.venv} has pandas installed, and \texttt{requirements.txt} is the output of \texttt{pip freeze}.
+\item \texttt{stats.py} defines \texttt{load\_ratings}, \texttt{row\_count}, \texttt{column\_names}, \texttt{mean\_rating} and \texttt{main}.
+\item \texttt{main} reads the file name from \texttt{sys.argv} and prints the same three lines as in Week 1.
+\item \texttt{stats.py} ends with an \texttt{if \_\_name\_\_ == "\_\_main\_\_":} block that calls \texttt{main}.
+\item The planted bug in \texttt{top\_movies.py} is found with the VS Code debugger and fixed.
+\item \texttt{NOTES.md} states the line number of the bug, the wrong value shown by the debugger and the corrected line.
+\item \texttt{explore.ipynb} imports \texttt{load\_ratings} and \texttt{mean\_rating}, uses the \texttt{.venv} kernel and passes Restart and Run All.
+\end{enumerate}
+
+\section*{Week 3. Repository on GitHub}
+\begin{enumerate}[nosep]
+\item \texttt{.gitignore} lists \texttt{data/}, \texttt{.venv/}, \texttt{.env} and \texttt{movies.db}, and is written before the first \texttt{git add .}
+\item A repository \texttt{movie-stats-USERNAME} exists in the course GitHub organization, with the GitHub user name in place of \texttt{USERNAME}.
+\item The branch \texttt{main} holds \texttt{stats.py}, \texttt{top\_movies.py}, \texttt{requirements.txt}, \texttt{explore.ipynb} with outputs cleared, \texttt{NOTES.md} and \texttt{.gitignore}.
+\item \texttt{README.md} states the purpose in one paragraph and gives the command that runs \texttt{stats.py}.
+\item Every commit message states the change made.
+\end{enumerate}
+
+\section*{Week 4. Tests, docstrings and one AI-written function}
+\begin{enumerate}[nosep]
+\item \texttt{tests/test\_stats.py} holds six tests for \texttt{row\_count}, \texttt{column\_names} and \texttt{mean\_rating}.
+\item One test calls \texttt{mean\_rating} on one row. Another uses \texttt{pytest.raises} to check the \texttt{ValueError} for zero rows.
+\item \texttt{load\_ratings}, \texttt{row\_count}, \texttt{column\_names} and \texttt{mean\_rating} each have a docstring stating purpose, argument and return value.
+\item Two tests for \texttt{ratings\_per\_movie}, the number of ratings for each \texttt{movieId}, are written before the function exists.
+\item The AI coding assistant writes the function, and \texttt{python -m pytest} reports eight tests passed.
+\item \texttt{NOTES.md} names the function as AI-written and states one line of \texttt{git diff} checked by hand.
+\end{enumerate}
+
+\section*{Week 5. Dockerfile and image}
+\begin{enumerate}[nosep]
+\item \texttt{Dockerfile} has the five instructions \texttt{FROM} (an official Python image with a version number), \texttt{WORKDIR /app}, \texttt{COPY} of \texttt{requirements.txt} and \texttt{stats.py}, \texttt{RUN pip install -r requirements.txt} and \texttt{CMD} running \texttt{python stats.py data/ratings.csv}.
+\item The image does not hold the \texttt{data} folder.
+\item \texttt{docker build -t movie-stats:week5 .} finishes without an error.
+\item \texttt{docker run -v "\$(pwd)/data:/app/data" movie-stats:week5} prints the three lines.
+\end{enumerate}
+
+\section*{Week 6. A job on DSMLP}
+\begin{enumerate}[nosep]
+\item \texttt{ssh} logs in to DSMLP, the repository is cloned there, and the \texttt{data} folder is copied with \texttt{scp -r}.
+\item \texttt{week6/long\_job.py} uses only the standard library and prints the time every 30 seconds, 20 times.
+\item \texttt{python3 long\_job.py > job\_output.txt} is started inside \texttt{tmux}, followed by detaching, logging out and logging in after the job ends. The sign \texttt{>} sends the printed text into a file.
+\item \texttt{week6/job\_output.txt} holds 20 lines, with 9 minutes 30 seconds between the first and last times.
+\item In the default DSMLP container, \texttt{python stats.py data/ratings.csv} prints the three lines, saved to \texttt{week6/stats\_output.txt}. [sorry] pandas in the default container.
+\item Both output files are copied to the laptop with \texttt{scp} and pushed.
+\end{enumerate}
+
+\section*{Week 7. SQLite tables and ten queries}
+\begin{enumerate}[nosep]
+\item \texttt{sql/schema.sql} creates the tables \texttt{movies} (\texttt{movie\_id} primary key, \texttt{title}, \texttt{genres}) and \texttt{ratings} (\texttt{user\_id}, \texttt{movie\_id} foreign key, \texttt{rating}, \texttt{rating\_time}).
+\item The supplied \texttt{load\_db.py} builds \texttt{movies.db}. \texttt{SELECT COUNT(*)} returns 9742 for \texttt{movies} and 100836 for \texttt{ratings}.
+\item \texttt{sql/queries.sql} answers the ten questions below, each after a comment line with the number. The supplied \texttt{run\_sql.py} runs the file.
+\item The supplied \texttt{read\_sql.py} runs one query with \texttt{pandas.read\_sql} and \texttt{sqlite3}.
+\item \texttt{README.md} gives the commands for the program, the tests, the image and the queries, and \texttt{python -m pytest} reports no failure.
+\end{enumerate}
+
+\subsection*{Ten questions}
+\begin{enumerate}[nosep]
+\item Number of rows in \texttt{ratings}.
+\item Ten rows of \texttt{ratings} with the largest \texttt{rating\_time}.
+\item Number of rows with a rating of 5.0.
+\item Mean rating over all rows.
+\item Number of rows for each rating value, ordered by rating.
+\item Ten \texttt{user\_id} values with the most rows, with the counts.
+\item Titles with \texttt{genres} equal to \texttt{Comedy}, in alphabetical order, limited to 20.
+\item Title and rating of every row with \texttt{user\_id} equal to 1.
+\item Ten titles with the most ratings, with the counts.
+\item Ten titles with the highest mean rating, with the means.
+\end{enumerate}
+As a stretch item, a \texttt{LEFT JOIN} lists every movie with its number of ratings, including zero.
+\end{document}

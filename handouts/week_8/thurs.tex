@@ -1,178 +1,113 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{pandas and Notebooks}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{Final Submission}
 \meeting{Week 8, Thursday}
-\begin{document}\maketitle
-\sloppy
-Names \hrulefill\ \hrulefill\ \hrulefill\ \hrulefill
+\begin{document}
+\maketitle
 
-\begin{notebox}[Group work]
-Work in pairs for Parts 1 and 2, and in groups of 3 or 4 from Part 3. The files \texttt{ratings.csv} and \texttt{movies.csv} hold invented data; the instructor shares them in class. Nothing here is required outside class.
-\end{notebox}
+Name \hrulefill
 
-\begin{tabular}{llr}
-\toprule
-Part & Activity & Minutes\\
-\midrule
-1 & Warm-up & 8\\
-2A & Dictionary averages & 12\\
-2B & pandas notebook & 20\\
-3 & Group mock interview & 10\\
-4 & Stretch & 5\\
-5 & Exit questions & 5\\
-\bottomrule
-\end{tabular}
+\begin{keyidea}[Analogy]
+Game save point.
+\end{keyidea}
 
-\section*{Part 1. Warm-up}
-\textit{Time, 8 minutes.}
+\section*{1. Breakage order (6 min)}
+Run \texttt{pwd} and check that the terminal is in your own \texttt{movie-stats} folder. Open \texttt{NOTES.md}. Number the entries in the order a new reader meets them.
 
-Minutes studied, as (day, minutes) pairs.
-\begin{lstlisting}
-[("Mon", 30), ("Tue", 50), ("Mon", 60), ("Wed", 20), ("Tue", 40), ("Mon", 30)]
-\end{lstlisting}
-By hand, fill in the table.
-
-\medskip
-\renewcommand{\arraystretch}{1.8}
-\begin{tabularx}{\textwidth}{|l|X|X|X|}
+\begin{tabularx}{\linewidth}{|c|X|p{0.32\linewidth}|}
 \hline
-Day & Total & Count & Mean\\\hline
-Mon & & &\\\hline
-Tue & & &\\\hline
-Wed & & &\\\hline
+No. & Entry in a few words & File where the fix belongs \\\hline
+1 & & \\[18pt]\hline
+2 & & \\[18pt]\hline
+3 & & \\[18pt]\hline
+4 & & \\[18pt]\hline
+5 & & \\[18pt]\hline
 \end{tabularx}
-\renewcommand{\arraystretch}{1}
 
 \medskip
-Mean of all six values \hrulefill
+With an empty list, compare the README with the commands for setup, program, tests, image and queries. A missing command is an entry.
 
-\medskip
-Mean of the three daily means \hrulefill
-
-\medskip
-Why do the two differ?
-
-\vspace{1.1cm}
-
-\newpage
-\section*{Part 2A. Dictionary averages}
-\textit{Time, 12 minutes.}
-
-\begin{example}{Mean by key}
-Put both CSV files in one folder and open it in VS Code. In \texttt{averages.py}, write \texttt{mean\_by\_key(pairs)}, which returns a dictionary from each key to the mean of its values. Use no packages for this function. Check these cases.
-\begin{lstlisting}[language=Python,numbers=left]
-assert mean_by_key([]) == {}
-assert mean_by_key([("A", 2.0)]) == {"A": 2.0}
-assert mean_by_key([("A", 4.0), ("B", 3.0), ("A", 5.0)]) == {"A": 4.5, "B": 3.0}
-\end{lstlisting}
-\end{example}
-Then read the ratings and find the user with the highest mean rating.
-\begin{lstlisting}[language=Python,numbers=left]
-import csv
-
-with open("ratings.csv") as f:
-    pairs = [(int(r["userId"]), float(r["rating"]))
-             for r in csv.DictReader(f)]
-\end{lstlisting}
-User \hrulefill\ Mean \hrulefill
-
-\medskip
-Expected running time for $n$ pairs, with a reason
-
-\vspace{1.5cm}
-
-\section*{Part 2B. pandas notebook}
-\textit{Time, 20 minutes.}
-
-Create and activate a virtual environment, install the packages, then create \texttt{ratings.ipynb} and select \texttt{.venv} as its kernel.
+\section*{2. First fix (14 min)}
+Edit the file and save. Rerun the command that failed. Then run the five commands, with your own message.
 \begin{lstlisting}
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install pandas ipykernel
+git status
+git diff
+git add .
+git commit -m "Add setup steps to README"
+git push
 \end{lstlisting}
-\begin{lstlisting}[language=Python,numbers=left]
-import pandas as pd
-
-ratings = pd.read_csv("ratings.csv")
-movies = pd.read_csv("movies.csv")
+A missing package is added with the environment active.
+\begin{lstlisting}
+pip install pytest
+pip freeze > requirements.txt
 \end{lstlisting}
-Say a prediction aloud before each run. Swap the typist after item 3.
+Here \texttt{pytest} stands for the missing package.
 \begin{enumerate}
-\item Find the shape and column types of \texttt{ratings}.
-
-\vspace{0.9cm}
-\item Count the ratings of at least 4, and compute the mean of all ratings.
-
-\vspace{0.9cm}
-\item Compute each user's mean rating with \texttt{groupby}. Does the top user agree with Part 2A? (\texttt{idxmax} gives the label of the largest value.)
-
-\vspace{1.1cm}
-\item Build \texttt{stats} with the count and mean for each \texttt{movieId}. How many rows does it have? How many movies have at least 10 ratings?
-
-\vspace{1.1cm}
-\item Among movies with at least 10 ratings, list the three highest means with their counts.
-
-\vspace{1.7cm}
-\item Left merge \texttt{movies} with \texttt{stats} on \texttt{movieId}. How many rows result? Which movie ids have no ratings? How many rows would the default merge give?
-
-\vspace{1.5cm}
-\item Compare the mean of the merged \texttt{mean} column before and after \texttt{fillna(0)}. Which would you report, and why?
-
-\vspace{1.5cm}
+\item Your commit message \wl
+\item Line of the \texttt{git push} output that ends in \texttt{main -> main} \wl
 \end{enumerate}
 
-\section*{Part 3. Group mock interview}
-\textit{Time, 10 minutes.}
+\section*{3. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{git status}. Second line of the output \hrulefill
+\item Refresh the repository page on GitHub. Newest commit message shown \hrulefill
+\end{enumerate}
 
-\begin{example}{Genre ratings}
-Question. Which genre has the highest mean rating, and how many ratings support it? A movie with several genres counts once in each. The \texttt{genres} column separates them with \texttt{|}.
-\end{example}
+\section*{4. Remaining fixes (14 min)}
+\begin{enumerate}
+\item Fix the remaining entries in order, with one commit and one push for each.
+\item In \texttt{NOTES.md}, mark each entry as fixed, open or caused by the other laptop. Commit and push the note.
+\item Read the whole README from the top. One sentence you changed \wl\wl
+\end{enumerate}
 
-Groups of 3 or 4 take these roles. The candidate says the plan and expected row counts aloud. The typist writes what the candidate says. The interviewer asks about missing values and one hand check. A fourth member watches the time and records. Spend 2 minutes on the plan, 6 on code, 2 on feedback. These calls help.
-\begin{lstlisting}[language=Python,numbers=left]
-full = ratings.merge(movies, on="movieId", how="left")
-full["genre"] = full["genres"].str.split("|")
-exploded = full.explode("genre")      # one row per list entry
+\section*{5. Second clone (13 min)}
+Open a new terminal window. Use the partner's repository address.
+\begin{lstlisting}
+cd ~/partner
+git clone URL check2
+cd check2
+cp -r ~/movie-stats/data .
+cat README.md
 \end{lstlisting}
-Rows before and after \texttt{explode} \hrulefill
+Run the \texttt{cp} line only if the README says the data goes in \texttt{data}. Then follow only the README. After the owner pushes a new fix, run \texttt{git pull} inside \texttt{check2}.
+
+\begin{tabularx}{\linewidth}{|l|X|p{0.35\linewidth}|}
+\hline
+Step & Sign of success & Result \\\hline
+Program & First line \texttt{rows: 100836} & \\[16pt]\hline
+Tests & No failure & \\[16pt]\hline
+Image & Same three lines & \\[16pt]\hline
+Queries & Each query followed by rows & \\[16pt]\hline
+\end{tabularx}
 
 \medskip
-Highest genre, mean and count \hrulefill
+Remaining breakages, with step, command, last line and expectation\wl\wl\wl
 
-\medskip
-One limit of the answer \hrulefill
+\section*{6. Checkpoint (3 min)}
+Work silently. Run the program inside \texttt{check2} with its environment active.
+\begin{enumerate}
+\item First line of the output \hrulefill
+\end{enumerate}
 
-\medskip
-One thing the candidate did well, and one to change
+\section*{7. Final submission (10 min)}
+\begin{enumerate}
+\item In your own folder, activate \texttt{.venv} and run \texttt{python -m pytest}. Last line \hrulefill
+\item In \texttt{explore.ipynb}, run Restart and Run All, clear all outputs [sorry] and save.
+\item Run the five commands of Part 2 with a message that states the change. If nothing changed, \texttt{git status} reports a clean working tree.
+\item On the GitHub page, tick each item that is present.\par
+$\square$ \texttt{README.md} \quad $\square$ \texttt{NOTES.md} \quad $\square$ \texttt{.gitignore} \quad $\square$ \texttt{requirements.txt} \quad $\square$ \texttt{stats.py} \quad $\square$ \texttt{top\_movies.py} \quad $\square$ \texttt{explore.ipynb} \quad $\square$ \texttt{Dockerfile}\par
+$\square$ \texttt{load\_db.py} \quad $\square$ \texttt{run\_sql.py} \quad $\square$ \texttt{read\_sql.py} \quad $\square$ \texttt{sql/} \quad $\square$ \texttt{tests/} \quad $\square$ \texttt{week6/}
+\item Confirm that \texttt{data/}, \texttt{.venv/}, \texttt{.env} and \texttt{movies.db} are absent \hrulefill
+\item Run \texttt{git log --oneline}. Newest line \wl
+\item A fix works in your folder and fails in a second clone. Give one possible reason.\wl\wl
+\item What does \texttt{git push} add to \texttt{git commit}?\wl\wl
+\end{enumerate}
 
-\vspace{1.5cm}
-
-\section*{Part 4. Stretch}
-\textit{Time, 5 minutes.}
-
-\begin{taskbox}{Notebook run order}
-Make three notebook cells containing \texttt{x = 10}, then \texttt{x = x * 2}, then \texttt{print(x)}. Run the first once, the second twice, then the third. Next, use Restart and Run All. Record both outputs and explain them.
+\begin{taskbox}{Stretch item}
+Add one sentence to \texttt{README.md} that describes the output of a working run, then commit and push.\wl
 \end{taskbox}
-
-\vspace{1.5cm}
-
-Delete the first cell, then Restart and Run All. What happens?
-
-\vspace{1.1cm}
-
-\section*{Part 5. Exit questions}
-\textit{Time, 5 minutes.}
-
-\begin{enumerate}
-\item What does \texttt{how="left"} change in a merge?
-
-\vspace{1.1cm}
-\item Why can a notebook show results that a fresh run does not reproduce?
-
-\vspace{1.1cm}
-\item Name one check you would say aloud after a \texttt{groupby}.
-
-\vspace{1.1cm}
-\end{enumerate}
 \end{document}

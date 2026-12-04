@@ -1,171 +1,145 @@
 % !TeX root = thurs.tex
 % !LW recipe=latexmk (xelatex)
 \input{../preamble}
-\title{SQL Keys and Joins}
+\setlength{\emergencystretch}{3em}
+\newcommand\wl{\par\vspace{7mm}\hrule}
+\title{DSMLP Jobs}
 \meeting{Week 6, Thursday}
 \begin{document}
 \maketitle
-\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=4pt,belowskip=4pt}
 
-Group members \rule{10cm}{0.4pt}
+Name \hrulefill
 
-\rule{12.6cm}{0.4pt}
+\begin{keyidea}[Analogy]
+Laundry that keeps running
+\end{keyidea}
 
-\begin{notebox}[Group work]
-Work in pairs or groups of 3 or 4. The exercises are done in class, and nothing is required at home. Write each query in \texttt{q.sql}, end it with a semicolon, and run \texttt{python sql.py q.sql}. The script \texttt{sql.py} is handed out in class and printed on the last page. Before running a query, say what one row of the result will stand for.
-\end{notebox}
+\subsection*{Terms defined in Week 6}
+A cluster is a group of computers managed as one system.
 
-\section*{Tables}
-\texttt{movies} has key \texttt{movieId}. \texttt{ratings} has the key pair \texttt{userId}, \texttt{movieId}. A \texttt{NULL} rating marks a movie that was watched and has no score.
+DSMLP is the Data Science and Machine Learning Platform, the UC San Diego cluster that courses use for assignments.
 
-{\setlength{\tabcolsep}{4pt}
-\begin{tabular}[t]{rll}\toprule movieId & title & genre \\ \midrule
-1 & Amber Road & Drama \\
-2 & Blue Harbor & Comedy \\
-3 & Copper Sky & Drama \\
-4 & Distant Bell & Horror \\
-5 & Evening Tide & Comedy \\
-6 & Frost Line & Drama \\
-7 & Glass Orchard & Horror \\
-8 & Hollow Pine & Comedy \\
-\bottomrule\end{tabular}\hfill
-\begin{tabular}[t]{rrr}\toprule userId & movieId & rating \\ \midrule
-1 & 1 & 4.5 \\
-1 & 2 & 3.0 \\
-1 & 3 & 5.0 \\
-1 & 4 & 2.0 \\
-2 & 1 & 4.0 \\
-2 & 3 & 4.5 \\
-2 & 5 & 3.5 \\
-3 & 1 & 5.0 \\
-3 & 2 & 2.5 \\
-\bottomrule\end{tabular}\hfill
-\begin{tabular}[t]{rrr}\toprule userId & movieId & rating \\ \midrule
-3 & 4 & 4.0 \\
-3 & 6 & 3.0 \\
-4 & 2 & 4.0 \\
-4 & 3 & 3.5 \\
-4 & 5 & 5.0 \\
-5 & 1 & 3.5 \\
-5 & 5 & 2.0 \\
-5 & 6 & NULL \\
-\bottomrule\end{tabular}}
+A remote machine is a computer in another location that the student controls from the laptop over the network.
 
-\section*{A. Warm-up, 8 min}
-On paper, using the printed tables.
+tmux is a program that keeps a terminal session running on the remote machine after the laptop disconnects.
 
-\begin{enumerate}[label=\textbf{A\arabic*.}]
-  \item Write a query giving the number of scores for each \texttt{movieId}, ordered by \texttt{movieId}. Predict its output.\par\vspace{34mm}
-  \item Name the primary key of each table and the foreign key that connects them.\par\vspace{18mm}
-  \item Predict the number of rows in an inner join and in a left join of \texttt{movies} with \texttt{ratings} on \texttt{movieId}. The left table is \texttt{movies}.\par\vspace{18mm}
+Names from the board. \texttt{USERNAME} \hrulefill\ \texttt{HOST} [sorry] \hrulefill
+
+Launch command with CPU and memory options [sorry] \wl
+
+\section*{1. Warm up (10 min)}
+Ungraded. Answer alone with the laptop closed, then compare with a neighbor.
+\begin{enumerate}
+\item Command that logs in to DSMLP \wl
+\item Command that copies the \texttt{data} folder into \texttt{movie-stats} on DSMLP. On which computer is it typed? \wl\wl
+\item Keys that detach from tmux, and the command that attaches to session \texttt{job} \wl
 \end{enumerate}
 
-\enlargethispage{2\baselineskip}
-\section*{B. Core queries, 25 min}
-One person types and one checks. Swap after each question. Write the final query under each item.
-
-\begin{enumerate}[label=\textbf{B\arabic*.}]
-  \item Title and rating for every movie rated by user 1, highest rating first, ties by title.\par\vspace{26mm}
-  \item For each movie with at least 3 scores, list title, number of scores and mean rounded to 2 places. Best mean first, ties by \texttt{movieId}.\par\vspace{34mm}
-  \item \texttt{movieId} and title of movies that nobody watched, ordered by \texttt{movieId}.\par\vspace{26mm}
-  \item Every title with its number of viewers (rows in \texttt{ratings}), including zero. Fewest first, ties by \texttt{movieId}.\par\vspace{30mm}
-  \item Every title with its number of scores of 4.5 or higher, including zero. Most first, ties by \texttt{movieId}. All eight movies must appear in the result.\par\vspace{34mm}
+\section*{2. Container launch (9 min)}
+\begin{enumerate}
+\item Run \texttt{ssh USERNAME@HOST}, then the launch command from the board.
+\item Inside the container, run the lines below. Is the \texttt{data} folder listed? \hrulefill
+\begin{lstlisting}
+cd ~/movie-stats
+ls
+\end{lstlisting}
+\item Number of CPU cores and amount of memory requested \hrulefill
+\item Type \texttt{exit} twice. Which machine answers after the first \texttt{exit}? \wl
 \end{enumerate}
 
-\section*{C. Row counts, 15 min}
-Roles are Predictor (writes a row count before the run), Typist and Checker (explains any gap using the printed tables). A fourth member is the Recorder; in smaller groups the Checker records. Move roles one person along after each item. In C1 to C5, \texttt{m} stands for \texttt{movies} and \texttt{r} for \texttt{ratings}.
-
-\begin{enumerate}[label=\textbf{C\arabic*.}]
-  \item \begin{lstlisting}[language=SQL,numbers=left]
-SELECT COUNT(*) AS n
-FROM movies AS m
-INNER JOIN ratings AS r ON r.movieId = m.movieId;
-\end{lstlisting}Predicted \rule{2cm}{0.4pt} \quad Actual \rule{2cm}{0.4pt}\par\vspace{2mm}
-  \item \begin{lstlisting}[language=SQL,numbers=left]
-SELECT COUNT(*) AS n
-FROM movies AS m
-LEFT JOIN ratings AS r ON r.movieId = m.movieId;
-\end{lstlisting}Predicted \rule{2cm}{0.4pt} \quad Actual \rule{2cm}{0.4pt}\par\vspace{2mm}
-  \item \begin{lstlisting}[language=SQL,numbers=left]
-SELECT COUNT(*) AS n
-FROM movies AS m
-LEFT JOIN ratings AS r ON r.movieId = m.movieId
-WHERE r.rating >= 4.5;
-\end{lstlisting}Predicted \rule{2cm}{0.4pt} \quad Actual \rule{2cm}{0.4pt}\par\vspace{2mm}
-  \item \begin{lstlisting}[language=SQL,numbers=left]
-SELECT COUNT(*) AS n
-FROM movies AS m
-LEFT JOIN ratings AS r
-  ON r.movieId = m.movieId AND r.rating >= 4.5;
-\end{lstlisting}Predicted \rule{2cm}{0.4pt} \quad Actual \rule{2cm}{0.4pt}\par\vspace{2mm}
-  \item \begin{lstlisting}[language=SQL,numbers=left]
-SELECT COUNT(*) AS n
-FROM movies CROSS JOIN ratings;
-\end{lstlisting}Predicted \rule{2cm}{0.4pt} \quad Actual \rule{2cm}{0.4pt}\par\vspace{2mm}
-  \item Goal is every genre with its number of scores of 4.5 or higher, including genres with zero. Run the query, name the fault, and repair it.
-\begin{lstlisting}[language=SQL,numbers=left]
-SELECT m.genre, COUNT(r.userId) AS high
-FROM movies AS m
-LEFT JOIN ratings AS r
-  ON r.movieId = m.movieId
-WHERE r.rating >= 4.5
-GROUP BY m.genre
-ORDER BY m.genre;
-\end{lstlisting}\par\vspace{28mm}
+\section*{3. Container run (6 min)}
+\begin{enumerate}
+\item Log in, launch, and run the lines below inside the container.
+\begin{lstlisting}
+cd ~/movie-stats
+python stats.py data/ratings.csv
+\end{lstlisting}
+\item Copy the three printed lines. \wl\wl\wl
+\item Compare with the same program on the laptop. Same values? \hrulefill
+\item Type \texttt{exit} twice.
 \end{enumerate}
 
-\section*{D. Stretch, 7 min}
-\begin{taskbox}{Optional work}
-For groups that have finished Part C. Other groups use this time to finish Parts B and C.
+\section*{4. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Row count printed in the container \hrulefill
+\end{enumerate}
+\section*{5. Long job (6 min)}
+\begin{enumerate}
+\item On the laptop, create \texttt{week6/long\_job.py} in \texttt{movie-stats} and save.
+\begin{lstlisting}[language=Python]
+import time
+
+for i in range(20):
+    print(time.strftime("%H:%M:%S"), flush=True)
+    if i < 19:
+        time.sleep(30)
+\end{lstlisting}
+\item Run on the laptop.
+\begin{lstlisting}
+git add .
+git commit -m "Add long job"
+git push
+\end{lstlisting}
+\item Run on the DSMLP login machine, then confirm the file.
+\begin{lstlisting}
+cd ~/movie-stats
+git pull
+ls week6
+\end{lstlisting}
+\item Number of lines in a finished output, and time from first to last \wl
+\end{enumerate}
+
+\section*{6. tmux job (5 min)}
+Start on the DSMLP login machine.
+\begin{enumerate}
+\item Run \texttt{tmux new -s job}, then the launch command.
+\item Inside the container, run the lines below. The sign \texttt{>} sends printed text into a file and replaces an existing file of that name. The last line shows no prompt for about ten minutes.
+\begin{lstlisting}
+cd ~/movie-stats
+python stats.py data/ratings.csv > week6/stats_output.txt
+cat week6/stats_output.txt
+cd week6
+python3 long_job.py > job_output.txt
+\end{lstlisting}
+\item Hold Ctrl and press b, release, press d. Then type \texttt{exit}. Start time of the job \hrulefill
+\end{enumerate}
+
+\section*{7. First lab (13 min)}
+\begin{enumerate}
+\item On the laptop, in \texttt{movie-stats}, copy the finished file.
+\begin{lstlisting}
+scp USERNAME@HOST:movie-stats/week6/stats_output.txt week6/
+\end{lstlisting}
+\item Add to \texttt{README.md} the commands \texttt{cd week6} and \texttt{python3 long\_job.py > job\_output.txt}.
+\item Purpose of the sign \texttt{>} \wl
+\item Reason for starting \texttt{tmux} before the launch command \wl\wl
+\item After ten minutes, log in and run \texttt{tmux attach -t job}. Then run \texttt{cat job\_output.txt}.
+\end{enumerate}
+
+\section*{8. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Number of lines \hrulefill\ First time \hrulefill\ Last time \hrulefill
+\end{enumerate}
+
+\section*{9. Second lab (9 min)}
+\begin{enumerate}
+\item On DSMLP, type \texttt{exit} to leave the container, \texttt{exit} to end the session and \texttt{exit} to leave the machine.
+\item On the laptop, run the lines below.
+\begin{lstlisting}
+cd ~/movie-stats
+scp USERNAME@HOST:movie-stats/week6/job_output.txt week6/
+cat week6/job_output.txt
+git add .
+git commit -m "Add Week 6 outputs"
+git push
+\end{lstlisting}
+\item Three files shown in \texttt{week6} on GitHub \wl
+\item A classmate starts a long job in a plain SSH shell and closes the lid. Advice for the next run \wl\wl
+\end{enumerate}
+
+\begin{taskbox}{Stretch item}
+Run \texttt{head -n 3 week6/job\_output.txt} on the laptop. Write the output. \wl\wl
 \end{taskbox}
-
-\begin{enumerate}[label=\textbf{D\arabic*.}]
-  \item For each genre that has ratings rows, list the number of different users and the number of rows. Order by genre. Why can the two numbers differ?\par\vspace{28mm}
-  \item List the titles for which user 5 has no row in \texttt{ratings}, ordered by \texttt{movieId}.\par\vspace{28mm}
-\end{enumerate}
-
-\section*{E. Exit questions, 5 min}
-Answer individually, then compare within the group.
-
-\begin{enumerate}[label=\textbf{E\arabic*.}]
-  \item A left join of \texttt{movies} (8 rows) with \texttt{ratings} gives at least how many rows?\par\vspace{16mm}
-  \item Where does a condition on the right table go if every left row must stay?\par\vspace{16mm}
-  \item How are movies without ratings found?\par\vspace{16mm}
-\end{enumerate}
-
-\newpage
-\section*{Script \texttt{sql.py}}
-{\lstset{basicstyle=\ttfamily\footnotesize}
-\begin{lstlisting}[language=Python,numbers=left]
-import sqlite3, sys
-
-db = sqlite3.connect(":memory:")
-db.executescript("""
-PRAGMA foreign_keys = ON;
-CREATE TABLE movies (movieId INTEGER PRIMARY KEY, title TEXT, genre TEXT);
-CREATE TABLE ratings (userId INTEGER, movieId INTEGER REFERENCES movies,
-                      rating REAL, PRIMARY KEY (userId, movieId));
-INSERT INTO movies VALUES
- (1,'Amber Road','Drama'),   (2,'Blue Harbor','Comedy'),
- (3,'Copper Sky','Drama'),   (4,'Distant Bell','Horror'),
- (5,'Evening Tide','Comedy'),(6,'Frost Line','Drama'),
- (7,'Glass Orchard','Horror'),(8,'Hollow Pine','Comedy');
-INSERT INTO ratings VALUES
- (1,1,4.5),(1,2,3.0),(1,3,5.0),(1,4,2.0),
- (2,1,4.0),(2,3,4.5),(2,5,3.5),
- (3,1,5.0),(3,2,2.5),(3,4,4.0),(3,6,3.0),
- (4,2,4.0),(4,3,3.5),(4,5,5.0),
- (5,1,3.5),(5,5,2.0),(5,6,NULL);
-""")
-
-# One query per ";". Do not put ";" inside a string or comment.
-with open(sys.argv[1]) as f:
-    for query in f.read().split(";"):
-        if query.strip():
-            cur = db.execute(query)
-            print(*[d[0] for d in cur.description], sep=" | ")
-            for row in cur:
-                print(*row, sep=" | ")
-            print()
-\end{lstlisting}}
 \end{document}

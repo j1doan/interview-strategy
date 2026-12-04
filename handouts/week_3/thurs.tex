@@ -3,108 +3,116 @@
 \input{../preamble}
 \setlength{\emergencystretch}{3em}
 \newcommand\wl{\par\vspace{7mm}\hrule}
-\title{GitHub Collaboration}
+\title{GitHub Push}
 \meeting{Week 3, Thursday}
 \begin{document}
 \maketitle
 
-Names \hrulefill
+Name \hrulefill
 
-\smallskip
-\begin{notebox}[Group work]
-Work together in pairs or groups of three or four. Everything is done in class.
+\begin{keyidea}[Analogy]
+\texttt{push} uploads the backup.
+\end{keyidea}
 
-Partner A owns the repository and partner B collaborates. Third and fourth members are reviewers who may also join as collaborators.
-\end{notebox}
+\subsection*{Terms defined in Week 3}
+GitHub is a website that stores a copy of a repository so that other people can download the repository and send changes.
 
-Owner A \hrulefill\ Collaborator B \hrulefill\\[4mm]
-Reviewer C \hrulefill\ Reviewer D \hrulefill
+A README file is a text file named \texttt{README.md} in the top folder of a repository. The README file states the purpose of the project and the commands that run the project.
 
-\section*{1. Warm-up (5 min)}
+A merge conflict occurs when two branches change the same line of the same file. Git stops the merge and asks the student to choose the final text of the line.
+
+\section*{1. Warm Up (10 min)}
+Answer alone with the laptop closed. The questions cover Tuesday's meeting.
 \begin{enumerate}
-\item Which command saves a snapshot on the laptop, and which uploads it to GitHub?\wl
-\item Put in order \texttt{commit}, edit, \texttt{push}, \texttt{add}.\wl
-\item Predict what happens when two people change the same line of a file in different ways.\wl\wl
+\item What does \texttt{git add .} do, and what does \texttt{git commit -m} do?\wl\wl
+\item Which command shows the changed lines before they are added?\wl
+\item Why does \texttt{.gitignore} list \texttt{data/}?\wl\wl
 \end{enumerate}
-\section*{2. Pull Request (15 min)}
+
+\section*{2. First push (16 min)}
 \begin{enumerate}
-\item A and B run \texttt{gh auth login} (choose GitHub.com, HTTPS, browser). Git for Windows outside WSL may skip this and sign in at the first push.
-\item A creates an empty GitHub repository \texttt{ratings} with no README and adds B as a collaborator in the repository settings. B accepts the invitation.
-\item A runs the commands below, with \texttt{URL} replaced by the HTTPS address of the repository.
-\end{enumerate}
+\item Run \texttt{gh --version}. If the command is missing, run \texttt{sudo apt update} and \texttt{sudo apt install gh} on Ubuntu or WSL2, or use the installer from \texttt{cli.github.com} on macOS [sorry]. Version number \hrulefill
+\item Run \texttt{gh auth login}. Choose GitHub.com, HTTPS, yes for Git sign-in, and the web browser [sorry]. GitHub username \hrulefill
+\item On GitHub, open the course organization and create an empty private repository with the name below, using your username in place of \texttt{USERNAME}.\par\texttt{movie-stats-USERNAME}\par Add no README file, \texttt{.gitignore} or license [sorry]. Copy the HTTPS address.\wl
+\item Run the commands below, with your address in place of \texttt{URL}. These two Git setup commands are run one time.
 \begin{lstlisting}
-mkdir ~/ratings
-cd ~/ratings
-git init
-echo "# Ratings project" > README.md
-git add README.md
-git commit -m "Add README"
+cd ~/movie-stats
 git remote add origin URL
 git push -u origin main
 \end{lstlisting}
-\begin{enumerate}[resume]
-\item B runs \texttt{git clone URL}, \texttt{cd ratings} and \texttt{git switch -c add-run-notes}.
-\item B adds a \texttt{\#\# Run} heading and one sentence at the end of the README, then adds and commits. B runs \texttt{git push -u origin add-run-notes}.
-\item B opens a pull request into \texttt{main}. A and the reviewers read the diff and write one comment on GitHub. Copy the comment here.\wl\wl
-\item A merges. A and B run \texttt{git switch main} and \texttt{git pull}. Which new lines did A receive?\wl
+Copy the output line that contains \texttt{main -> main}.\wl
+\item Reload the repository page. Name two files that are listed and one folder of your laptop project that is missing.\wl\wl
 \end{enumerate}
-\section*{3. Merge Conflict (15 min)}
-\begin{enumerate}
-\item A runs \texttt{git switch -c title-a} and changes line 1 to \texttt{\# Movie ratings}. B runs \texttt{git switch -c title-b} and changes line 1 to \texttt{\# Rating statistics}.
-\item A and B add, commit, push their branches and open pull requests.
-\item Merge the pull request from A first. What does the pull request from B report?\wl
-\item On \texttt{title-b}, B runs \texttt{git fetch}, then \texttt{git merge origin/main}. A reviewer copies the marked block from the README.\wl\wl\wl\wl\wl
-\item Label which version came from which branch.\wl\wl
-\item The group agrees on one title. B edits the file, deletes the marker lines, adds, commits with \texttt{-m} and pushes.
-\item Merge the pull request from B. A and B update \texttt{main}. Run \texttt{git log --oneline --graph --all} and find a commit with two parents. Write its message.\wl
-\end{enumerate}
-\newpage
-\section*{4. Sorted Merge (15 min)}
-\begin{example}{Merge of two sorted lists}
-Input: two lists, each sorted in increasing order.\\
-Output: one sorted list with all elements of both.
-\end{example}
 
+\section*{3. Checkpoint (3 min)}
+Work silently.
 \begin{enumerate}
-\item Trace the merge of \texttt{a = [2, 5, 5, 8]} and \texttt{b = [1, 5, 9]} on paper. On ties take from \texttt{a}.
-
-\smallskip
-\begin{tabularx}{\linewidth}{|l|l|l|X|}
-\hline
-Front of a & Front of b & Taken from & Result so far \\ \hline
-&&&\\[3mm] \hline
-&&&\\[3mm] \hline
-&&&\\[3mm] \hline
-&&&\\[3mm] \hline
-&&&\\[3mm] \hline
-&&&\\[3mm] \hline
-&&&\\[3mm] \hline
-\end{tabularx}
-\item In \texttt{\textasciitilde/ratings}, B creates a branch \texttt{unique-merge} and a file \texttt{merge\_unique.py}. Write \texttt{merge\_unique(a, b)}, which returns each value once, without \texttt{sorted} or \texttt{set}. One member types while the others test.
-\begin{example}{Unique merge}
-\begin{lstlisting}
-merge_unique([1, 4, 4, 6], [2, 4, 7])  ->  [1, 2, 4, 6, 7]
-merge_unique([], [5, 5])               ->  [5]
-merge_unique([], [])                   ->  []
-\end{lstlisting}
-\end{example}
-\item State the running time for lengths $m$ and $n$, with a reason.\wl\wl
-\item B pushes the branch and opens a pull request. A reviews it and tries one new test input. Input and output\wl
+\item Run \texttt{git status}. Second line of the output \hrulefill
 \end{enumerate}
+
 \newpage
-\section*{5. Optional Stretch (5 min)}
-\begin{taskbox}{Common values}
-Write \texttt{common(a, b)} for two sorted lists. It returns each value found in both lists once, without \texttt{set} or the \texttt{in} test on a list.
+\section*{4. README file (10 min)}
+\begin{enumerate}
+\item In VS Code, create \texttt{README.md} directly inside \texttt{movie-stats}. Follow the layout below and write the paragraph in your own words.
 \begin{lstlisting}
-common([1, 2, 2, 5, 7], [2, 2, 6, 7])  ->  [2, 7]
-common([], [1])                        ->  []
+# movie-stats
+
+One paragraph that states the purpose of the project.
+The data folder is not stored in the repository.
+
+## Run
+
+    source .venv/bin/activate
+    python3 stats.py data/ratings.csv
 \end{lstlisting}
+\item Run the two commands under \texttt{Run} in the terminal. First word of each of the three printed lines\wl
+\item Save the file and run the push cycle.
+\begin{lstlisting}
+git status
+git add .
+git commit -m "Add README"
+git push
+git status
+\end{lstlisting}
+\item What does \texttt{push} do that \texttt{commit} does not?\wl\wl
+\end{enumerate}
+
+\section*{5. Checkpoint (3 min)}
+Work silently.
+\begin{enumerate}
+\item Run \texttt{git log --oneline}. Copy the top line.\wl
+\item Reload the repository page. First line of the README text shown there [sorry] \hrulefill
+\end{enumerate}
+
+\section*{6. Second copy (15 min)}
+\texttt{git clone} makes a new copy with the history. \texttt{git pull} brings new commits into an existing copy.
+\begin{enumerate}
+\item Run the commands below, with your address in place of \texttt{URL}.
+\begin{lstlisting}
+cd ~
+git clone URL movie-stats-copy
+cd movie-stats-copy
+ls
+\end{lstlisting}
+Name one item that is in \texttt{movie-stats} and missing from the copy, and give the reason.\wl\wl
+\item In VS Code, open \texttt{NOTES.md} from the folder \texttt{movie-stats-copy}, add one line and save.
+\item Check with \texttt{pwd} that the terminal is in \texttt{movie-stats-copy}. Then run the commands below.
+\begin{lstlisting}
+git add .
+git commit -m "Add note from the copy"
+git push
+cd ~/movie-stats
+git pull
+git log --oneline
+\end{lstlisting}
+One word in the output of \texttt{git pull} that ends in \texttt{forward} \hrulefill
+\item Top message in the log \hrulefill
+\item A replacement laptop has no copy of the project. Which command comes first?\wl
+\item A commit was made after the last push, and the laptop is then lost. What happens to that commit?\wl\wl
+\end{enumerate}
+Continue all later project work in \texttt{movie-stats}.
+
+\begin{taskbox}{Stretch item}
+Run \texttt{git remote -v} in \texttt{movie-stats}. Write the nickname and the address.\wl\wl
 \end{taskbox}
-Which position moves when the two front values differ?\wl\wl
-\section*{6. Exit Questions (5 min)}
-\begin{enumerate}
-\item What is the difference between commit and push?\wl\wl
-\item In a conflicted file, which version sits under \texttt{<<<<<<< HEAD}?\wl\wl
-\item Why does merging two sorted lists take linear time?\wl\wl
-\end{enumerate}
 \end{document}

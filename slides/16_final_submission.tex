@@ -1,0 +1,431 @@
+% !TeX root = 16_final_submission.tex
+% !LW recipe=latexmk (lualatex)
+\input{preamble}
+\title{Final Submission}
+\begin{document}
+%>>> ATTENDANCE-QR-TITLE (title slide QR section; agents append here)
+\titlegraphic{\hbox to \textwidth{\hfill\attendanceblock{SCAN FOR ATTENDANCE}{24mm}}\vss}
+%<<< ATTENDANCE-QR-TITLE
+\maketitle
+
+{\metroset{numbering=none}
+\begin{frame}[noframenumbering]{Announcements}
+\end{frame}}
+
+\begin{frame}{Save Point}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {long game\\session};
+  \node[hot,right=24mm of a] (b) {save};
+  \node[box,right=24mm of b] (c) {close the\\game};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}
+
+\bigskip
+An example story about a player
+\note{Minutes 0 to 2.
+Here is an example story. A player has spent an evening on a game. A difficult section is finally finished, and a new area has opened. It is late, and the player wants to stop. Before closing the game, the player walks to a save point, saves, and waits for the message that confirms it. Only then does the player close the game. The next day the player starts again from that exact place.
+
+Now picture the same evening without the save. The work happened, and the player remembers doing it. The game does not. It starts from the older save, and the evening has to be repeated.
+
+Your project is in a similar moment. Over seven weeks you built a program, tests, an image, a job on a cluster and a set of queries. Last meeting a partner showed you where a new reader gets stuck. Today you repair those places, and then you save in a way that survives your laptop.
+
+Take ten seconds. Think of one change you made to your project that exists only on your own machine right now. Would anyone else see it if the laptop closed for good?
+
+Today has a clear finish. Your fixes are committed and pushed, and a fresh clone runs by following the README. First, here is the picture for the day.}
+\end{frame}
+
+\begin{frame}{Save Point}
+\centering
+\begin{tikzpicture}
+\node[box] (e) {edit\\and test};
+  \node[box,right=20mm of e] (c) {local\\save point};
+  \node[hot,right=20mm of c] (g) {copy on\\GitHub};
+  \draw[arr] (e)--node[above]{\ttfamily commit} (c);
+  \draw[arr] (c)--node[above]{\ttfamily push} (g);
+\end{tikzpicture}
+
+\bigskip
+Game save point.
+\note{Minutes 2 to 4.
+Here is the picture to keep in your head. Game save point.
+
+In a game, a save point records where you are. You can keep playing, and the recorded moment stays available. In Git, a commit is that recorded moment. In Week 3 you learned that \texttt{git add .} packs the changes and \texttt{git commit -m} records them with a message.
+
+A commit lives on your laptop. A push uploads your commits to GitHub, which stores a copy of the repository so that other people can download it. Your partner can only clone what you pushed. A fix that is saved in a file but never committed, or committed but never pushed, does not exist for anyone else.
+
+So the order today is edit, test, commit and push. After each fix, you make one save point with a message that says what was repaired. Small save points are useful. If a later change breaks something, the history shows which step did it, and each earlier state is still recorded.
+
+Question for the room. Why not make all the fixes first and commit once at the very end? One large commit is hard to read, and a laptop problem in the last minutes would leave nothing on GitHub. Next, you decide which entry to fix first.
+
+Keep that question in mind.}
+\end{frame}
+
+\begin{frame}{Breakage List}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {clone};
+  \node[hot,right=10mm of a] (b) {setup};
+  \node[box,right=10mm of b] (c) {program};
+  \node[box,right=10mm of c] (d) {tests, image,\\queries};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\end{tikzpicture}
+
+\bigskip
+Fix the earliest stop first.
+\note{Minutes 4 to 6.
+Open your \texttt{NOTES.md} and find the list headed Breakages. If you have only the paper sheet from your partner, copy the entries into the file now.
+
+A reader meets your project in an order. The clone comes first, then setup, then the main program, and then the tests, the image and the queries. A problem early in that order hides everything after it. Fix the earliest stop first. After that, move down the list.
+
+Beside each entry, write one word for where the fix belongs. It may be the README, \texttt{requirements.txt}, \texttt{.gitignore}, a file that needs to be committed, or a line of code. If you cannot tell yet, write a question mark and reproduce the problem first.
+
+Some entries may turn out to concern the laptop of your partner, such as a Docker program that was never started. Mark those with the reason. Do not delete them, so the record stays honest.
+
+Question for the room. Suppose one entry says the install failed and another says the tests failed. Which do you work on first? The install, since the tests may fail only as a result of it.
+
+You have a few minutes now to sort your own list and mark your first fix.
+
+Write the order as numbers beside the entries, starting with one for the first fix.}
+\end{frame}
+
+\begin{frame}{Guided Practice}
+\begin{itemize}
+  \item Worksheet Part 1
+  \item Open \texttt{NOTES.md}
+  \item Order your entries
+  \item Mark where fixes belong
+\end{itemize}
+\note{Minutes 6 to 12.
+Work through Part 1 of the worksheet. In your own \texttt{movie-stats} folder, open \texttt{NOTES.md}, number your entries in the order a new reader meets them, and write beside each one the file where the fix belongs. Run \texttt{pwd} first, so you are in your own folder and not in the clone of your partner.
+
+While circulating, look for students editing inside the \texttt{partner} folder. For anyone with an empty list, ask the student to compare the README line by line with the commands for setup, program, tests, image and queries. A missing command becomes the first entry.}
+\end{frame}
+
+\begin{frame}[fragile]{Fix Cycle}
+\begin{algorithm}[H]
+\caption{Fix Cycle}
+\KwIn{ordered breakage list}
+\KwOut{fixes pushed to GitHub}
+\ForEach{entry}{
+  edit the file and save\;
+  rerun the failed command\;
+  \texttt{git status}; \texttt{git diff}\;
+  \texttt{git add .}\;
+  \texttt{git commit -m "message"}\;
+  \texttt{git push}\;
+}
+\end{algorithm}
+\note{Minutes 12 to 14.
+This is the routine for the rest of the meeting. The input is your ordered list. The output is a set of fixes on GitHub. You repeat the same steps for each entry.
+
+First, edit the file where the fix belongs and save it. Second, run the command that failed and check that it now does what the entry expected. Third, look before you record. The command \texttt{git status} lists changed files, and \texttt{git diff} shows the changed lines. Fourth, \texttt{git add .} packs the changes. Fifth, \texttt{git commit -m} records them with a message. Sixth, \texttt{git push} uploads the commit.
+
+Some fixes are only words in the README. You cannot run a sentence, but you can run each command in the README exactly as written, copying it from the file into the terminal.
+
+If a fix does not work, do not stack a second change on top without looking. Read the last line of the new message, since it may be a different problem from the first one. If you want to give up an uncommitted edit to one file, use \texttt{git restore} followed by the file name, as in Week 4. That discards the edit, so read the diff first.
+
+Question for the room. Which of these steps only look and change nothing? Status and diff. Now the exact commands and their output.}
+\end{frame}
+
+\begin{frame}[fragile]{Fix Cycle}
+\begin{lstlisting}
+$ git status
+$ git diff
+$ git add .
+$ git commit -m "Add setup steps to README"
+$ git push
+ ...
+   HASH1..HASH2  main -> main
+\end{lstlisting}
+\note{Minutes 14 to 16.
+Here are the five commands. Run them in your own \texttt{movie-stats} folder.
+
+Run \texttt{git status} and read the list of changed files. Nothing from \texttt{data}, \texttt{.venv}, \texttt{.env} or \texttt{movies.db} should appear. Run \texttt{git diff} and read every changed line. If the output fills the screen, press \texttt{q} to leave. Then \texttt{git add .} and \texttt{git commit -m} with a message that states the change. The message on the slide is an example. Last, \texttt{git push}.
+
+The push prints several lines. The final one shows two short codes, then \texttt{main}, an arrow and \texttt{main}. Your codes differ from the slide. That line means GitHub accepted the commits.
+
+Two errors are common. A push that says \texttt{rejected} usually means GitHub has a commit that your laptop lacks, for example after editing a file in the browser. Run \texttt{git pull --no-rebase}, save and close the editor if one opens, then push again. If Git reports a conflict, stop and raise your hand. A sign-in failure means the terminal lost access to your account. Repeat the sign-in step from Week 3 [sorry].
+
+Question for the room. What does \texttt{Everything up-to-date} tell you after you expected an upload? There was no new commit. Check whether the commit step ran.
+
+A rejected push has a safe first step, and it never involves deleting your folder.}
+\end{frame}
+
+\begin{frame}[fragile]{Common Fixes}
+\begin{lstlisting}
+## Setup
+Put ratings.csv and movies.csv in data/.
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+\end{lstlisting}
+
+\bigskip
+Setup section of \texttt{README.md}
+\note{Minutes 16 to 18.
+Many fixes belong in the README. Here is a setup section that a new reader can follow. It starts with the data, because the data does not travel with the repository. It names both files and the folder. Then it gives three commands in order. Make the virtual environment, activate it, and install the packages from the requirements file.
+
+A blank line and an indent of four spaces make the commands display as code on GitHub. Each command is on its own line, so a reader can copy one line at a time.
+
+Compare this with a sentence such as install the needed packages. That sentence asks the reader to guess which packages and where. A command leaves less room for guessing.
+
+Write the commands in the order they must run. State which folder the reader should be in, which is the top folder of the repository. Do not write a path from your own laptop that includes your user name, because that folder does not exist anywhere else.
+
+A likely error in this fix is typing a command from memory with a small mistake. Copy each line from the README into your terminal and run it. If it fails for you, it fails for your reader.
+
+Question for the room. What would your partner have typed if the activation line were missing? Probably the install line, with an error. Next, the commands that run the project.}
+\end{frame}
+
+\begin{frame}[fragile]{Common Fixes}
+\begin{lstlisting}
+## Run
+    python3 stats.py data/ratings.csv
+    python -m pytest
+    docker build -t movie-stats:week5 .
+    docker run -v "$(pwd)/data:/app/data" movie-stats:week5
+    python3 load_db.py
+    python3 run_sql.py sql/queries.sql
+\end{lstlisting}
+\note{Minutes 18 to 20.
+The run section lists the main commands that run on a laptop. The first line runs the program on the ratings file. The second runs the tests. The third builds the image, and the dot at the end means the current folder. The fourth runs the image and mounts the data folder into the container, because the image does not hold the data. Keep the quotation marks. The fifth line builds the database file, and the sixth runs your queries. The order of the last two matters.
+
+Check each line against your own file names. If your script or folder has a different name, either the README or the file name has to change so that they agree.
+
+Add one short sentence about what a working run looks like. For the program, that is three lines, beginning with the row count 100836. A reader can then tell success from failure.
+
+A likely error is a README that lists a script you never committed. Run \texttt{git status} and look for it under untracked files. If it is listed, \texttt{git add .} will pick it up. If it does not appear anywhere and was never committed, check whether \texttt{.gitignore} names it by mistake.
+
+Question for the room. Which line here would fail first on a laptop without your database file, if the order were swapped? The query line. Next, fixes outside the README.}
+\end{frame}
+
+\begin{frame}{Common Fixes}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {missing\\package};
+  \node[box,below=6mm of a] (b) {missing\\file};
+  \node[box,below=6mm of b] (c) {private file\\listed};
+  \node[hot,right=20mm of a] (x) {\ttfamily pip freeze > requirements.txt};
+  \node[hot,right=20mm of b] (y) {\ttfamily git add .};
+  \node[hot,right=20mm of c] (z) {\ttfamily .gitignore};
+  \draw[arr] (a)--(x); \draw[arr] (b)--(y); \draw[arr] (c)--(z);
+\end{tikzpicture}
+\note{Minutes 20 to 22.
+Three other fixes come up outside the README.
+
+For a missing package, activate your own virtual environment, install the package with \texttt{pip install} and its name, then run \texttt{pip freeze > requirements.txt}. The arrow sends the list into the file and replaces the old content. Check first that your prompt shows \texttt{(.venv)}. Without it, the file can fill with packages from other work.
+
+For a missing file, find it in your folder and run \texttt{git status}. An untracked file gets recorded by \texttt{git add .} and the commit that follows.
+
+For a private or generated file that shows up in the status, such as \texttt{movies.db}, add its name to \texttt{.gitignore} before packing. Remember from Week 3 that an ignore rule has no effect on a file that Git already records. If a data file or a secret key is already in a commit, stop and raise your hand. A real key has to be cancelled and replaced, because deleting the file leaves it in the history.
+
+For a bug in the code, use the Week 2 method. Read the traceback from the last line, set a breakpoint, and run the tests after the change.
+
+Question for the room. Which of your entries fits one of these arrows? Start your first fix now, and push it before the checkpoint.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Worksheet Part 2
+  \item Fix the first entry
+  \item Rerun the failed command
+  \item Commit and push
+\end{itemize}
+\note{Minutes 22 to 36.
+Work through Part 2 of the worksheet. Take your first entry, make the fix in your own folder, rerun the command that failed, read \texttt{git status} and \texttt{git diff}, then add, commit with a clear message and push. If time remains, start the second entry.
+
+While circulating, ask each student which entry is open and where the fix belongs. Look for edits made in the partner clone, a \texttt{pip freeze} run without the environment active, and data files in \texttt{git status}. Help anyone with a rejected push early, since the checkpoint depends on one successful push.}
+\end{frame}
+
+\begin{frame}[fragile]{Checkpoint}
+\begin{lstlisting}
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+nothing to commit, working tree clean
+\end{lstlisting}
+\note{Minutes 36 to 39.
+Pause and run \texttt{git status} in your own folder. Silent work time. Students should see that the branch is up to date with \texttt{origin/main} and that the working tree is clean. The repository page on GitHub should show the new commit message after the browser is refreshed.
+
+The most common failure is the line \texttt{Your branch is ahead of 'origin/main' by 1 commit}. The commit exists only on the laptop. The fix is \texttt{git push}. If files are listed as changed, run the add and commit steps first.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Worksheet Part 4
+  \item Fix the remaining entries
+  \item One commit per fix
+  \item Update \texttt{NOTES.md}
+\end{itemize}
+\note{Minutes 39 to 53.
+Work through Part 4 of the worksheet. Take the remaining entries in order. Make one commit for each fix and push it. In \texttt{NOTES.md}, write beside each entry whether it is fixed, still open or caused by the other laptop, and commit that note too. Finish by reading your whole README from the top as if you had never seen it.
+
+While circulating, suggest rewrites for messages such as \texttt{fix} or \texttt{update}. Steer a student with a stubborn problem toward a smaller step, which is the full traceback and one reproducing command. Warn the room at minute 50.}
+\end{frame}
+
+\begin{frame}{Recheck Clone}
+\centering
+\begin{tikzpicture}
+\node[box] (o) {owner\\\ttfamily push};
+  \node[hot,right=18mm of o] (g) {GitHub};
+  \node[box,right=18mm of g] (p) {partner\\second clone};
+  \draw[arr] (o)--(g); \draw[arr] (g)--(p);
+\end{tikzpicture}
+\note{Minutes 53 to 55.
+A fix that works on your laptop is half checked. The other half is a reader on another machine. Your partner now makes a second fresh clone of your repository and follows the new README.
+
+Why a second clone instead of updating the old one? The old folder still holds a virtual environment, a data folder and perhaps a database from the last meeting. Those leftovers can make a missing step look fine. A new folder starts with nothing except what you pushed.
+
+The access from last meeting still applies, so no new invitation is needed. If your partner is absent, you can make the second clone of your own repository into a new folder on your own laptop and follow your own README. That finds missing files and steps, although you remember more than a stranger would.
+
+Before the swap, tell your partner that you have pushed. Then stay quiet again while your partner reads. If your partner has to ask a question, that question is a new entry.
+
+Question for the room. What would it mean if your fix works in your own folder and fails in the second clone? Something is still only on your laptop, such as an unpushed commit, an ignored file or an installed package. Here are the commands.
+
+Both partners push before either one clones.}
+\end{frame}
+
+\begin{frame}[fragile]{Recheck Clone}
+\begin{lstlisting}
+cd ~/partner
+git clone URL check2
+cd check2
+cp -r ~/movie-stats/data .
+cat README.md
+\end{lstlisting}
+
+\bigskip
+Open a new terminal first.
+\note{Minutes 55 to 57.
+Open a new terminal window, so no virtual environment is active. Move into the \texttt{partner} folder. Run \texttt{git clone} with the same address as last meeting and add the word \texttt{check2} at the end. That final word names the new folder. Move into it. Copy your own data folder in, with the dot at the end, only if the new README says the data goes there. If it names another place, follow the README. Then print the README and follow it from the top.
+
+The expected results are the same as before. The program prints three lines that start with the row count 100836. The tests report no failure. The image run prints the same three lines. The database builds, and the queries print their rows. Mark any step you cannot check on your laptop.
+
+One likely error says that \texttt{check2} already exists. Pick a new folder name, such as \texttt{check3}. Another is an old result, where a fix seems to be missing. Ask the owner to run \texttt{git status} and look for the word ahead, which means the push has not happened.
+
+Run \texttt{git log --oneline} in the new folder. The newest line should carry the last commit message of the owner. Swap roles and work in both directions at once.
+
+Keep the older clone untouched.}
+\end{frame}
+
+\begin{frame}{Guided Practice}
+\begin{itemize}
+  \item Worksheet Part 5
+  \item Make a second clone
+  \item Follow the new README
+  \item Report remaining breakages
+\end{itemize}
+\note{Minutes 57 to 70.
+Work through Part 5 of the worksheet. Clone the repository of your partner into \texttt{check2}, follow the new README from the top, and record each result. Report anything that still breaks to the owner with the same four fields. As owner, fix it, commit and push, and tell your partner to run \texttt{git pull} in \texttt{check2}.
+
+While circulating, check that commands run in \texttt{check2} and not in the older clone. Prioritize pairs whose program still does not run. Image builds can be slow, so students may run the database steps in a second terminal with the environment activated.}
+\end{frame}
+
+\begin{frame}[fragile]{Checkpoint}
+\begin{lstlisting}
+$ python3 stats.py data/ratings.csv
+rows: 100836
+columns: userId, movieId, rating, timestamp
+mean rating: ...
+\end{lstlisting}
+
+\bigskip
+Run inside \texttt{check2}
+\note{Minutes 70 to 73.
+Pause. Inside \texttt{check2}, with its own environment active, run the program once more. Silent work time. Students should see three lines, starting with \texttt{rows: 100836}. The third line ends in a number.
+
+The most common failure is \texttt{ModuleNotFoundError} in a new terminal. The environment of \texttt{check2} is not active. The fix is \texttt{source .venv/bin/activate} inside \texttt{check2}. If the package is truly absent from the requirements file, the owner updates it, commits and pushes, and the partner pulls and installs again.}
+\end{frame}
+
+\begin{frame}{Final Layout}
+\centering
+\begin{tikzpicture}
+\node[box,align=left] (a) {\ttfamily README.md\ \ NOTES.md\\\ttfamily .gitignore\ \ requirements.txt\\\ttfamily stats.py\ \ top\_movies.py\\\ttfamily explore.ipynb\ \ Dockerfile};
+  \node[hot,align=left,right=8mm of a] (b) {\ttfamily load\_db.py\\\ttfamily run\_sql.py\\\ttfamily read\_sql.py\\\ttfamily sql/\ tests/\ week6/};
+\end{tikzpicture}
+
+\bigskip
+The repository on GitHub
+\note{Minutes 73 to 75.
+The final submission is your repository on GitHub, on the branch \texttt{main}. Here is what it should hold. The left box has the files from the early weeks, which are the README, your notes, the ignore file, the requirements file, the program, the file from the debugger lab, the notebook and the Dockerfile. The right box has the database scripts and three folders.
+
+The folder \texttt{sql} holds \texttt{schema.sql} and \texttt{queries.sql}. The folder \texttt{tests} holds your test file. The folder \texttt{week6} holds \texttt{long\_job.py}, the job output and the output of the program from DSMLP.
+
+Open your repository page in a browser and compare. Click into each folder. The page shows what GitHub has, and that is what another person receives.
+
+If a file is on your laptop and missing on the page, run \texttt{git status}. If a week of your project is unfinished, say so in \texttt{NOTES.md} in one honest sentence. A clear statement of what is missing helps a reader more than a README that promises a command that fails.
+
+Question for the room. Which of your files would a new reader open first? Probably the README, which is why it gets the last careful reading today. Next, the things that must be absent.
+
+Compare names letter by letter, including capital letters, because the terminal treats them as different.}
+\end{frame}
+
+\begin{frame}{Final Layout}
+\centering
+\begin{tikzpicture}
+\node[box,align=left] (a) {\ttfamily data/\\\ttfamily .venv/\\\ttfamily .env\\\ttfamily movies.db};
+  \node[hot,right=24mm of a] (b) {absent from\\GitHub};
+  \draw[arr] (a)--(b);
+\end{tikzpicture}
+
+\bigskip
+Clear \texttt{explore.ipynb} outputs before the last commit.
+\note{Minutes 75 to 77.
+Four things stay off GitHub. The \texttt{data} folder holds the dataset. The \texttt{.venv} folder holds installed packages. The \texttt{.env} file is the common place for secret keys. The file \texttt{movies.db} is built again by your script. Your \texttt{.gitignore} lists all four.
+
+Your notebook needs one check too. Outputs under cells are saved inside the notebook file, and they can carry rows of data. Before the last commit, run Restart and Run All to confirm the notebook still works, then clear all outputs and save [sorry].
+
+Check the page on GitHub for the four names. If one of them is there, raise your hand before doing anything else. Deleting a file in a new commit leaves the old copy in the history. For a real key, the key has to be cancelled and replaced.
+
+Also read your README and notes for anything private, such as a password or a token pasted while debugging. Remove it before committing, and ask for help if it was already pushed.
+
+Question for the room. How can a reader run your queries if the database file is absent? The reader copies the data and runs \texttt{load\_db.py}, which your README says.
+
+Now complete the final check and make your last push.
+
+Read the page once more after your last push has finished.}
+\end{frame}
+
+\begin{frame}{Lab}
+\begin{itemize}
+  \item Worksheet Part 7
+  \item Check the \texttt{GitHub} page
+  \item Make the last push
+  \item Record the final commit
+\end{itemize}
+\note{Minutes 77 to 87.
+Work through Part 7 of the worksheet. Run the tests one last time, clear the notebook outputs, read \texttt{git status} and \texttt{git diff}, then add, commit and push. Open your repository page in a browser, check the file list, and copy the newest line of \texttt{git log --oneline} onto your sheet.
+
+While circulating, confirm on screen that the newest commit message appears on GitHub. Look for the word ahead in \texttt{git status}, for uncommitted notes and for data files on the page. A student with open entries records them in \texttt{NOTES.md} and pushes what works.}
+\end{frame}
+
+\begin{frame}{Save Point}
+\centering
+\begin{tikzpicture}
+\node[box] (a) {\ttfamily status\\\ttfamily diff};
+  \node[box,right=12mm of a] (b) {\ttfamily add .};
+  \node[box,right=12mm of b] (c) {\ttfamily commit -m};
+  \node[hot,right=12mm of c] (d) {\ttfamily push};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\end{tikzpicture}
+
+\bigskip
+Game save point.
+\note{Minutes 87 to 90.
+Here is the whole workflow. Take an entry, fix it, rerun the command, look with \texttt{git status} and \texttt{git diff}, record with \texttt{git add .} and \texttt{git commit -m}, and upload with \texttt{git push}. Then let a fresh clone judge the result.
+
+Remember the picture. Game save point.
+
+Go back to the example story. The player saves before closing the game and starts the next day from the same place. Your project is saved in that sense now. If your laptop disappears, a clone brings back everything you pushed. The data, the environment and the database are rebuilt by the steps in your README.
+
+Look at what the project holds. It started as a folder and one command. It now has a program, tests, a notebook, an image, a job that ran on a cluster, queries, and instructions that another person has followed.
+
+Answer one question in your head before you close your laptop. You change one line next month. Which commands send the change to GitHub? The answer is \texttt{git add .}, then \texttt{git commit -m}, then \texttt{git push}, after a look at the diff.
+
+Keep the repository, and keep the README honest as the project changes. If an entry is still open, it is written in your notes where you can find it. Thank you for the work on this project.
+
+One last check is whether your newest commit message shows on the repository page. If it does, your work is stored in two places, your laptop and GitHub.}
+\end{frame}
+
+\end{document}
