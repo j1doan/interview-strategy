@@ -14,7 +14,7 @@
 *.xdv
 
 # Source templates, everything below
-templates/
+.agents
 
 # Agent notes
 AGENTS.md
