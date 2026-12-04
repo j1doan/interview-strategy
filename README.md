@@ -7,7 +7,15 @@
 | Instructor | [Instructor name and contact] |
 | Meetings | Planned for Tuesday and Thursday, 3:30 to 5:00 p.m., January 5 to March 11, 2027. Time to be confirmed |
 | Location | To be confirmed |
-| Prerequisite | None |
+| Audience | Freshman and sophomore Data Science students |
+| Prerequisite | Python programming. The course assumes no other experience. |
+| Length | Seven weeks with two 90-minute meetings per week |
+| Meeting 1 of each week | Instruction in blocks of 15 to 45 minutes, each with guided steps on the student's laptop |
+| Meeting 2 of each week | A 10-minute individual check on the Meeting 1 material, then instruction and a lab |
+| Individual check | Three short written questions that each student answers alone with the laptop closed |
+| Work outside class | About one hour per week to repeat the guided steps and finish the lab |
+| Equipment | A laptop running Windows, macOS or Linux |
+| Assessment | Seven individual checks and seven lab outputs added to the course project |
 
 ## Schedule
 
