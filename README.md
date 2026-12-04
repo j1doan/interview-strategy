@@ -1,12 +1,13 @@
 # Data Science Tools and Skills
 
-[Course number], UC San Diego, Winter 2027. An informal seminar on the software tools of Data Science classes, for freshmen and the occasional sophomore. Python is the only prerequisite.
+[Course number], UC San Diego, Winter 2027. An informal seminar with no grade on the software tools of Data Science classes. One project, `movie-stats` on the MovieLens ml-latest-small dataset, grows through the first seven weeks. The final two weeks cover internship interviews.
 
 | Item | Detail |
 |----|----|
 | Instructor | [Instructor name and contact] |
 | Meetings | Planned for Tuesday and Thursday, 3:30 to 5:00 p.m., January 5 to March 11, 2027. Time to be confirmed |
 | Location | To be confirmed |
+| Prerequisite | None |
 
 ## Schedule
 
@@ -40,7 +41,7 @@ Details are in `syllabus/syllabus.tex` and `syllabus/project.tex`. See [REQUIREM
 | Path | Contents |
 |----|----|
 | `syllabus/` | Syllabus and course project |
-| `slides/` | 20 decks and the shared preamble |
+| `slides/` | 20 decks with speaker notes and the shared preamble |
 | `handouts/week_N/` | Student worksheets |
 | `instructor/week_N/` | Instructor notes and answer keys |
 | `instructor/data/` | Synthetic practice data generator |
@@ -61,11 +62,13 @@ Run each command from the folder that holds the file, twice for slides and three
 
 Slides show speaker notes on a second screen. For an audience-only PDF, comment out `\setbeameroption{show notes on second screen=right}` in `slides/preamble.tex`.
 
+The reference project is tested by running `python -m pytest .` in `instructor/movie-stats/`.
+
 Synthetic practice data comes from `python instructor/data/make_data.py`.
 
-## Attendance QR code
+## Attendance
 
-Attendance is not required. For an optional head count, run `python scripts/make_qr_attendance.py` with a form link and rebuild the slides. The older `scripts/attendance.py` prints a pass list from the retired course and is not used.
+Students are asked to commit to attending the meetings regularly. Attendance is not graded. The sign-in code on the title slide of each deck is optional and shows a placeholder until `python scripts/make_qr_attendance.py` is run with a form link and the slides are rebuilt. The older `scripts/attendance.py` prints a pass list from the retired course and is not used.
 
 ## License
 
